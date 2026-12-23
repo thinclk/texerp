@@ -59,7 +59,7 @@ class RoleSeeder extends Seeder
     private function defaultsFor(string $role): array
     {
         return match ($role) {
-            'Administrator' => PermissionCatalog::forModule('core'),
+            'Administrator' => [...PermissionCatalog::forModule('core'), ...PermissionCatalog::forModule('org')],
             default => [],
         };
     }

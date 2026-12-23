@@ -15,7 +15,7 @@
 
 return [
 
-    'version' => '0.2.1',
+    'version' => '0.3.0',
 
     'company' => [
         'name' => env('TEX_COMPANY_NAME', 'Bluetex Private Limited'),
@@ -69,6 +69,12 @@ return [
 
     // Optional password for DemoUserSeeder (random when empty).
     'demo_password' => env('TEX_DEMO_PASSWORD'),
+
+    // Pick-list values for Organisation masters (data, not enums; extend freely).
+    'org' => [
+        'location_types' => ['factory' => 'Factory', 'branch' => 'Branch', 'warehouse' => 'Warehouse', 'office' => 'Office', 'other' => 'Other'],
+        'division_classifications' => ['manufacturing' => 'Manufacturing', 'shared' => 'Shared costs and services'],
+    ],
 
     'audit' => [
         // Keys (matched case-insensitively, as substrings) that are never stored in audit values.

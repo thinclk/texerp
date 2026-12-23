@@ -35,7 +35,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <x-ui.tabs :tabs="['details' => 'User Details', 'roles' => 'Roles & Permissions', 'settings' => 'Settings']" :active="$tab" />
+    <x-ui.tabs :tabs="array_filter(['details' => 'User Details', 'roles' => 'Roles & Permissions', 'access' => $can['scope'] ? 'Organisation Access' : null, 'settings' => 'Settings'])" :active="$tab" />
 
     @if ($tab === 'details')
         <div class="grid gap-4 lg:grid-cols-3">
@@ -55,6 +55,8 @@
                 <div><dt class="text-xs text-muted">Last login</dt><dd>{{ $user->last_login_at ? $user->last_login_at->format('j M Y H:i').' · '.$user->last_login_at->diffForHumans() : 'Never' }}</dd></div>
             </x-ui.record-info>
         </div>
+    @elseif ($tab === 'access' && $can['scope'])
+        <livewire:org.user-access :user-id="$user->id" :key="'access-'.$user->id" />
     @elseif ($tab === 'roles')
         <x-ui.card title="Roles" class="max-w-3xl">
             @if ($rolesEditable && $assignable->isNotEmpty())

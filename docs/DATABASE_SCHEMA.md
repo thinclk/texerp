@@ -25,3 +25,10 @@ See ARCHITECTURE.md → Naming. Money as `decimal(18,2)`; quantities `decimal(18
 
 ### `audit_logs`
 `id`, `user_id` (nullable FK → users, `nullOnDelete`), `event` (indexed), `entity_type`, `entity_id`, `entity_label`, `old_values` JSON, `new_values` JSON, `ip_address`, `user_agent`, `created_at` (indexed). Index `(entity_type, entity_id)`. Append-only (no `updated_at`).
+
+## Phase 01.05 Organisation (migrations `2026_12_24_1000xx`–`1003xx`)
+`companies` (code unique, currency_code, timezone, fy_start_month/day, is_active, accounting_locked_at, logo_path) · `locations` (company, code, name, type…; unique company+code) · `business_divisions` (company, code, name, classification; unique company+code) · `operational_sections` (company, location, division, parent_id→self; unique company+code) · `departments` (company, parent_id→self, division_id null=shared, legacy_identifier; unique company+code) · `designations` (code, name unique) · `cost_centres` (company, parent_id→self, division_id null, is_group; unique company+code) · `financial_years` (company, name, start_date, end_date, is_current, is_closed; unique company+name) · `user_access_scopes` (user_id unique, division_mode, department_mode: `all`|`restricted`) · `user_divisions(user_id, division_id)` · `user_departments(user_id, department_id)`. All foreign keys RESTRICT (history preserved); the user pivots cascade with the user. Overlap and one-current-year rules are enforced in `SaveFinancialYear` inside a transaction.
+
+## `settings` (migration `2026_12_24_110000`)
+`id`, `name` (unique, ≤100), `value` (text, nullable). Read/written only through `Core\Services\Settings`; a name with no row falls back to config/tex.php. Current names: `auth_max_login_attempts`, `auth_max_attempts_per_account`, `auth_max_attempts_per_ip`, `auth_lockout_seconds`. Company details are NOT here; they live in `companies`.
+

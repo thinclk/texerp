@@ -6,7 +6,7 @@
 | 01.02 | Application shell and design system | Done (awaiting approval) |
 | 01.03 | Authentication | Done (awaiting approval) |
 | 01.04 | Users, roles and permissions | Done (awaiting approval) |
-| 01.05 | Organisation and company management | Pending |
+| 01.05 | Organisation and company management | Done — awaiting approval (see docs/ORGANISATION.md) |
 | 01.06 | Configurable master data | Pending |
 | 01.07 | Employee master | Pending |
 | 01.08 | Employee assignments and employment history | Pending |

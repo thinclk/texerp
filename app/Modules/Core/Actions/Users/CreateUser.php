@@ -4,6 +4,7 @@ namespace App\Modules\Core\Actions\Users;
 
 use App\Models\User;
 use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Events\UserCreated;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\PrivilegeGuard;
 use App\Modules\Core\Support\PasswordRules;
@@ -58,6 +59,8 @@ class CreateUser
                 'must_change_password' => $user->must_change_password,
                 'roles' => $user->roles()->pluck('name')->all(),
             ], $actor);
+
+            event(new UserCreated($user, $actor));
 
             return $user;
         });

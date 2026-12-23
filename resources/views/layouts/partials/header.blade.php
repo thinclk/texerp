@@ -3,7 +3,7 @@
         <x-ui.icon name="menu" class="size-5" />
     </button>
 
-    <p class="truncate text-sm font-medium">{{ config('tex.company.name') }}</p>
+    <p class="truncate text-sm font-medium">{{ app(App\Modules\Organisation\Services\CompanySettings::class)->name() }}</p>
 
     <div class="ml-auto flex items-center gap-1">
         @stack('header-tools') {{-- future: global search, favourites --}}

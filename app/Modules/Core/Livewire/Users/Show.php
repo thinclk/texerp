@@ -14,10 +14,13 @@ use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Services\PrivilegeGuard;
 use App\Modules\Core\Support\PasswordRules;
 use App\Modules\Core\Support\UserRules;
+use App\Modules\Organisation\Models\UserAccessScope;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('User')]
@@ -28,6 +31,7 @@ class Show extends Component
     #[Locked]
     public int $userId;
 
+    #[Url]
     public string $tab = 'details';
 
     /** How many timeline entries are shown (grows with "Show more"). */
@@ -126,7 +130,7 @@ class Show extends Component
 
     public function updatedTab(): void
     {
-        if (! in_array($this->tab, ['details', 'roles', 'settings'], true)) {
+        if (! in_array($this->tab, ['details', 'roles', 'settings', 'access'], true)) {
             $this->tab = 'details';
         }
     }
@@ -226,6 +230,8 @@ class Show extends Component
                 'suspend' => $actor->can('suspend', $user),
                 'reset' => $actor->can('resetPassword', $user),
                 'audit' => $actor->can('core.audit.view'),
+                'scope' => class_exists(UserAccessScope::class)
+                    && Gate::forUser($actor)->allows('manage', [UserAccessScope::class, $user]),
             ],
         ]);
     }

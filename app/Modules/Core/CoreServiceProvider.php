@@ -18,6 +18,7 @@ use App\Modules\Core\Policies\RolePolicy;
 use App\Modules\Core\Policies\UserPolicy;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\PrivilegeGuard;
+use App\Modules\Core\Services\Settings;
 use App\Modules\Core\Workspaces\AdministrationStats;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
@@ -62,6 +63,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->singleton(NavigationRegistry::class);
         $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(Settings::class);
         $this->app->singleton(PrivilegeGuard::class);
     }
 
@@ -98,7 +100,7 @@ class CoreServiceProvider extends ServiceProvider
             new Workspace('home', 'Home', 'home', 'Your starting point', order: 10, alwaysVisible: true, route: 'core.home'),
             new Workspace(
                 'administration', 'Administration', 'cog', 'Users, roles and system settings', order: 900,
-                sections: ['Access Management', 'System Management'],
+                sections: ['Access Management', 'Organisation', 'System Management'],
                 stats: (new AdministrationStats)(...),
             ),
         );

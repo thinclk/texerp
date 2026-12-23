@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Settings table and Company page
+- New `settings` table (id, name, value) and `Settings` service; System Settings is editable (permission `core.settings.update`) and shows the source of every other value. Sign-in throttle limits read from it.
+- Company page shows guidance instead of a 404 when no company exists; the Organisation seeder was run on the local `tex_erp`.
+- docs/SETUP_GUIDE.md: what each module is for and the setup order.
+
+## 0.3.0 — Phase 01.05 Organisation Management
+- New Organisation module: company (database-backed settings), factory locations, business divisions, operational sections, departments, designations, cost centres, financial years, user access scopes; seeders; permissions `org.*`; audit events; Administration workspace sections Organisation and System Management; generic list/record pages with tree views; Organisation Access tab on users; header/Home/System Settings read company settings from the database; Core audit sentences for Organisation events.
+
 ## Unreleased — Workspace navigation
 - Sidebar shows workspaces only; new `Workspace` + extended `NavItem`/`NavigationRegistry`; generic landing page `/workspace/{key}` with KPIs, quick actions and grouped sections; Administration workspace; account menu from the registry; workspace components; `Administration` breadcrumb now links to the landing page.
 

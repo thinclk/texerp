@@ -5,6 +5,7 @@ namespace App\Modules\Core\Actions\Auth;
 use App\Models\User;
 use App\Modules\Core\Http\Middleware\EnsureSessionIsCurrent;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Core\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ class AttemptLogin
 {
     private static ?string $dummyHash = null;
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly Settings $settings) {}
 
     /**
      * Three independent throttles apply; any one of them locks the attempt out:
@@ -91,9 +92,9 @@ class AttemptLogin
     private function limits(string $fingerprint, string $ip): array
     {
         return [
-            'login:pair:'.$fingerprint.'|'.$ip => (int) config('tex.auth.max_login_attempts'),
-            'login:account:'.$fingerprint => (int) config('tex.auth.max_attempts_per_account'),
-            'login:ip:'.$ip => (int) config('tex.auth.max_attempts_per_ip'),
+            'login:pair:'.$fingerprint.'|'.$ip => $this->settings->get('auth_max_login_attempts'),
+            'login:account:'.$fingerprint => $this->settings->get('auth_max_attempts_per_account'),
+            'login:ip:'.$ip => $this->settings->get('auth_max_attempts_per_ip'),
         ];
     }
 
@@ -101,7 +102,7 @@ class AttemptLogin
     private function hit(array $limits): void
     {
         foreach (array_keys($limits) as $key) {
-            RateLimiter::hit($key, (int) config('tex.auth.lockout_seconds'));
+            RateLimiter::hit($key, $this->settings->get('auth_lockout_seconds'));
         }
     }
 

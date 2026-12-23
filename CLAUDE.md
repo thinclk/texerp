@@ -30,7 +30,7 @@ Commands: `composer setup`, `composer dev`, `php artisan test`, `npm run build`,
 
 ## Conventions (summary)
 - Classes StudlyCase; methods camelCase verbs; Actions named `VerbNoun` (`SubmitPurchaseOrder`); Enums StudlyCase with TitleCase cases.
-- Tables: plural snake_case, module-prefixed (`hr_employees`, `inv_stock_ledger_entries`); Core/framework tables unprefixed. FK `<singular>_id`. All business tables use InnoDB, `id` bigint, timestamps, soft deletes where records must be retained.
+- Tables: plural snake_case, module-prefixed (`hr_employees`, `inv_stock_ledger_entries`); Core/framework tables unprefixed. Exception by owner decision: Organisation tables are unprefixed (`departments`, `cost_centres`, …); other modules keep their prefix unless told otherwise. FK `<singular>_id`. All business tables use InnoDB, `id` bigint, timestamps, soft deletes where records must be retained. Exception by owner decision: the Organisation tables are unprefixed (`departments`, `cost_centres`, `financial_years` …); other modules keep their prefix unless told otherwise.
 - Routes: named `<module>.<resource>.<action>` (`hr.employees.index`); module route files grouped with prefix + middleware; API under `/api/v1` returning the JSON envelope in the architecture doc.
 - Validation in Form Requests (or Livewire Form objects calling the same rules). Authorisation via Policies + Spatie permissions named `<module>.<resource>.<ability>`.
 - Blade components: anonymous under `resources/views/components` (`<x-ui.button>`); use semantic colour tokens (`bg-surface`, `text-muted`, `border-line`, `text-brand`), no raw palette colours. Module views in `resources/views/modules/<module>`.
@@ -71,3 +71,10 @@ Modelled on the ERPNext form; the Users page (`modules/core/users/show.blade.php
 
 ## Navigation convention
 Sidebar = top-level workspaces only; no submodule dropdowns. New module → register a `Workspace` (if new) and `NavItem`s (workspace + section + permission + description) in its service provider; list pages stay reachable only through their workspace landing page and breadcrumbs. Never show a link or figure the user cannot access, and never register a link before its page exists. See docs/ARCHITECTURE.md "Navigation: workspaces".
+
+## Organisation module (Phase 01.05)
+Details in `docs/ORGANISATION.md`. Rules for every later module:
+- Company name / currency / financial-year rule come from `Organisation\Services\CompanySettings` (DB first); never read `config('tex.company…')` outside bootstrap defaults. Resolve the financial year of a transaction with `FinancialYearResolver::forDate($transactionDate)`, never from today's date.
+- Business divisions (KNIT, GARMENT, SHARED), departments, sections, designations and cost centres are database records, never enums. Reference them by foreign key; keep Knit and Garment separately identifiable in every transactional table.
+- Every list, dashboard figure, export and permission check over division- or department-related data must go through `Organisation\Services\AccessScope` (`restrictDivisions`, `restrictDepartments`, `allowsDivision`, `allowsDepartment`). A restricted scope with no records means NO access.
+- New masters: model + policy + `Save*` action (extends `SaveMasterRecord`) + a small `Masters\*Master` UI definition; the generic `MasterIndex` / `MasterRecord` pages render it.

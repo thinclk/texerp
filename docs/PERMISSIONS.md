@@ -46,3 +46,8 @@ Planned integration, so later modules slot in without redesign:
 `CreateUser`, `UpdateUser`, `CreateRole`, `UpdateRole`, `SyncUserRoles` and `SyncRolePermissions` authorise first (policy + `PrivilegeGuard`) and then validate with the shared `UserRules`, `PasswordRules`, `RoleRules` (or an equivalent shape check for id/name lists), throwing `ValidationException`. A future API controller, import job or console command therefore gets the same guarantees as the Livewire forms; the UI still validates for early feedback. A Livewire component may not be the only place a rule is enforced.
 
 Livewire re-runs `Authorize` and the account-state middleware on every update, and each Action re-checks its ability, so hiding a button is never the control.
+
+## Organisation permissions (Phase 01.05)
+`org.company.{view,update}`; for locations, divisions, sections, departments, designations and cost-centres: `org.<resource>.{view,create,update,deactivate}` (deactivate = activate and deactivate); `org.financial-years.{view,create,update,close}` (close = close, reopen, set current); `org.access-scopes.manage`. Seeded into the permission table only; no existing role is changed (the `Administrator` role receives them only if it is created fresh). Grant them to roles on the role page. Policies check the permission **and** the user's division/department scope for scoped masters. Managing scopes additionally requires being able to manage the target user (PrivilegeGuard) and never applies to oneself.
+
+`core.settings.update` (added with the settings table) allows changing the editable system settings; `core.settings.view` stays read-only. Existing roles are not given it automatically.

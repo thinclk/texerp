@@ -12,6 +12,9 @@ namespace App\Modules\Core\Support;
  */
 final class PermissionCatalog
 {
+    /** Standard abilities of an Organisation master. */
+    private const MASTER = ['view' => 'View', 'create' => 'Create', 'update' => 'Edit', 'deactivate' => 'Activate / deactivate'];
+
     /**
      * module => [label, resources => [resource => [label, abilities => [ability => label]]]]
      *
@@ -45,7 +48,22 @@ final class PermissionCatalog
                 ]],
                 'settings' => ['label' => 'System settings', 'abilities' => [
                     'view' => 'View',
+                    'update' => 'Edit',
                 ]],
+            ],
+        ],
+        'org' => [
+            'label' => 'Organisation',
+            'resources' => [
+                'company' => ['label' => 'Company', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'locations' => ['label' => 'Factory locations', 'abilities' => self::MASTER],
+                'divisions' => ['label' => 'Business divisions', 'abilities' => self::MASTER],
+                'sections' => ['label' => 'Operational sections', 'abilities' => self::MASTER],
+                'departments' => ['label' => 'Departments', 'abilities' => self::MASTER],
+                'designations' => ['label' => 'Designations', 'abilities' => self::MASTER],
+                'cost-centres' => ['label' => 'Cost centres', 'abilities' => self::MASTER],
+                'financial-years' => ['label' => 'Financial years', 'abilities' => ['view' => 'View', 'create' => 'Create', 'update' => 'Edit', 'close' => 'Close / reopen / set current']],
+                'access-scopes' => ['label' => 'User access scopes', 'abilities' => ['manage' => 'Manage']],
             ],
         ],
     ];

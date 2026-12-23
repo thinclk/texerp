@@ -9,6 +9,10 @@ Done: application shell and design components; session auth (username or email, 
 Verified: migrations run on `tex_erp`; RoleSeeder run; login page rendered in headless Edge (desktop + mobile widths); asset build.
 Not verified: email password recovery (mail delivery not configured; feature flag off); authenticated pages in a real browser (covered by feature tests only); `SuperAdminSeeder` not yet run on `tex_erp` (needs `TEX_ADMIN_*` in `.env`).
 
+## Phase 01.05 Organisation Management: COMPLETE (awaiting approval)
+See docs/ORGANISATION.md. 225 automated tests (1,094 assertions) on MySQL; Pint clean; production build OK; 40 scripted browser checks on desktop and mobile (3 reported failures were upper-case CSS headings in the check, not defects). New migrations were applied to the local `tex_erp` (additive only); the OrganisationSeeder has NOT been run on `tex_erp`: run `php artisan db:seed --class=OrganisationSeeder`.
+Not done / limits: see ORGANISATION.md (single company, scopes not yet consumed by business modules, no posting locks).
+
 ## Security hardening pass (0.2.1): COMPLETE (awaiting approval)
 Done: see CHANGELOG 0.2.1 and DECISIONS D-025..D-032. 142 automated tests (586 assertions) on MySQL `tex_erp_test`; Pint clean; production build OK.
 Browser-verified (headless Edge, scripted, synthetic users on `tex_erp_test` only): 45 checks, all passing — seeding and idempotency, login, forced password change, home, user create/edit, one-time temporary password, role create and permission matrix, status change and revocation, administrator reset, restricted-user 403s and hidden controls, profile, appearance (light/dark), activity log, mobile layout and drawer, logout.

@@ -5,6 +5,8 @@ namespace Tests;
 use App\Models\User;
 use App\Modules\Core\Http\Middleware\EnsureSessionIsCurrent;
 use App\Modules\Core\Models\Role;
+use App\Modules\Organisation\Services\CompanySettings;
+use Database\Seeders\OrganisationSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,6 +75,13 @@ abstract class TestCase extends BaseTestCase
     protected function freshSession(): array
     {
         return [EnsureSessionIsCurrent::KEY => now()->getTimestamp()];
+    }
+
+    /** Seeds the Bluetex organisation structure (company, divisions, departments, ...). */
+    protected function seedOrganisation(): void
+    {
+        (new OrganisationSeeder)->run();
+        app(CompanySettings::class)->forget();
     }
 
     protected function superAdmin(): User
