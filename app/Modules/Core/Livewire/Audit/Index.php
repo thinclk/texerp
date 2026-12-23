@@ -15,6 +15,17 @@ class Index extends Component
 {
     use WithPagination;
 
+    #[Url]
+    public int $perPage = 25;
+
+    public function updatedPerPage(): void
+    {
+        if (! in_array($this->perPage, [10, 15, 25, 50, 100], true)) {
+            $this->perPage = 25;
+        }
+        $this->resetPage();
+    }
+
     #[Url(as: 'q')]
     public string $search = '';
 
@@ -74,7 +85,7 @@ class Index extends Component
             ->when($this->from !== '', fn ($q) => $q->where('created_at', '>=', $this->from.' 00:00:00'))
             ->when($this->to !== '', fn ($q) => $q->where('created_at', '<=', $this->to.' 23:59:59'))
             ->latest('id')
-            ->paginate(25);
+            ->paginate($this->perPage);
 
         return view('modules.core.audit.index', [
             'logs' => $logs,

@@ -25,6 +25,8 @@ class Form extends Component
     #[Locked]
     public ?int $userId = null;
 
+    public string $tab = 'details';
+
     public string $name = '';
 
     public string $username = '';
@@ -51,6 +53,13 @@ class Form extends Component
 
     #[Locked]
     public ?int $createdUserId = null;
+
+    public function updatedTab(): void
+    {
+        if (! in_array($this->tab, ['details', 'roles'], true)) {
+            $this->tab = 'details';
+        }
+    }
 
     public function mount(?User $user = null): void
     {

@@ -8,6 +8,7 @@ use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Livewire\Concerns\InteractsWithActions;
 use App\Modules\Core\Models\Role;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -19,7 +20,21 @@ class Index extends Component
 {
     use InteractsWithActions, WithPagination;
 
+    #[Url]
+    public int $perPage = 15;
+
+    public function updatedPerPage(): void
+    {
+        if (! in_array($this->perPage, [10, 15, 25, 50, 100], true)) {
+            $this->perPage = 15;
+        }
+        $this->resetPage();
+        $this->clearSelection();
+    }
+
     public const SORTABLE = ['name', 'username', 'email', 'status', 'last_login_at', 'created_at'];
+
+    public const PER_PAGE = 15;
 
     public const COLUMNS = [
         'username' => 'Username',
@@ -54,6 +69,15 @@ class Index extends Component
     #[Locked]
     public ?string $statusTo = null;
 
+    /** Ticked row ids (as strings, as the checkboxes submit them). @var array<int, string> */
+    public array $selected = [];
+
+    /** The "select all" box in the header selects every row of the CURRENT page. */
+    public bool $selectPage = false;
+
+    #[Locked]
+    public ?string $bulkTo = null;
+
     public function mount(): void
     {
         $this->authorize('viewAny', User::class);
@@ -63,6 +87,7 @@ class Index extends Component
     {
         if (in_array($property, ['search', 'status', 'role'], true)) {
             $this->resetPage();
+            $this->clearSelection();
         }
     }
 
@@ -80,6 +105,56 @@ class Index extends Component
     {
         $this->reset('search', 'status', 'role');
         $this->resetPage();
+        $this->clearSelection();
+    }
+
+    public function updatedSelectPage(bool $on): void
+    {
+        $this->selected = $on
+            ? $this->query()->forPage($this->getPage(), $this->perPage)->pluck('users.id')->map(fn ($id) => (string) $id)->all()
+            : [];
+    }
+
+    public function updatedSelected(): void
+    {
+        $this->selectPage = false;
+    }
+
+    public function updatedPaginators(): void
+    {
+        $this->clearSelection();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->reset('selected', 'selectPage', 'bulkTo');
+    }
+
+    public function clearBulk(): void
+    {
+        $this->reset('bulkTo');
+    }
+
+    public function askBulk(string $to): void
+    {
+        $this->bulkTo = UserStatus::from($to)->value;
+    }
+
+    /** Applies the status to every ticked user through the normal Action, so each one is authorised and audited individually. */
+    public function applyBulk(ChangeUserStatus $action): void
+    {
+        $to = UserStatus::from($this->bulkTo);
+        $ids = array_values(array_unique(array_map('intval', $this->selected)));
+        $done = 0;
+        $skipped = [];
+
+        foreach (User::query()->whereIn('id', $ids)->get() as $target) {
+            [$ok] = $this->attempt(fn () => $action->execute(auth()->user(), $target, $to));
+            $ok ? $done++ : $skipped[] = $target->name;
+        }
+
+        $this->clearSelection();
+        $this->toast($skipped === [] ? 'success' : 'warning', "{$done} user(s) set to ".strtolower($to->label()).($skipped === [] ? '.' : '; not changed: '.implode(', ', array_slice($skipped, 0, 5)).'.'));
     }
 
     public function askStatus(int $userId, string $to): void
@@ -105,9 +180,9 @@ class Index extends Component
         $this->closeModal();
     }
 
-    public function render(): View
+    private function query(): Builder
     {
-        $users = User::query()
+        return User::query()
             ->with('roles:id,name')
             ->when($this->search !== '', function ($q) {
                 $term = '%'.addcslashes(trim($this->search), '%_\\').'%';
@@ -116,14 +191,20 @@ class Index extends Component
             ->when(UserStatus::tryFrom($this->status), fn ($q, $s) => $q->where('status', $s->value))
             ->when($this->role !== '', fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('roles.id', (int) $this->role)))
             ->orderBy(in_array($this->sort, self::SORTABLE, true) ? $this->sort : 'created_at', $this->dir === 'asc' ? 'asc' : 'desc')
-            ->orderBy('id')
-            ->paginate(15);
+            ->orderBy('users.id');
+    }
+
+    public function render(): View
+    {
+        $users = $this->query()->paginate($this->perPage);
 
         return view('modules.core.users.index', [
             'users' => $users,
             'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
             'statuses' => UserStatus::cases(),
             'columns' => self::COLUMNS,
+            'bulkLabel' => $this->bulkTo ? UserStatus::from($this->bulkTo)->label() : null,
+            'bulkTo' => $this->bulkTo,
             'statusUser' => $this->statusUserId ? User::find($this->statusUserId) : null,
         ]);
     }

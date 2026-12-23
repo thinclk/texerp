@@ -35,7 +35,7 @@ class ShellTest extends TestCase
         $plain = User::factory()->create();
         $this->actingAs($plain)->get(route('core.home'))
             ->assertSee('My Profile')->assertSee('Change Password')->assertSee('Appearance')->assertSee('Sign Out')
-            ->assertDontSee('Activity Log')->assertDontSee('System Settings')->assertDontSee('Role Permissions');
+            ->assertDontSee('Activity Log')->assertDontSee('System Settings')->assertDontSee('Role Permissions')->assertDontSee('/admin/permissions');
 
         $admin = $this->userWithPermissions('core.users.view', 'core.audit.view');
         $this->actingAs($admin)->get(route('core.home'))->assertSee('Users')->assertSee('Activity Log')->assertDontSee('System Settings');
@@ -65,7 +65,7 @@ class ShellTest extends TestCase
         $super = $this->superAdmin();
         $this->actingAs($super);
 
-        foreach (['/', '/admin/users', '/admin/users/create', '/admin/roles', '/admin/permissions', '/admin/activity-log', '/admin/settings', '/account/profile', '/account/password', '/account/appearance'] as $url) {
+        foreach (['/', '/admin/users', '/admin/users/create', '/admin/roles', '/admin/activity-log', '/admin/settings', '/account/profile', '/account/password', '/account/appearance'] as $url) {
             $this->get($url)->assertOk()->assertSee('Skip to content')->assertSee('Sign Out');
         }
     }

@@ -1,8 +1,11 @@
 <div>
     <x-ui.page-header :title="$user->name" :subtitle="'@'.$user->username"
         :breadcrumbs="['Home' => route('core.home'), 'Users' => route('core.users.index'), $user->name => null]">
+        <x-slot:badge>
+            <x-ui.status-badge :status="$user->status" />
+            <span wire:dirty class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">Not Saved</span>
+        </x-slot:badge>
         <x-slot:actions>
-            @if ($can['update'])<x-ui.button :href="route('core.users.edit', $user)" icon="pencil">Edit</x-ui.button>@endif
             @if ($can['reset'] || $can['activate'] || $can['deactivate'] || $can['suspend'])
                 <x-ui.dropdown width="w-56">
                     <x-slot:trigger><x-ui.button icon="chevron-down">Actions</x-ui.button></x-slot:trigger>
@@ -15,33 +18,58 @@
                     @if ($can['suspend'] && $user->status !== App\Modules\Core\Enums\UserStatus::Suspended)<x-ui.dropdown-item icon="alert" :danger="true" wire:click="askStatus('suspended')">Suspend</x-ui.dropdown-item>@endif
                 </x-ui.dropdown>
             @endif
+            {{-- Previous / next record (the list's default order, newest first) --}}
+            <div class="flex items-center gap-1" role="group" aria-label="Browse users">
+                @if ($previous)
+                    <x-ui.icon-button icon="chevron-left" label="Previous user" class="border border-line bg-surface" :href="route('core.users.show', $previous->id)" />
+                @else
+                    <x-ui.icon-button icon="chevron-left" label="Previous user (none)" disabled class="border border-line bg-surface cursor-not-allowed opacity-40" />
+                @endif
+                @if ($next)
+                    <x-ui.icon-button icon="chevron-right" label="Next user" class="border border-line bg-surface" :href="route('core.users.show', $next->id)" />
+                @else
+                    <x-ui.icon-button icon="chevron-right" label="Next user (none)" disabled class="border border-line bg-surface cursor-not-allowed opacity-40" />
+                @endif
+            </div>
+            @if ($can['update'])<x-ui.button variant="primary" icon="check" wire:click="save" loading="save">Save</x-ui.button>@endif
         </x-slot:actions>
     </x-ui.page-header>
 
-    <x-ui.tabs :tabs="array_filter(['overview' => 'Overview', 'activity' => $can['audit'] ? 'Activity' : null])" :active="$tab" />
+    <x-ui.tabs :tabs="['details' => 'User Details', 'roles' => 'Roles & Permissions', 'settings' => 'Settings']" :active="$tab" />
 
-    @if ($tab === 'overview')
+    @if ($tab === 'details')
         <div class="grid gap-4 lg:grid-cols-3">
-            <x-ui.card title="Account" class="lg:col-span-2">
-                <div class="flex items-start gap-4">
-                    <x-ui.avatar :user="$user" class="size-16 text-lg" />
-                    <dl class="grid flex-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                        <div><dt class="text-xs text-muted">Full name</dt><dd>{{ $user->name }}</dd></div>
-                        <div><dt class="text-xs text-muted">Username</dt><dd>{{ $user->username }}</dd></div>
-                        <div><dt class="text-xs text-muted">Email</dt><dd>{{ $user->email ?? '—' }}</dd></div>
-                        <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.status-badge :status="$user->status" /></dd></div>
-                        <div><dt class="text-xs text-muted">Last login</dt><dd>{{ $user->last_login_at?->format('j M Y H:i') ?? 'Never' }}</dd></div>
-                        <div><dt class="text-xs text-muted">Created</dt><dd>{{ $user->created_at->format('j M Y H:i') }}</dd></div>
-                        <div><dt class="text-xs text-muted">Password change required</dt><dd>{{ $user->must_change_password ? 'Yes' : 'No' }}</dd></div>
-                    </dl>
+            <x-ui.card title="Basic Info" class="lg:col-span-2">
+                <div>
+                    <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+                        <x-form.field label="Full name" name="name" required><x-form.input name="name" wire:model="name" autocomplete="off" :disabled="! $can['update']" /></x-form.field>
+                        <x-form.field label="Username" name="username" required><x-form.input name="username" wire:model="username" autocomplete="off" autocapitalize="none" :disabled="! $can['update']" /></x-form.field>
+                        <x-form.field label="Email" name="email"><x-form.input name="email" type="email" wire:model="email" autocomplete="off" :disabled="! $can['update']" /></x-form.field>
+                        <div><p class="mb-1 text-xs text-muted">Status</p><x-ui.status-badge :status="$user->status" /></div>
+                    </div>
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Roles">
+            <x-ui.record-info :record="$user">
+                <div class="flex justify-center pb-1"><x-ui.avatar :user="$user" class="size-20 text-xl" /></div>
+                <div><dt class="text-xs text-muted">Last login</dt><dd>{{ $user->last_login_at ? $user->last_login_at->format('j M Y H:i').' · '.$user->last_login_at->diffForHumans() : 'Never' }}</dd></div>
+            </x-ui.record-info>
+        </div>
+    @elseif ($tab === 'roles')
+        <x-ui.card title="Roles" class="max-w-3xl">
+            @if ($rolesEditable && $assignable->isNotEmpty())
+                <p class="mb-3 text-sm text-muted">Tick the roles this user should hold, then press Save. A role grants the permissions set on its own page (Roles → the role).</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    @foreach ($assignable as $role)
+                        <x-form.checkbox wire:model="roleIds" value="{{ $role->id }}" :label="$role->name" />
+                    @endforeach
+                </div>
+                <x-form.error name="roleIds" />
+            @else
                 @forelse ($user->roles as $role)
                     <div class="mb-1 flex items-center justify-between gap-2">
                         @can('view', $role)
-                            <a href="{{ route('core.roles.show', $role) }}" class="hover:text-brand">{{ $role->name }}</a>
+                            <a href="{{ route('core.roles.show', $role) }}" class="hover:text-brand hover:underline underline-offset-2">{{ $role->name }}</a>
                         @else
                             <span>{{ $role->name }}</span>
                         @endcan
@@ -50,27 +78,48 @@
                 @empty
                     <p class="text-sm text-muted">No roles assigned.</p>
                 @endforelse
+            @endif
+        </x-ui.card>
+    @else
+        <div class="grid gap-4 lg:grid-cols-2">
+            <x-ui.card title="Security">
+                <dl class="grid gap-y-4 text-sm sm:grid-cols-2">
+                    <div><dt class="text-xs text-muted">Password change required</dt><dd>{{ $user->must_change_password ? 'Yes' : 'No' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Email verified</dt><dd>{{ $user->email ? ($user->email_verified_at ? $user->email_verified_at->format('j M Y') : 'Not verified') : '—' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Sessions last revoked</dt><dd>{{ $user->sessions_revoked_at?->format('j M Y H:i') ?? 'Never' }}</dd></div>
+                </dl>
+            </x-ui.card>
+            <x-ui.card title="Preferences">
+                <dl class="grid gap-y-4 text-sm sm:grid-cols-2">
+                    <div><dt class="text-xs text-muted">Theme</dt><dd>{{ $user->preferred_theme?->label() ?? 'System' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Language</dt><dd>{{ config('tex.locales')[$user->preferred_locale ?? app()->getLocale()] ?? 'English' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Time zone</dt><dd>{{ config('app.timezone') }}</dd></div>
+                </dl>
             </x-ui.card>
         </div>
-    @elseif ($tab === 'activity' && $activity)
-        <x-ui.card :padding="false">
-            <x-ui.table>
-                <thead><tr><x-ui.th>When</x-ui.th><x-ui.th>Event</x-ui.th><x-ui.th>By</x-ui.th><x-ui.th>IP</x-ui.th></tr></thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($activity as $entry)
-                        <tr wire:key="act-{{ $entry->id }}">
-                            <td class="whitespace-nowrap px-3 py-2 text-muted">{{ $entry->created_at->format('j M Y H:i:s') }}</td>
-                            <td class="px-3 py-2"><x-ui.badge>{{ $entry->event }}</x-ui.badge></td>
-                            <td class="px-3 py-2">{{ $entry->user?->name ?? 'System' }}</td>
-                            <td class="px-3 py-2 text-muted">{{ $entry->ip_address ?? '—' }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4"><x-ui.empty-state title="No activity recorded" /></td></tr>
-                    @endforelse
-                </tbody>
-            </x-ui.table>
-            <x-ui.pagination :paginator="$activity" noun="events" />
-        </x-ui.card>
+    @endif
+
+    {{-- Activity timeline, shown under every tab --}}
+    @if ($activity !== null)
+        <section class="mt-6" aria-labelledby="activity-heading">
+            <h2 id="activity-heading" class="mb-3 text-base font-semibold">Activity</h2>
+            <ol class="relative space-y-4 border-l border-line pl-5 text-sm">
+                @forelse ($activity as $entry)
+                    @foreach (App\Modules\Core\Support\AuditSentence::lines($entry, auth()->user()) as $line)
+                        <li wire:key="act-{{ $entry->id }}-{{ $loop->index }}" class="relative">
+                            <span class="absolute -left-[1.6rem] top-1.5 size-2 rounded-full bg-muted" aria-hidden="true"></span>
+                            <span class="text-ink">{{ $line }}</span>
+                            <span class="text-muted"> · <time datetime="{{ $entry->created_at->toIso8601String() }}" title="{{ $entry->created_at->format('j M Y H:i:s') }}">{{ $entry->created_at->diffForHumans() }}</time></span>
+                        </li>
+                    @endforeach
+                @empty
+                    <li class="text-muted">No activity recorded.</li>
+                @endforelse
+            </ol>
+            @if ($hasMoreActivity)
+                <x-ui.button size="sm" class="mt-3" wire:click="showMoreActivity">Show more</x-ui.button>
+            @endif
+        </section>
     @endif
 
     {{-- Status confirmation --}}

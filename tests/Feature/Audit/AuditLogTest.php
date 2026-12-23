@@ -125,6 +125,54 @@ class AuditLogTest extends TestCase
         app(AuditLogger::class)->record('user.updated', $target, ['name' => 'a'], ['name' => 'b'], $viewer);
         $this->actingAs($viewer);
 
-        Livewire::test(Show::class, ['user' => $target])->set('tab', 'activity')->assertSee('user.updated');
+        $restricted = $this->userWithPermissions('core.users.view');
+
+        // The timeline sits under the default tab, in plain sentences, with who and when.
+        Livewire::test(Show::class, ['user' => $target])
+            ->assertSee('You changed the value of Full Name from a to b')->assertSee('Activity');
+
+        $this->actingAs($restricted);
+        Livewire::test(Show::class, ['user' => $target])->assertDontSee('changed the value of')->assertDontSee('Activity');
+    }
+
+    public function test_user_page_saves_inline_edits_without_an_edit_button(): void
+    {
+        $admin = $this->userWithPermissions('core.users.view', 'core.users.update');
+        $target = User::factory()->create(['username' => 'old.name']);
+        $this->actingAs($admin);
+
+        Livewire::test(Show::class, ['user' => $target])
+            ->assertDontSee(route('core.users.edit', $target), false)
+            ->set('name', 'New Name')->set('username', 'new.name')->set('email', '')
+            ->call('save')->assertHasNoErrors();
+
+        $this->assertSame('new.name', $target->refresh()->username);
+        $this->assertNull($target->email);
+        $this->assertTrue(AuditLog::where('event', 'user.updated')->exists());
+
+        Livewire::test(Show::class, ['user' => $target])->set('username', 'bad name')->call('save')->assertHasErrors('username');
+
+        $viewer = $this->userWithPermissions('core.users.view');
+        $this->actingAs($viewer);
+        Livewire::test(Show::class, ['user' => $target])->set('name', 'Hacked')->call('save')->assertForbidden();
+        $this->assertSame('New Name', $target->refresh()->name);
+    }
+
+    public function test_user_page_links_to_previous_and_next_users_and_list_supports_bulk_selection(): void
+    {
+        $admin = $this->userWithPermissions('core.users.view', 'core.users.suspend', 'core.users.deactivate', 'core.users.activate');
+        $older = User::factory()->create();
+        $newer = User::factory()->create();
+        $this->actingAs($admin);
+
+        Livewire::test(Show::class, ['user' => $older])->assertSee(route('core.users.show', $newer->id), false)->assertSee(route('core.users.show', $admin->id), false);
+
+        $list = Livewire::test(\App\Modules\Core\Livewire\Users\Index::class)
+            ->set('selectPage', true)->assertCount('selected', 3);
+        $list->call('clearSelection')->assertSet('selected', []);
+
+        $list->set('selected', [(string) $older->id, (string) $newer->id])->call('askBulk', 'suspended')->call('applyBulk')->assertSet('selected', []);
+        $this->assertSame('suspended', $older->refresh()->status->value);
+        $this->assertSame('suspended', $newer->refresh()->status->value);
     }
 }

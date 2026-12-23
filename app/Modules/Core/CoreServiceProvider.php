@@ -35,7 +35,6 @@ class CoreServiceProvider extends ServiceProvider
         'core.users.show' => Components\Users\Show::class,
         'core.roles.index' => Components\Roles\Index::class,
         'core.roles.show' => Components\Roles\Show::class,
-        'core.permissions.overview' => Components\Permissions\Overview::class,
         'core.audit.index' => Components\Audit\Index::class,
         'core.settings.index' => Components\Settings\Index::class,
         'core.account.profile' => Components\Account\Profile::class,
@@ -98,7 +97,6 @@ class CoreServiceProvider extends ServiceProvider
 
             new NavItem('users', 'Users', 'users', 'core.users.index', 'Administration', order: 10, permission: 'core.users.view', active: 'core.users.*'),
             new NavItem('roles', 'Roles', 'shield', 'core.roles.index', 'Administration', order: 20, permission: 'core.roles.view', active: 'core.roles.*'),
-            new NavItem('role-permissions', 'Role Permissions', 'key', 'core.permissions.index', 'Administration', order: 30, permission: 'core.permissions.view'),
             new NavItem('activity-log', 'Activity Log', 'clipboard', 'core.audit.index', 'Administration', order: 40, permission: 'core.audit.view'),
             new NavItem('settings', 'System Settings', 'cog', 'core.settings.index', 'Administration', order: 50, permission: 'core.settings.view'),
 

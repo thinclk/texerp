@@ -33,7 +33,6 @@ Session-based Laravel authentication, guard `web`. Code: `app/Modules/Core` (Act
 | core.avatars.show | GET `/avatars/{user}` (authenticated; private storage) |
 | core.users.index/create/show/edit | `/admin/users`, `/create`, `/{user}`, `/{user}/edit` |
 | core.roles.index/show | `/admin/roles`, `/admin/roles/{role}` |
-| core.permissions.index | `/admin/permissions` |
 | core.audit.index | `/admin/activity-log` |
 | core.settings.index | `/admin/settings` |
 

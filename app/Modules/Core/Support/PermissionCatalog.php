@@ -38,7 +38,6 @@ final class PermissionCatalog
                     'delete' => 'Delete',
                 ]],
                 'permissions' => ['label' => 'Role permissions', 'abilities' => [
-                    'view' => 'View',
                     'assign' => 'Assign',
                 ]],
                 'audit' => ['label' => 'Activity log', 'abilities' => [

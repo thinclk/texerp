@@ -52,7 +52,6 @@ Route::middleware(['auth', 'active', 'session.current', 'password.changed', 'loc
             Route::get('/{role}', Livewire\Roles\Show::class)->whereNumber('role')->name('show');
         });
 
-        Route::get('/permissions', Livewire\Permissions\Overview::class)->middleware('can:core.permissions.view')->name('core.permissions.index');
         Route::get('/activity-log', Livewire\Audit\Index::class)->middleware('can:core.audit.view')->name('core.audit.index');
         Route::get('/settings', Livewire\Settings\Index::class)->middleware('can:core.settings.view')->name('core.settings.index');
     });

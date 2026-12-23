@@ -16,7 +16,7 @@
                 @forelse ($roles as $role)
                     <tr wire:key="role-{{ $role->id }}" class="hover:bg-surface-muted/60">
                         <td class="px-3 py-2 font-medium">
-                            <a href="{{ route('core.roles.show', $role) }}" class="hover:text-brand">{{ $role->name }}</a>
+                            <a href="{{ route('core.roles.show', $role) }}" class="hover:text-brand hover:underline underline-offset-2">{{ $role->name }}</a>
                             @if ($role->isProtected())<x-ui.badge variant="warning" class="ml-1">Protected</x-ui.badge>@endif
                         </td>
                         <td class="px-3 py-2 text-muted">{{ $role->description ?: '—' }}</td>
@@ -28,7 +28,7 @@
                 @endforelse
             </tbody>
         </x-ui.table>
-        <div class="border-t border-line px-3 py-2 text-sm text-muted">{{ $roles->count() }} roles</div>
+        <x-ui.pagination :paginator="$roles" noun="roles" :per-page="true" />
     </x-ui.card>
 
     <x-ui.modal :show="$creating" title="New role">

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Users UI
+- Users list: row checkboxes with select-all (current page), selection bar with bulk activate/deactivate/suspend (each user goes through `ChangeUserStatus`, so authorisation, audit and the last-Super-Administrator rule still apply); record links underline on hover.
+- User page: status badge beside the name, previous/next arrows (list order, newest first), tabs *User Details* and *Settings*, and an ERPNext-style Activity timeline under every tab (visible with `core.audit.view`; "You changed the value of Email from a to b · 4 weeks ago", Show more).
+- Removed the standalone Role Permissions page, route and `core.permissions.view` permission (permissions are edited on the role page). New/edit user page now mirrors the user detail layout. Header buttons reordered (New, Actions, ⋯); record count moved into the toolbar; footer has rows-per-page + pager.
+- Brand colours now the Bluetex logo blues: indigo #303890 (brand) and periwinkle #8090C0 (accent; brand in dark mode) on white / near-black. Per-row three-dot menus removed; bulk Actions only while rows are selected; always-visible module three-dots menu (Users: columns, refresh).
+- List views: no avatars; selection count replaces the header row (no layout shift); bulk Actions menu beside New User; roles list paginated; avatar moved to the Record card on the user page.
+- Roles & Permissions moved to its own tab; the freed space holds a compact Record card (last login, created, last updated). Convention for all modules recorded in CLAUDE.md. Breadcrumbs larger and more spaced; user fields editable in place with a top Save button and a "Not Saved" badge (no Edit button).
+- `x-ui.icon-button` can render a link; `x-ui.page-header` accepts a `badge` slot.
+
 ## 0.2.1 — Security hardening of the access milestone
 - Failed-login/lockout audit entries store a keyed fingerprint, never the typed identifier.
 - Forced password change no longer has an `X-Livewire` header exemption; Livewire persistent middleware now also covers session currency and `AuthenticateSession`.

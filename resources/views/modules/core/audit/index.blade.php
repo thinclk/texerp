@@ -14,6 +14,7 @@
             @if ($search !== '' || $event !== '' || $from !== '' || $to !== '')
                 <x-ui.button variant="ghost" size="sm" icon="x" wire:click="clearFilters">Clear</x-ui.button>
             @endif
+            <x-ui.record-count :paginator="$logs" noun="events" />
         </div>
 
         <x-ui.table wire:loading.class="opacity-60">
@@ -35,7 +36,7 @@
                 @endforelse
             </tbody>
         </x-ui.table>
-        <x-ui.pagination :paginator="$logs" noun="events" />
+        <x-ui.pagination :paginator="$logs" noun="events" :count="false" :per-page="true" />
     </x-ui.card>
 
     <x-ui.modal :show="(bool) $entry" title="Event details" max-width="max-w-2xl">

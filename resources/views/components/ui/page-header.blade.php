@@ -1,8 +1,8 @@
 @props(['title', 'subtitle' => null, 'breadcrumbs' => []])
-<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
         <x-ui.breadcrumbs :items="$breadcrumbs" />
-        <h1 class="truncate text-lg font-semibold leading-tight">{{ $title }}</h1>
+        <div class="flex items-center gap-2"><h1 class="truncate text-2xl font-semibold leading-tight">{{ $title }}</h1>@isset($badge){{ $badge }}@endisset</div>
         @if ($subtitle)<p class="mt-0.5 text-sm text-muted">{{ $subtitle }}</p>@endif
     </div>
     @isset($actions)

@@ -1,32 +1,56 @@
 <div>
-    <x-ui.page-header :title="$editing ? 'Edit '.$editing->name : 'New User'"
-        :breadcrumbs="['Home' => route('core.home'), 'Users' => route('core.users.index'), ($editing ? 'Edit' : 'New') => null]" />
+    {{-- Same page layout as an existing user (see users/show): header, tabs, Basic Info + Record cards. --}}
+    <x-ui.page-header :title="$editing ? $editing->name : 'New User'"
+        :breadcrumbs="['Home' => route('core.home'), 'Users' => route('core.users.index'), ($editing ? $editing->name : 'New User') => null]">
+        <x-slot:badge>
+            <span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning" wire:dirty>Not Saved</span>
+            @unless ($editing)<span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning" wire:dirty.remove>New</span>@endunless
+        </x-slot:badge>
+        <x-slot:actions>
+            <x-ui.button :href="$editing ? route('core.users.show', $editing) : route('core.users.index')">Cancel</x-ui.button>
+            <x-ui.button variant="primary" icon="check" wire:click="save" loading="save">Save</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
-    <form wire:submit="save" class="max-w-2xl space-y-4">
-        <x-ui.card title="Account">
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-form.field label="Full name" name="name" required class="sm:col-span-2">
-                    <x-form.input name="name" wire:model="name" autocomplete="off" required />
-                </x-form.field>
-                <x-form.field label="Username" name="username" required hint="Lower-case letters, numbers, dot, dash, underscore. Used to sign in.">
-                    <x-form.input name="username" wire:model="username" autocomplete="off" autocapitalize="none" required />
-                </x-form.field>
-                <x-form.field label="Email" name="email" hint="Optional. Can also be used to sign in.">
-                    <x-form.input name="email" type="email" wire:model="email" autocomplete="off" />
-                </x-form.field>
+    <x-ui.tabs :tabs="['details' => 'User Details', 'roles' => 'Roles & Permissions']" :active="$tab" />
 
-                @unless ($editing)
-                    <x-form.field label="Initial password" name="password" class="sm:col-span-2" hint="Leave blank to generate a temporary password (shown once after saving).">
-                        <x-form.password name="password" wire:model="password" autocomplete="new-password" />
+    @if ($tab === 'details')
+        <form wire:submit="save" class="grid gap-4 lg:grid-cols-3">
+            <x-ui.card title="Basic Info" class="lg:col-span-2">
+                <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+                    <x-form.field label="Full name" name="name" required class="sm:col-span-2">
+                        <x-form.input name="name" wire:model="name" autocomplete="off" required autofocus />
                     </x-form.field>
-                    <div class="sm:col-span-2">
-                        <x-form.checkbox wire:model="mustChangePassword" label="Require a password change at first sign-in" />
-                    </div>
-                @endunless
-            </div>
-        </x-ui.card>
+                    <x-form.field label="Username" name="username" required hint="Lower-case letters, numbers, dot, dash, underscore. Used to sign in.">
+                        <x-form.input name="username" wire:model="username" autocomplete="off" autocapitalize="none" required />
+                    </x-form.field>
+                    <x-form.field label="Email (optional)" name="email" hint="Can also be used to sign in.">
+                        <x-form.input name="email" type="email" wire:model="email" autocomplete="off" />
+                    </x-form.field>
 
-        <x-ui.card title="Roles">
+                    @unless ($editing)
+                        <x-form.field label="Initial password (optional)" name="password" class="sm:col-span-2" hint="Leave blank and one is generated for you (shown once after saving).">
+                            <x-form.password name="password" wire:model="password" autocomplete="new-password" />
+                        </x-form.field>
+                        <div class="sm:col-span-2">
+                            <x-form.checkbox wire:model="mustChangePassword" label="Require a password change at first sign-in" />
+                        </div>
+                    @endunless
+                </div>
+                <button type="submit" class="sr-only" tabindex="-1">Save</button>
+            </x-ui.card>
+
+            <x-ui.card title="Record">
+                <dl class="space-y-3 text-sm">
+                    <div><dt class="text-xs text-muted">Status</dt><dd>{{ $editing ? $editing->status->label() : 'Active' }} <span class="text-muted">· set automatically</span></dd></div>
+                    <div><dt class="text-xs text-muted">Last login</dt><dd>Never</dd></div>
+                    <div><dt class="text-xs text-muted">Created</dt><dd class="text-muted">{{ $editing ? $editing->created_at->format('j M Y H:i') : 'Filled in when you save' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Last updated</dt><dd class="text-muted">{{ $editing ? $editing->updated_at->format('j M Y H:i') : 'Filled in when you save' }}</dd></div>
+                </dl>
+            </x-ui.card>
+        </form>
+    @else
+        <x-ui.card title="Roles" class="max-w-3xl">
             @if (! $rolesEditable)
                 <p class="text-sm text-muted">
                     @if ($editing && auth()->user()->is($editing)) You cannot change your own roles. @else You are not allowed to assign roles. @endif
@@ -34,6 +58,7 @@
             @elseif ($assignable->isEmpty())
                 <p class="text-sm text-muted">There are no roles you can assign.</p>
             @else
+                <p class="mb-3 text-sm text-muted">Optional. Tick the roles this user should hold, then press Save. What a role allows is set on the role's own page.</p>
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($assignable as $role)
                         <x-form.checkbox wire:model="roleIds" value="{{ $role->id }}" :label="$role->name" />
@@ -42,12 +67,7 @@
                 <x-form.error name="roleIds" />
             @endif
         </x-ui.card>
-
-        <div class="flex gap-2">
-            <x-ui.button type="submit" variant="primary" loading="save">{{ $editing ? 'Save changes' : 'Create user' }}</x-ui.button>
-            <x-ui.button :href="$editing ? route('core.users.show', $editing) : route('core.users.index')">Cancel</x-ui.button>
-        </div>
-    </form>
+    @endif
 
     <x-ui.modal :show="$passwordGenerated" title="Temporary password" close="finish">
         @if ($generatedPassword)

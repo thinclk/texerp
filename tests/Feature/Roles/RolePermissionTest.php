@@ -34,7 +34,7 @@ class RolePermissionTest extends TestCase
 
     private function roleAdmin(): User
     {
-        return $this->userWithPermissions('core.roles.view', 'core.roles.create', 'core.roles.update', 'core.roles.delete', 'core.permissions.view', 'core.permissions.assign');
+        return $this->userWithPermissions('core.roles.view', 'core.roles.create', 'core.roles.update', 'core.roles.delete', 'core.permissions.assign');
     }
 
     public function test_role_can_be_created_with_no_permissions(): void
@@ -89,7 +89,7 @@ class RolePermissionTest extends TestCase
 
         // roleAdmin holds only 6 core permissions.
         $this->assertEqualsCanonicalizing(
-            ['core.roles.view', 'core.roles.create', 'core.roles.update', 'core.roles.delete', 'core.permissions.view', 'core.permissions.assign'],
+            ['core.roles.view', 'core.roles.create', 'core.roles.update', 'core.roles.delete', 'core.permissions.assign'],
             $component->get('selected'),
         );
         $component->call('toggleModule', 'core')->assertSet('selected', []);
@@ -111,12 +111,11 @@ class RolePermissionTest extends TestCase
         $role = Role::first();
 
         $this->actingAs($nobody);
-        foreach (['/admin/roles', "/admin/roles/{$role->id}", '/admin/permissions', '/admin/activity-log', '/admin/settings'] as $url) {
+        foreach (['/admin/roles', "/admin/roles/{$role->id}", '/admin/activity-log', '/admin/settings'] as $url) {
             $this->get($url)->assertForbidden();
         }
 
-        $this->actingAs($this->userWithPermissions('core.permissions.view', 'core.settings.view'));
-        $this->get('/admin/permissions')->assertOk();
+        $this->actingAs($this->userWithPermissions('core.settings.view'));
         $this->get('/admin/settings')->assertOk();
         $this->get('/admin/roles')->assertForbidden();
     }

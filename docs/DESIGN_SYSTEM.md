@@ -10,3 +10,9 @@ Compact, neutral ERP UI. Tailwind 4 with **semantic tokens only** (`bg-canvas`, 
 - `form/`: field (label + control + hint + error), label, input, password (visibility toggle), select, checkbox, error
 
 Pattern for a list page: `page-header` (+ action button) → `card` containing a filter bar (`search`, `form.select`, column picker `dropdown`) → `table` with `th` sort headers → `pagination`; `empty-state` row when empty; `confirm` for destructive/status changes. Forms: `card` + `form.field`. Toasts: `$this->dispatch('toast', type: 'success', message: '…')` or session flash (`success`, `warning`, `error`, `info`).
+
+## Colours
+Brand = Bluetex logo indigo `#303890`; accent = periwinkle `#8090C0` (used as the brand colour in dark mode). Neutrals are plain white/black based (`--tx-*` in `resources/css/app.css`).
+
+## Record page pattern (all modules)
+See "Record page (detail view) convention" in CLAUDE.md. Components: `x-ui.page-header` (badge slot), `x-ui.breadcrumbs`, `x-ui.tabs`, `x-ui.record-info`, `x-ui.icon-button` (link or button), `App\Modules\Core\Support\AuditSentence` for timeline wording.

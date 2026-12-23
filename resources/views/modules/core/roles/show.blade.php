@@ -67,7 +67,7 @@
                 <tbody class="divide-y divide-line">
                     @forelse ($users as $u)
                         <tr wire:key="ru-{{ $u->id }}">
-                            <td class="px-3 py-2">@can('view', $u)<a href="{{ route('core.users.show', $u) }}" class="hover:text-brand">{{ $u->name }}</a>@else{{ $u->name }}@endcan</td>
+                            <td class="px-3 py-2">@can('view', $u)<a href="{{ route('core.users.show', $u) }}" class="hover:text-brand hover:underline underline-offset-2">{{ $u->name }}</a>@else{{ $u->name }}@endcan</td>
                             <td class="px-3 py-2 text-muted">{{ $u->username }}</td>
                             <td class="px-3 py-2"><x-ui.status-badge :status="$u->status" /></td>
                         </tr>
