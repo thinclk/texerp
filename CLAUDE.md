@@ -1,0 +1,45 @@
+# Tex ERP — Project Instructions for Claude Code
+
+Tex is a manufacturing ERP for **Bluetex Private Limited (BPL)**. Read this file and `docs/ARCHITECTURE.md` before implementing any module. Update `docs/PROGRESS.md` and `docs/CHANGELOG.md` after every phase.
+
+## Stack
+Laravel 13 · PHP 8.4+ (local 8.5) · Blade · Livewire 4 (bundles Alpine.js) · Tailwind CSS 4 · Vite 8 · MySQL (InnoDB, utf8mb4) · Spatie Laravel Permission · PHPUnit · Docker (Nginx + PHP-FPM), Coolify-compatible.
+Reference only: `C:\WorkSpace\schoolportal\schoolportal-backend`. Never copy its data, `.env` or credentials.
+
+## Local environment (Windows)
+`php` on PATH is XAMPP 7.4 — **too old**. Use PHP 8.5: `$env:Path="C:\xampp\php85;"+$env:Path` before `php`/`composer`/`artisan`.
+Commands: `composer setup`, `composer dev`, `php artisan test`, `npm run build`, `vendor/bin/pint`.
+
+## Business rules (must hold in every module)
+- ONE legal company: Bluetex Private Limited. Two independent divisions: **Socks** and **Garment**, plus a shared **Operations** classification for common costs. Financial and operational reporting is separate per division.
+- Departments, designations, cost centres and operational sections are **configurable data**, never enums or hardcoded lists.
+- Employees have permanent and temporary assignments (with history). Employee→user account link is optional.
+- Permissions are role-based and configurable (Spatie). Check abilities/policies, never role names.
+- Future: machine-level inventory; inward and outward subcontracting.
+- Data migration via Excel, CSV and JSON import/export. **No ERPNext API integration** initially.
+- Document numbering is configurable (prefix/format/series per document type and financial year).
+- Transactional documents follow **Draft → Submit → Cancel → Amend**. Submitted documents are immutable; changes happen by cancel + amend.
+- Company name/abbreviation, currency (LKR) and financial year (1 Apr–31 Mar) are settings (`config/tex.php` defaults now, DB settings later). Never hardcode them; use `config('tex.*')` / `App\Support\FinancialYear`.
+- Time zone Asia/Colombo, locale `en`. Store timestamps in the app time zone as Laravel does; money as integer minor units or `decimal(18,2)`, never float.
+
+## Architecture rules
+- Modular monolith. Business code lives in `app/Modules/<Module>/` (Core, Organisation, HR, Attendance, Leave, Payroll, Inventory, Purchasing, Selling, Manufacturing, Subcontracting, Quality, Accounting, Assets, Maintenance, Reporting). Each module owns its domain logic; other modules use its Actions/Services/Events only.
+- Business logic goes in **Actions** (one use case each, `execute()`) and **Services**, never in controllers, Livewire components or Blade. UI and future REST API call the same Actions.
+- Top-level `app/Http`, `app/Livewire`, `app/Support`, `app/Providers`, `app/Models` hold only cross-cutting/shared code. Do not create top-level `Actions/Services/Contracts/...` folders; they live inside modules. Create folders when the first real class needs them. No empty placeholder classes or speculative abstractions.
+- Detailed conventions: `docs/ARCHITECTURE.md`.
+
+## Conventions (summary)
+- Classes StudlyCase; methods camelCase verbs; Actions named `VerbNoun` (`SubmitPurchaseOrder`); Enums StudlyCase with TitleCase cases.
+- Tables: plural snake_case, module-prefixed (`hr_employees`, `inv_stock_ledger_entries`); Core/framework tables unprefixed. FK `<singular>_id`. All business tables use InnoDB, `id` bigint, timestamps, soft deletes where records must be retained.
+- Routes: named `<module>.<resource>.<action>` (`hr.employees.index`); module route files grouped with prefix + middleware; API under `/api/v1` returning the JSON envelope in the architecture doc.
+- Validation in Form Requests (or Livewire Form objects calling the same rules). Authorisation via Policies + Spatie permissions named `<module>.<resource>.<ability>`.
+- Blade components: anonymous under `resources/views/components` (`<x-ui.button>`); use semantic colour tokens (`bg-surface`, `text-muted`, `border-line`, `text-brand`), no raw palette colours. Module views in `resources/views/modules/<module>`.
+- Livewire components are thin: bind state, call Actions.
+- Every change gets tests (PHPUnit, `tests/Feature`, `tests/Unit`). Tests must not require built assets or production data.
+- Migrations: one concern each, never edit a migration already run on a shared database, always include `down()`.
+- No secrets in git. `.env` is untracked; `.env.example` has placeholders only.
+
+## Process
+- Work phase by phase per `docs/DEVELOPMENT_ROADMAP.md`; **stop and wait for approval after each phase**. Do not implement later-phase features early.
+- Record decisions in `docs/DECISIONS.md`, schema in `docs/DATABASE_SCHEMA.md`.
+- Do not run migrations against any database other than the local `tex_erp` dev database.

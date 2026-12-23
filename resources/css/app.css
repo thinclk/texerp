@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Dark mode is class-based: <html class="dark"> (see resources/js/app.js). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens
+ * -------------
+ * Components use the semantic tokens (bg-surface, text-muted, border-line, ...)
+ * and never raw palette colours, so light/dark switching needs no `dark:` variants.
+ * Only the raw values below change per theme.
+ */
+:root {
+    --tx-canvas: oklch(0.985 0.002 250);
+    --tx-surface: oklch(1 0 0);
+    --tx-surface-muted: oklch(0.965 0.004 250);
+    --tx-line: oklch(0.91 0.006 250);
+    --tx-text: oklch(0.24 0.02 255);
+    --tx-text-muted: oklch(0.52 0.02 255);
+    --tx-brand: oklch(0.52 0.12 195);
+    --tx-brand-contrast: oklch(1 0 0);
+    --tx-success: oklch(0.58 0.14 150);
+    --tx-warning: oklch(0.7 0.15 75);
+    --tx-danger: oklch(0.58 0.2 25);
+    color-scheme: light;
+}
+
+.dark {
+    --tx-canvas: oklch(0.18 0.012 255);
+    --tx-surface: oklch(0.22 0.014 255);
+    --tx-surface-muted: oklch(0.26 0.014 255);
+    --tx-line: oklch(0.33 0.014 255);
+    --tx-text: oklch(0.95 0.004 250);
+    --tx-text-muted: oklch(0.72 0.012 250);
+    --tx-brand: oklch(0.72 0.12 195);
+    --tx-brand-contrast: oklch(0.18 0.012 255);
+    --tx-success: oklch(0.72 0.14 150);
+    --tx-warning: oklch(0.8 0.14 80);
+    --tx-danger: oklch(0.7 0.17 25);
+    color-scheme: dark;
+}
+
+@theme inline {
+    /* System font stack: no external font requests, works offline and in the factory LAN. */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Compact type scale for dense ERP screens. */
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+
+    --color-canvas: var(--tx-canvas);
+    --color-surface: var(--tx-surface);
+    --color-surface-muted: var(--tx-surface-muted);
+    --color-line: var(--tx-line);
+    --color-ink: var(--tx-text);
+    --color-muted: var(--tx-text-muted);
+    --color-brand: var(--tx-brand);
+    --color-brand-contrast: var(--tx-brand-contrast);
+    --color-success: var(--tx-success);
+    --color-warning: var(--tx-warning);
+    --color-danger: var(--tx-danger);
+
+    --radius-card: 0.5rem;
+}
+
+@layer base {
+    html {
+        @apply bg-canvas text-ink font-sans antialiased;
+        font-size: 16px;
+    }
+
+    body {
+        @apply min-h-screen text-base;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}

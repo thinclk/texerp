@@ -1,0 +1,36 @@
+# Tex ERP
+
+Manufacturing ERP for **Bluetex Private Limited (BPL)** — Socks and Garment divisions. Laravel 13, Livewire 4, Alpine.js, Tailwind CSS 4, MySQL.
+
+Status: **Phase 01.01 — project initialisation** (foundation only, no business screens). See [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Requirements
+PHP 8.4+ (with `pdo_mysql`, `mbstring`, `intl`, `zip`, `gd`), Composer 2, Node 22+, MySQL 8 (or Docker).
+
+## Quick start
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# create the database + user (see docs/DEPLOYMENT.md), set DB_PASSWORD in .env
+php artisan migrate
+npm install
+npm run build        # or: npm run dev
+php artisan serve    # http://localhost:8000
+```
+Or run everything with `composer setup` then `composer dev`.
+
+## Docker
+```bash
+cp .env.example .env   # set APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD
+docker compose up -d --build   # http://localhost:8080
+```
+Deployment (Coolify): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Tests
+```bash
+php artisan test
+```
+
+## Documentation
+[Project overview](docs/PROJECT_OVERVIEW.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture & conventions](docs/ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Database](docs/DATABASE_SCHEMA.md) · [Decisions](docs/DECISIONS.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md) · [Progress](docs/PROGRESS.md) · AI instructions: [CLAUDE.md](CLAUDE.md)
