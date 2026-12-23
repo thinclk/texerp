@@ -43,3 +43,19 @@ Commands: `composer setup`, `composer dev`, `php artisan test`, `npm run build`,
 - Work phase by phase per `docs/DEVELOPMENT_ROADMAP.md`; **stop and wait for approval after each phase**. Do not implement later-phase features early.
 - Record decisions in `docs/DECISIONS.md`, schema in `docs/DATABASE_SCHEMA.md`.
 - Do not run migrations against any database other than the local `tex_erp` dev database.
+
+## Core / access conventions (added Phase 01.02–01.04)
+- Permissions are declared in `App\Modules\Core\Support\PermissionCatalog` (`module.resource.ability`) only when the feature exists; roles are data. New modules add their permissions there, nav items via `NavigationRegistry`, and audit events via `AuditLogger`.
+- Actions take the acting `User` first and authorise via `Gate::forUser($actor)`. Invariants that must hold even for Super Administrators (they bypass Policies) are enforced inside Actions.
+- Tests run on MySQL `tex_erp_test` (never `tex_erp`). Seeders: `docs/SEEDERS.md`. Never edit migrations already run on a shared DB.
+
+## Frontend independence and API readiness
+Backend must stay reusable by a future React/Next.js or mobile frontend: no business logic in Blade/Livewire/controllers; Actions authorise themselves (Policies + Spatie); validation in reusable rule classes/Form Requests; audit inside Actions; never rely on UI visibility for security; keep identities Sanctum-compatible; future API under `/api/v1` with API Resources that never expose sensitive fields (and with CORS, CSRF/cookie, token revocation, rate limiting when introduced). Do not build API endpoints until a phase calls for them.
+
+## Security conventions (added in the 0.2.1 hardening pass)
+- Never exempt a request from an access rule because of a header (`X-Livewire`, `Accept`, …). Livewire updates are covered by *persistent middleware*; add any new account-state middleware to `CoreServiceProvider::boot()`'s list.
+- Revoke access only through `RevokeUserAccess` (sets `sessions_revoked_at`, rotates remember token, deletes DB sessions). Production `SESSION_DRIVER=database`.
+- Never keep plaintext secrets in public/locked Livewire properties (they are serialised to the browser). Use a protected property for a single response. Add new secret field names to `dontFlash` and `tex.audit.redact`.
+- Never log or audit a raw login identifier; use the fingerprint. Never trust `email` unless `email_verified_at` is set.
+- Actions validate with the shared rule classes and authorise themselves; the UI is never the only enforcement. Locking reads (`lockForUpdate`) for invariants such as the last Super Administrator.
+- Schema changes are new incremental migrations only. No `migrate:fresh/reset` on `tex_erp`; destructive test runs only on `tex_erp_test`.

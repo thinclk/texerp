@@ -1,0 +1,23 @@
+# Seeders
+
+| Seeder | Purpose | Safe in production? |
+|---|---|---|
+| `PermissionSeeder` | Creates catalog permissions. Additive only; never deletes custom permissions or changes who holds what. | Yes |
+| `RoleSeeder` | Calls PermissionSeeder; creates the 13 standard roles. Default permissions only when a role is *newly created* (Administrator gets `core.*`). Never resets customised roles. | Yes |
+| `SuperAdminSeeder` | Creates the first Super Administrator from `TEX_ADMIN_*`. | Yes |
+| `DatabaseSeeder` | PermissionSeeder → RoleSeeder → SuperAdminSeeder. | Yes |
+| `DemoUserSeeder` | Four synthetic users (`demo.admin`, `demo.hr`, `demo.supervisor`, `demo.employee`). **Explicit only**; refuses to run unless `APP_ENV` is `local` or `testing`. | **No** |
+
+## First administrator
+1. In `.env` set `TEX_ADMIN_NAME`, `TEX_ADMIN_USERNAME` (default `admin`), optional `TEX_ADMIN_EMAIL`, and `TEX_ADMIN_PASSWORD` (≥12 chars, upper/lower, number, symbol). `TEX_ADMIN_MUST_CHANGE_PASSWORD=true` (default) forces a change at first sign-in.
+2. `php artisan db:seed` (or `php artisan db:seed --class=SuperAdminSeeder`).
+3. **Remove `TEX_ADMIN_PASSWORD` from `.env`.**
+
+Behaviour: does nothing if any Super Administrator already exists; never resets an existing password; never promotes an existing account (a taken username/email aborts with an error); a missing/weak password aborts with a message naming the variable, never the value.
+
+## Commands
+```
+php artisan db:seed                                   # foundation (+ admin when configured)
+php artisan db:seed --class=RoleSeeder                # permissions + roles only
+php artisan db:seed --class=DemoUserSeeder            # local/testing only; prints a generated password once unless TEX_DEMO_PASSWORD is set
+```

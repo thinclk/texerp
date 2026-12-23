@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Modules\Core\Support;
+
+/**
+ * The single source of truth for permissions that exist because a feature
+ * exists. Permission names follow `module.resource.ability`.
+ *
+ * Each module adds its own definitions here (or through register()) when it
+ * ships a feature. Defining a permission never grants it to anyone: roles are
+ * configured by administrators (RoleSeeder only gives minimal defaults).
+ */
+final class PermissionCatalog
+{
+    /**
+     * module => [label, resources => [resource => [label, abilities => [ability => label]]]]
+     *
+     * @var array<string, array{label: string, resources: array<string, array{label: string, abilities: array<string, string>}>}>
+     */
+    private static array $definitions = [
+        'core' => [
+            'label' => 'Core',
+            'resources' => [
+                'users' => ['label' => 'Users', 'abilities' => [
+                    'view' => 'View',
+                    'create' => 'Create',
+                    'update' => 'Edit',
+                    'activate' => 'Activate',
+                    'deactivate' => 'Deactivate',
+                    'suspend' => 'Suspend',
+                    'reset-password' => 'Reset password',
+                    'assign-roles' => 'Assign roles',
+                ]],
+                'roles' => ['label' => 'Roles', 'abilities' => [
+                    'view' => 'View',
+                    'create' => 'Create',
+                    'update' => 'Edit',
+                    'delete' => 'Delete',
+                ]],
+                'permissions' => ['label' => 'Role permissions', 'abilities' => [
+                    'view' => 'View',
+                    'assign' => 'Assign',
+                ]],
+                'audit' => ['label' => 'Activity log', 'abilities' => [
+                    'view' => 'View',
+                ]],
+                'settings' => ['label' => 'System settings', 'abilities' => [
+                    'view' => 'View',
+                ]],
+            ],
+        ],
+    ];
+
+    /** @return array<string, array<string, mixed>> */
+    public static function definitions(): array
+    {
+        return self::$definitions;
+    }
+
+    /** @return list<string> every permission name, e.g. core.users.view */
+    public static function names(): array
+    {
+        $names = [];
+        foreach (self::$definitions as $module => $m) {
+            foreach ($m['resources'] as $resource => $r) {
+                foreach (array_keys($r['abilities']) as $ability) {
+                    $names[] = "$module.$resource.$ability";
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    public static function exists(string $name): bool
+    {
+        return in_array($name, self::names(), true);
+    }
+
+    /** @return list<string> permissions of one module */
+    public static function forModule(string $module): array
+    {
+        return array_values(array_filter(self::names(), fn ($n) => str_starts_with($n, $module.'.')));
+    }
+
+    /** Human label for a permission name ("Users · Reset password"). */
+    public static function label(string $name): string
+    {
+        [$module, $resource, $ability] = array_pad(explode('.', $name, 3), 3, '');
+        $r = self::$definitions[$module]['resources'][$resource] ?? null;
+
+        return $r ? $r['label'].' · '.($r['abilities'][$ability] ?? $ability) : $name;
+    }
+
+    /**
+     * Ordered union of action columns across all resources of a module,
+     * used as the columns of the permission matrix.
+     *
+     * @return array<string, string> ability => label
+     */
+    public static function abilityColumns(string $module): array
+    {
+        $columns = [];
+        foreach (self::$definitions[$module]['resources'] ?? [] as $r) {
+            foreach ($r['abilities'] as $ability => $label) {
+                $columns[$ability] ??= $label;
+            }
+        }
+
+        return $columns;
+    }
+}

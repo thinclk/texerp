@@ -60,3 +60,15 @@ Environment-specific values in `.env`; application defaults in `config/tex.php`;
 
 ## Testing
 See `docs/TESTING.md`.
+
+## Core module (Phases 01.02–01.04)
+`app/Modules/Core`: `CoreServiceProvider` (routes, policies, Gate rules, Livewire components, navigation items, middleware aliases), `routes.php`, `Actions/{Auth,Users,Roles,Account}`, `Services/{AuditLogger,PrivilegeGuard}`, `Navigation/{NavItem,NavigationRegistry}`, `Support/{PermissionCatalog,PasswordRules,UserRules}`, `Policies`, `Enums`, `Livewire/*` (thin; they call Actions through `InteractsWithActions`), `Http/{Controllers,Middleware,Requests}`. Views: `resources/views/modules/core`. Actions take the acting `User` first and authorise themselves, so the future REST API reuses them unchanged. Other modules register nav items with `NavigationRegistry`, permissions in `PermissionCatalog`, and audit via `AuditLogger`. See PERMISSIONS.md, AUTHENTICATION.md, DESIGN_SYSTEM.md. The Audit logging section above is now implemented by `AuditLogger` (Core), recording explicit events from Actions.
+
+## Frontend independence and API readiness
+Blade/Livewire/Alpine is today's frontend; a React/Next.js SPA or mobile apps may follow. Rules for all work:
+- Business logic lives in module **Actions/Services**, never in Blade, Livewire or controllers. Actions take the acting `User` and authorise themselves (Policies + Spatie permissions), so web, API and console share one enforcement point. Frontend visibility is never security.
+- Validation rules live in reusable classes (`UserRules`, `PasswordRules`, `RoleRules`, Form Requests) used by Livewire now and API Form Requests later.
+- Auditing happens inside Actions via `AuditLogger`, so every interface is audited identically.
+- Identities (`users`, roles, permissions) are frontend-neutral and remain compatible with Laravel Sanctum (SPA cookie and mobile token auth). Sanctum is **not** installed yet.
+- Future REST API: `/api/v1/<module>/<resource>`, Laravel API Resources that whitelist fields (never serialising password, tokens, `avatar_path`; `User` already hides them), same Actions, same Policies. When introduced it must also bring CORS, cookie/CSRF (SPA), token expiry and revocation (incl. on deactivation/password change) and rate limiting.
+- **No API endpoints are built during the Blade-only phase** (`routes/api.php` stays absent).

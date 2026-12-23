@@ -1,0 +1,48 @@
+# Roles and permissions
+
+Spatie Laravel Permission, guard `web`. Roles are **data**; code checks **permissions** (Policies/Gates), never role names — with one deliberate exception: the protected built-in `Super Administrator` role.
+
+## Naming: `module.resource.ability`
+Single source of truth: `App\Modules\Core\Support\PermissionCatalog`. A permission exists only because a feature exists; creating one never grants access. `PermissionSeeder` creates catalog entries (additive, idempotent).
+
+| Resource | Abilities |
+|---|---|
+| core.users | view, create, update, activate, deactivate, suspend, reset-password, assign-roles |
+| core.roles | view, create, update, delete |
+| core.permissions | view, assign |
+| core.audit | view |
+| core.settings | view *(no `update`: settings are read-only until a settings store exists)* |
+
+Future modules add their own resources and actions (submit, cancel, amend, approve, import, export, print…) to the catalog when those features ship; the role-permission matrix builds its columns from the catalog automatically.
+
+## Seeded roles
+Super Administrator (protected, holds everything implicitly), Administrator, Management, HR Manager, HR Officer, Accountant, Production Manager, Production Supervisor, Storekeeper, Sales Officer, Purchasing Officer, Quality Inspector, Employee.
+Only **Administrator** receives default permissions (all `core.*`). Every other role starts empty and is granted access by administrators / by the module that introduces its features. Defaults are applied only when a role is first created, so re-seeding never undoes customisation. Every signed-in user can use Home and their own Account pages without any permission.
+
+## Enforcement layers
+1. Route middleware `can:<permission>` (direct-URL access).
+2. Policies (`UserPolicy`, `RolePolicy`, `AuditLogPolicy`) and `mount()` checks on Livewire pages.
+3. **Actions authorise again** (`Gate::forUser($actor)->authorize(...)`), so Livewire actions, future API and console use share one enforcement point.
+4. Hidden buttons are convenience only.
+5. `Gate::before`: inactive accounts and accounts owing a password change are denied everything; Super Administrators pass everything. Because Super Administrators bypass policies, invariants that must hold for everyone live **inside the Actions**.
+
+## Privilege-escalation rules (`PrivilegeGuard`)
+- A role is *manageable* by an actor when every permission it holds is also held by the actor; the protected role only by a Super Administrator.
+- A user is manageable when they are not a Super Administrator (unless the actor is one) and all their roles are manageable. Administrators therefore cannot edit, reset, suspend or re-role Super Administrators or anyone outranking them.
+- You can only grant permissions you hold; you cannot edit the permissions of a role you hold; nobody changes their own roles or status.
+- Role/permission changes run in DB transactions and are audited.
+- The Super Administrator role cannot be renamed, deleted, or have permissions edited. The **last active Super Administrator** cannot be deactivated, suspended or have the role removed (row-locked check).
+- Roles in use cannot be deleted.
+
+## Future access restrictions (design, not yet implemented)
+Only module/resource/action permissions exist today. **Division, department, record-level and sensitive-field restrictions are not implemented** (no such data exists yet).
+Planned integration, so later modules slot in without redesign:
+- **Resource scopes:** a model that is division/department-scoped gets a query scope (`->visibleTo($user)`) driven by the user's grants (e.g. employee→assignments, user→allowed divisions), applied in every list query and in `Policy::view` — "authorised queries".
+- **Record rules:** Policies receive the record and compare it to the user's scope in addition to the ability permission (`hr.employees.update` AND employee ∈ my scope).
+- **Sensitive fields:** separate permissions such as `hr.employees.view-salary`, `hr.employees.view-bank`, checked when building resources/Blade/exports; absent permission ⇒ field omitted (not merely hidden). Production supervisors get none by default.
+- **Divisions** (Socks/Garment/Operations) will be configurable data; scopes reference division IDs, never names.
+
+## Validation and authorisation live in Actions (0.2.1)
+`CreateUser`, `UpdateUser`, `CreateRole`, `UpdateRole`, `SyncUserRoles` and `SyncRolePermissions` authorise first (policy + `PrivilegeGuard`) and then validate with the shared `UserRules`, `PasswordRules`, `RoleRules` (or an equivalent shape check for id/name lists), throwing `ValidationException`. A future API controller, import job or console command therefore gets the same guarantees as the Livewire forms; the UI still validates for early feedback. A Livewire component may not be the only place a rule is enforced.
+
+Livewire re-runs `Authorize` and the account-state middleware on every update, and each Action re-checks its ability, so hiding a button is never the control.

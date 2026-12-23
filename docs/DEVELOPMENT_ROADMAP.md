@@ -3,9 +3,9 @@
 | Phase | Title | Status |
 |---|---|---|
 | 01.01 | Project initialisation | Complete — awaiting approval |
-| 01.02 | Application shell and design system | Pending |
-| 01.03 | Authentication | Pending |
-| 01.04 | Users, roles and permissions | Pending |
+| 01.02 | Application shell and design system | Done (awaiting approval) |
+| 01.03 | Authentication | Done (awaiting approval) |
+| 01.04 | Users, roles and permissions | Done (awaiting approval) |
 | 01.05 | Organisation and company management | Pending |
 | 01.06 | Configurable master data | Pending |
 | 01.07 | Employee master | Pending |

@@ -28,9 +28,14 @@ docker compose up -d --build   # http://localhost:8080
 Deployment (Coolify): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
+Tests need a dedicated MySQL database `tex_erp_test` (see docs/TESTING.md).
+
 ```bash
 php artisan test
 ```
+
+## First run
+Set `TEX_ADMIN_*` in `.env`, then `php artisan migrate` and `php artisan db:seed` (see docs/SEEDERS.md). Sign in at `/login`. Passwords, roles and permissions: docs/AUTHENTICATION.md, docs/PERMISSIONS.md.
 
 ## Documentation
 [Project overview](docs/PROJECT_OVERVIEW.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture & conventions](docs/ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Database](docs/DATABASE_SCHEMA.md) · [Decisions](docs/DECISIONS.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md) · [Progress](docs/PROGRESS.md) · AI instructions: [CLAUDE.md](CLAUDE.md)
