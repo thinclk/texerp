@@ -31,7 +31,7 @@ Behaviour: created only when the stable code does not exist; nothing existing is
 
 * `all` (the default, also when a user has no scope row) = unrestricted for that dimension. `restricted` = **only** the listed records; a restricted list that is empty grants **nothing**, never everything.
 * Divisions and departments combine with **AND** wherever a record has both (e.g. a department must be in the department list *and* its division must be allowed).
-* Records with no division (company-wide structure, shared departments) are not hidden by a division restriction. Designations, locations, financial years and the company are not scoped.
+* Business data with no division is hidden from division-restricted users; only Organisation structure with no division (company-wide groups, shared departments) stays visible. A user created by a restricted administrator starts with the creator's restrictions. Designations, locations, financial years and the company are not scoped.
 * Super Administrators are always unrestricted and cannot be scoped.
 * Nobody can change their own scope. An administrator can only hand out what their own scope covers (no "all" if they are restricted, no records outside their lists). Narrowing someone is always allowed. Creating or moving a record outside your own scope is refused.
 * Enforcement: `AccessScope::restrictMaster()/restrictDivisions()/restrictDepartments()/allowsRecord()`, the master policies (`view/update/deactivate` check permission **and** scope), the generic list/record pages and the pick lists. Future HR, Inventory, Manufacturing and Accounting modules must use the same service for queries, permission checks, dashboards and exports. No employee, payroll or field-level control exists yet.

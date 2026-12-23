@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Scope hardening and table names
+- Organisation tables renamed to plain names by editing their create migrations (no extra migration).
+- Users created by a division/department-restricted administrator inherit that scope; business data without a division is hidden from division-restricted users.
+
 ## Unreleased — Settings table and Company page
 - New `settings` table (id, name, value) and `Settings` service; System Settings is editable (permission `core.settings.update`) and shows the source of every other value. Sign-in throttle limits read from it.
 - Company page shows guidance instead of a 404 when no company exists; the Organisation seeder was run on the local `tex_erp`.
