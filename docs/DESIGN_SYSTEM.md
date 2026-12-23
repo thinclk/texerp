@@ -16,3 +16,6 @@ Brand = Bluetex logo indigo `#303890`; accent = periwinkle `#8090C0` (used as th
 
 ## Record page pattern (all modules)
 See "Record page (detail view) convention" in CLAUDE.md. Components: `x-ui.page-header` (badge slot), `x-ui.breadcrumbs`, `x-ui.tabs`, `x-ui.record-info`, `x-ui.icon-button` (link or button), `App\Modules\Core\Support\AuditSentence` for timeline wording.
+
+## Workspace pages
+Sidebar = workspaces only (Home, Administration today; later Human Resources, Inventory, Manufacturing, Buying, Selling, Accounting, Assets, Reports), compact and collapsible, mobile drawer, active workspace highlighted (also on its subpages). Account items (My Profile, Change Password, Appearance, Sign Out) live in the top-right profile dropdown. Landing page components in `resources/views/components/workspace/`: `header`, `stat` (dashboard card), `shortcut` (quick action), `section` (always-expanded group), `link`, `empty`. Breadcrumbs on sub-pages include the workspace (`Home › Administration › Users`).

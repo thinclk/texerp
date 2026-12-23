@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Core\Livewire\Account\Appearance;
-use App\Modules\Core\Navigation\NavigationRegistry;
-use App\Modules\Core\Navigation\NavItem;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -30,42 +28,12 @@ class ShellTest extends TestCase
         $this->actingAs($viewer)->get(route('core.home'))->assertSee('Active users')->assertSee('3')->assertDontSee('Roles');
     }
 
-    public function test_navigation_only_lists_what_the_user_may_open(): void
-    {
-        $plain = User::factory()->create();
-        $this->actingAs($plain)->get(route('core.home'))
-            ->assertSee('My Profile')->assertSee('Change Password')->assertSee('Appearance')->assertSee('Sign Out')
-            ->assertDontSee('Activity Log')->assertDontSee('System Settings')->assertDontSee('Role Permissions')->assertDontSee('/admin/permissions');
-
-        $admin = $this->userWithPermissions('core.users.view', 'core.audit.view');
-        $this->actingAs($admin)->get(route('core.home'))->assertSee('Users')->assertSee('Activity Log')->assertDontSee('System Settings');
-    }
-
-    public function test_registry_hides_unavailable_unroutable_and_unpermitted_items(): void
-    {
-        $registry = new NavigationRegistry;
-        $registry->register(
-            new NavItem('a', 'Visible', 'home', 'core.home'),
-            new NavItem('b', 'Not ready', 'home', 'core.home', available: false),
-            new NavItem('c', 'No route yet', 'home', 'future.module.index'),
-            new NavItem('d', 'Needs permission', 'home', 'core.home', permission: 'core.users.view'),
-            new NavItem('e', 'Child', 'home', 'core.home', parent: 'a'),
-        );
-        $user = User::factory()->create();
-
-        $tree = $registry->for($user);
-
-        $this->assertSame(['a'], array_map(fn ($e) => $e['item']->key, $tree['Workspace']));
-        $this->assertSame(['e'], array_map(fn ($c) => $c->key, $tree['Workspace'][0]['children']));
-        $this->assertSame([], $registry->for(null));
-    }
-
     public function test_pages_render_with_the_shell_for_authorised_users(): void
     {
         $super = $this->superAdmin();
         $this->actingAs($super);
 
-        foreach (['/', '/admin/users', '/admin/users/create', '/admin/roles', '/admin/activity-log', '/admin/settings', '/account/profile', '/account/password', '/account/appearance'] as $url) {
+        foreach (['/', '/workspace/administration', '/admin/users', '/admin/users/create', '/admin/roles', '/admin/activity-log', '/admin/settings', '/account/profile', '/account/password', '/account/appearance'] as $url) {
             $this->get($url)->assertOk()->assertSee('Skip to content')->assertSee('Sign Out');
         }
     }

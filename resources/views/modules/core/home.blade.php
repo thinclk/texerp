@@ -16,13 +16,13 @@
         </div>
     @endif
 
-    <x-ui.card title="Quick access">
-        @if ($shortcuts)
+    <x-ui.card title="Your workspaces">
+        @if ($workspaces)
             <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($shortcuts as $entry)
+                @foreach ($workspaces as $workspace)
                     <li>
-                        <a href="{{ route($entry['item']->route) }}" class="flex items-center gap-2 rounded border border-line px-3 py-2 text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand">
-                            <x-ui.icon :name="$entry['item']->icon" class="size-4 text-brand" />{{ $entry['item']->label }}
+                        <a href="{{ $workspace->url() }}" class="flex items-center gap-2 rounded border border-line px-3 py-2 text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand">
+                            <x-ui.icon :name="$workspace->icon" class="size-4 text-brand" />{{ $workspace->label }}
                         </a>
                     </li>
                 @endforeach

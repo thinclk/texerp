@@ -15,6 +15,10 @@ Browser-verified (headless Edge, scripted, synthetic users on `tex_erp_test` onl
 Not verified: true concurrent execution of the Super Administrator guard; email recovery and verification (not implemented, flag off); real mail; other browsers; the user's own `tex_erp` administrator sign-in (the owner holds that password and it was deliberately not used).
 Remaining limitations: English only; System Settings read-only; no division/department or field-level restrictions yet; no two-factor authentication; login lockout can be triggered against a named account for one window; sessions issued in the same second as a revocation are not distinguishable; with the `file` session driver stored sessions cannot be deleted (the timestamp check still blocks them).
 
+## Navigation restructure (workspaces): COMPLETE (awaiting approval)
+Sidebar now lists only workspaces (Home, Administration); Administration landing page with Access Management (Users, Roles) and System Management (Activity Log, System Settings), permission-checked KPI cards and a New User shortcut; account items moved to the profile dropdown; reusable workspace components and registry; 153 tests; browser-checked (sidebar, landing, active highlight, account menu, light/dark, mobile drawer).
+Note: the spec listed a "Role Permissions" link, but that page was removed earlier at the owner's request (permissions are edited on each role's page), so no such link exists. Human Resources etc. are not implemented and have no routes.
+
 ## Pending
 - Owner: after first successful sign-in, remove `TEX_ADMIN_PASSWORD` from `.env`.
 - Phase 01.05 Organisation (companies, divisions, departments) onwards per roadmap; not started.

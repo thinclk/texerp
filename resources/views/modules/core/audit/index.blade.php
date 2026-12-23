@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Activity Log" subtitle="A permanent record of sign-ins, account and access changes."
-        :breadcrumbs="['Home' => route('core.home'), 'Administration' => null, 'Activity Log' => null]" />
+        :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'Activity Log' => null]" />
 
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">

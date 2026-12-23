@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Roles" :breadcrumbs="['Home' => route('core.home'), 'Administration' => null, 'Roles' => null]">
+    <x-ui.page-header title="Roles" :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'Roles' => null]">
         <x-slot:actions>
             @can('create', App\Modules\Core\Models\Role::class)
                 <x-ui.button variant="primary" icon="plus" wire:click="openCreate">New Role</x-ui.button>

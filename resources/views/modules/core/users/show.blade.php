@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header :title="$user->name" :subtitle="'@'.$user->username"
-        :breadcrumbs="['Home' => route('core.home'), 'Users' => route('core.users.index'), $user->name => null]">
+        :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'Users' => route('core.users.index'), $user->name => null]">
         <x-slot:badge>
             <x-ui.status-badge :status="$user->status" />
             <span wire:dirty class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">Not Saved</span>

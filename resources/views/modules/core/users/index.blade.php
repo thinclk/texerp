@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Users" :breadcrumbs="['Home' => route('core.home'), 'Administration' => null, 'Users' => null]">
+    <x-ui.page-header title="Users" :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'Users' => null]">
         <x-slot:actions>
             @can('create', App\Models\User::class)
                 <x-ui.button variant="primary" icon="plus" :href="route('core.users.create')">New User</x-ui.button>

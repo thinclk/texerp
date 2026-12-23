@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — Workspace navigation
+- Sidebar shows workspaces only; new `Workspace` + extended `NavItem`/`NavigationRegistry`; generic landing page `/workspace/{key}` with KPIs, quick actions and grouped sections; Administration workspace; account menu from the registry; workspace components; `Administration` breadcrumb now links to the landing page.
+
 ## Unreleased — Users UI
 - Users list: row checkboxes with select-all (current page), selection bar with bulk activate/deactivate/suspend (each user goes through `ChangeUserStatus`, so authorisation, audit and the last-Super-Administrator rule still apply); record links underline on hover.
 - User page: status badge beside the name, previous/next arrows (list order, newest first), tabs *User Details* and *Settings*, and an ERPNext-style Activity timeline under every tab (visible with `core.audit.view`; "You changed the value of Email from a to b · 4 weeks ago", Show more).

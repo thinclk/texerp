@@ -12,11 +12,13 @@ use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\Role;
 use App\Modules\Core\Navigation\NavigationRegistry;
 use App\Modules\Core\Navigation\NavItem;
+use App\Modules\Core\Navigation\Workspace;
 use App\Modules\Core\Policies\AuditLogPolicy;
 use App\Modules\Core\Policies\RolePolicy;
 use App\Modules\Core\Policies\UserPolicy;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\PrivilegeGuard;
+use App\Modules\Core\Workspaces\AdministrationStats;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Routing\Router;
@@ -92,18 +94,29 @@ class CoreServiceProvider extends ServiceProvider
 
     private function registerNavigation(NavigationRegistry $nav): void
     {
+        $nav->registerWorkspace(
+            new Workspace('home', 'Home', 'home', 'Your starting point', order: 10, alwaysVisible: true, route: 'core.home'),
+            new Workspace(
+                'administration', 'Administration', 'cog', 'Users, roles and system settings', order: 900,
+                sections: ['Access Management', 'System Management'],
+                stats: (new AdministrationStats)(...),
+            ),
+        );
+
+        $admin = 'administration';
         $nav->register(
-            new NavItem('home', 'Home', 'home', 'core.home', 'Workspace', order: 10),
+            new NavItem('new-user', 'New User', 'plus', 'core.users.create', $admin, order: 10, permission: 'core.users.create', shortcut: true),
 
-            new NavItem('users', 'Users', 'users', 'core.users.index', 'Administration', order: 10, permission: 'core.users.view', active: 'core.users.*'),
-            new NavItem('roles', 'Roles', 'shield', 'core.roles.index', 'Administration', order: 20, permission: 'core.roles.view', active: 'core.roles.*'),
-            new NavItem('activity-log', 'Activity Log', 'clipboard', 'core.audit.index', 'Administration', order: 40, permission: 'core.audit.view'),
-            new NavItem('settings', 'System Settings', 'cog', 'core.settings.index', 'Administration', order: 50, permission: 'core.settings.view'),
+            new NavItem('users', 'Users', 'users', 'core.users.index', $admin, 'Access Management', order: 10, permission: 'core.users.view', description: 'Accounts, status and role assignment', active: 'core.users.*'),
+            new NavItem('roles', 'Roles', 'shield', 'core.roles.index', $admin, 'Access Management', order: 20, permission: 'core.roles.view', description: 'Roles and what each one is allowed to do', active: 'core.roles.*'),
 
-            new NavItem('profile', 'My Profile', 'user', 'core.account.profile', 'Account', order: 10),
-            new NavItem('password', 'Change Password', 'lock', 'core.account.password', 'Account', order: 20),
-            new NavItem('appearance', 'Appearance', 'sun', 'core.account.appearance', 'Account', order: 30),
-            new NavItem('sign-out', 'Sign Out', 'logout', 'core.auth.logout', 'Account', order: 99, method: 'post'),
+            new NavItem('activity-log', 'Activity Log', 'clipboard', 'core.audit.index', $admin, 'System Management', order: 10, permission: 'core.audit.view', description: 'Sign-ins and account or access changes'),
+            new NavItem('settings', 'System Settings', 'cog', 'core.settings.index', $admin, 'System Management', order: 20, permission: 'core.settings.view', description: 'Company, currency and financial year'),
+
+            new NavItem('profile', 'My Profile', 'user', 'core.account.profile', null, NavigationRegistry::ACCOUNT, order: 10),
+            new NavItem('password', 'Change Password', 'lock', 'core.account.password', null, NavigationRegistry::ACCOUNT, order: 20),
+            new NavItem('appearance', 'Appearance', 'sun', 'core.account.appearance', null, NavigationRegistry::ACCOUNT, order: 30),
+            new NavItem('sign-out', 'Sign Out', 'logout', 'core.auth.logout', null, NavigationRegistry::ACCOUNT, order: 99, method: 'post'),
         );
     }
 }

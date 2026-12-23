@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="System Settings" :breadcrumbs="['Home' => route('core.home'), 'Administration' => null, 'System Settings' => null]" />
+    <x-ui.page-header title="System Settings" :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'System Settings' => null]" />
 
     <x-ui.alert type="info" class="mb-4">These values come from the application configuration and are read-only for now. Editable settings arrive with the settings store.</x-ui.alert>
 

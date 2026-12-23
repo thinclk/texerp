@@ -31,14 +31,12 @@ class HomeController extends Controller
         $fyLabel = $fy->label($start);
         $fyRange = $fy->startOf($start)->format('j M Y').' – '.$fy->endOf($start)->format('j M Y');
 
-        $tree = $nav->for($user);
-
         return view('modules.core.home', [
             'company' => config('tex.company.name'),
             'financialYear' => $fyLabel,
             'financialYearRange' => $fyRange,
             'stats' => $stats,
-            'shortcuts' => $tree['Administration'] ?? [],
+            'workspaces' => array_values(array_filter($nav->workspaces($user), fn ($w) => $w->key !== 'home')),
         ]);
     }
 }

@@ -1,7 +1,7 @@
 <div>
     {{-- Same page layout as an existing user (see users/show): header, tabs, Basic Info + Record cards. --}}
     <x-ui.page-header :title="$editing ? $editing->name : 'New User'"
-        :breadcrumbs="['Home' => route('core.home'), 'Users' => route('core.users.index'), ($editing ? $editing->name : 'New User') => null]">
+        :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), 'Users' => route('core.users.index'), ($editing ? $editing->name : 'New User') => null]">
         <x-slot:badge>
             <span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning" wire:dirty>Not Saved</span>
             @unless ($editing)<span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning" wire:dirty.remove>New</span>@endunless

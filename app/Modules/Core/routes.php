@@ -7,6 +7,7 @@ use App\Modules\Core\Http\Controllers\Auth\ResetPasswordController;
 use App\Modules\Core\Http\Controllers\AvatarController;
 use App\Modules\Core\Http\Controllers\HomeController;
 use App\Modules\Core\Http\Controllers\ThemeController;
+use App\Modules\Core\Http\Controllers\WorkspaceController;
 use App\Modules\Core\Livewire;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,7 @@ Route::post('/logout', LogoutController::class)->middleware('auth')->name('core.
 
 Route::middleware(['auth', 'active', 'session.current', 'password.changed', 'locale', AuthenticateSession::class])->group(function () {
     Route::get('/', HomeController::class)->name('core.home');
+    Route::get('/workspace/{workspace}', [WorkspaceController::class, 'show'])->where('workspace', '[a-z][a-z0-9-]*')->name('core.workspaces.show');
 
     Route::prefix('account')->name('core.account.')->group(function () {
         Route::get('/profile', Livewire\Account\Profile::class)->name('profile');
