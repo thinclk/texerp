@@ -113,8 +113,8 @@ class AuditLogTest extends TestCase
 
         Livewire::test(Index::class)
             ->assertSee('alpha')->assertSee('Night')
-            ->set('event', 'role.created')->assertSee('Night')->assertDontSee('alpha')
-            ->set('event', '')->set('search', 'alpha')->assertSee('alpha')->assertDontSee('Night')
+            ->set('filters', [['field' => 'event', 'op' => 'is', 'value' => 'role.created']])->assertSee('Night')->assertDontSee('alpha')
+            ->set('filters', [])->set('search', 'alpha')->assertSee('alpha')->assertDontSee('Night')
             ->call('view', AuditLog::where('entity_label', 'alpha')->value('id'))->assertSee('Event details');
     }
 

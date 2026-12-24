@@ -7,8 +7,8 @@
 | 01.03 | Authentication | Done (awaiting approval) |
 | 01.04 | Users, roles and permissions | Done (awaiting approval) |
 | 01.05 | Organisation and company management | Done — awaiting approval (see docs/ORGANISATION.md) |
-| 01.06 | Configurable master data | Pending |
-| 01.07 | Employee master | Pending |
+| 01.06 | HR master data (employment types, grades, salary calculation types and components, document types, numbering, HR settings) | Done — awaiting approval (see docs/HR.md) |
+| 01.07 | Employee management and employment lifecycle (employee master, codes, confirmation, EPF, compensation, banking, transfers, temporary assignments, documents, history) | Done — awaiting approval (delivered together with 01.06; see docs/HR.md) |
 | 01.08 | Employee assignments and employment history | Pending |
 | 01.09 | Data import and export | Pending |
 | 01.10 | Audit trail | Pending |

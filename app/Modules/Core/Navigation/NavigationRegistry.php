@@ -50,7 +50,7 @@ class NavigationRegistry
         }
 
         return collect($this->workspaces)
-            ->filter(fn (Workspace $w) => $w->alwaysVisible || $this->linksOf($w->key, $user)->isNotEmpty())
+            ->filter(fn (Workspace $w) => $w->alwaysVisible || ($this->linksOf($w->key, $user)->isNotEmpty() && ($w->permission === null || $user->can($w->permission))))
             ->sortBy('order')->values()->all();
     }
 

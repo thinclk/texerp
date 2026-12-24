@@ -5,8 +5,11 @@
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search name or username" /></div>
+            <x-ui.filter-button :data="$builder" />
+            @if ($search !== '' || $builder['chips'])<x-ui.button variant="ghost" size="sm" wire:click="clearFilters" icon="x">Clear</x-ui.button>@endif
             <x-ui.record-count :paginator="$users" noun="users" />
         </div>
+        <x-ui.filter-chips :data="$builder" />
         <x-ui.table wire:loading.class="opacity-60">
             <thead><tr><x-ui.th>User</x-ui.th><x-ui.th>Business divisions</x-ui.th><x-ui.th>Departments</x-ui.th><x-ui.th>Access</x-ui.th></tr></thead>
             <tbody class="divide-y divide-line">

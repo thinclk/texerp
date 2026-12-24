@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Filter builder on list pages
+- Lists no longer show a row of filter dropdowns. A **Filter** button next to the search box lets you pick a field, a condition (is / is not, on / before / after, contains / equals) and a value; applied filters appear as removable chips ("Clear all" available) and combine with AND. Applies to Employees, Transfers, Temporary Assignments, Employee Documents and every master list (Organisation and HR). Reusable: `Core\Livewire\Concerns\HasFilterBuilder` + `x-ui.filter-button` / `x-ui.filter-chips`; a component only declares `filterFields()`. Everything from the URL is re-validated; fields the viewer may not use (e.g. EPF) are not offered; filters never widen the division/department scope. Employment Confirmations keeps its four tabs and search. Also applied to Users, Roles (which gained a search box), the Activity Log, User Access and Employment Confirmations (tabs kept), so every list page now has the same search box + Filter button. Custom (non-column) text/date fields can supply `apply(Builder, value, op)`.
+
+## 0.4.0 — Phases 01.06 + 01.07 Human Resources
+- New HR module and top-level **Human Resources** workspace (dashboard with scope-limited figures and a department × employment-type breakdown; links grouped as Employee Management and HR Configuration).
+- HR masters (employment types, salary calculation types, employee grades, salary components, document types) on the generic master pages; `HrSeeder`; configurable numbering series (temporary / permanent employee IDs, EPF numbers) and HR settings (confirmation period, reminder window).
+- Employee master: new-hire and existing-employee entry modes, code history, personal/contact/emergency data, device ids, user link, status changes, photograph.
+- Lifecycle: explicit confirmation (same record, new permanent code, old code kept and searchable), extension/adjustment with reasons, separate EPF registration with history, effective-dated compensation, encrypted banking details, dated transfers with an idempotent scheduler command `hr:apply-transfers`, temporary assignments, private documents with replacement history, consolidated timeline, Employment Confirmations / Transfers / Assignments / Documents pages.
+- Security: reviewed the privilege-escalation paths (restricted administrators cannot create unrestricted accounts, widen scopes or hand out roles beyond their own permissions; regression-tested); every HR Action enforces permission + division/department scope; employee queries are scoped in SQL; sensitive areas have independent permissions and keep values out of component state, audit logs and the timeline.
+- Core/Organisation changes: `Workspace` optional `permission`; generic master pages are module-aware (`Masters::register`, `routePrefix`, `workspace`, `route`, `auditPrefix`).
+- Config: `tex.hr.*` defaults, extended `tex.audit.redact`, version 0.4.0. Eight additive migrations. 132 new automated tests. The global Activity Log hides `hr.*` events from anyone who cannot see every employee (`hr.audit.view` gate); the shared dialog component no longer raises a JS error (`x-trap.noscroll="true"`, which also restores the focus trap).
+
 ## Unreleased — Scope hardening and table names
 - Organisation tables renamed to plain names by editing their create migrations (no extra migration).
 - Users created by a division/department-restricted administrator inherit that scope; business data without a division is hidden from division-restricted users.

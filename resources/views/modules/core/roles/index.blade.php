@@ -8,6 +8,13 @@
     </x-ui.page-header>
 
     <x-ui.card :padding="false">
+        <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
+            <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search roles" /></div>
+            <x-ui.filter-button :data="$builder" />
+            @if ($search !== '' || $builder['chips'])<x-ui.button variant="ghost" size="sm" wire:click="clearFilters" icon="x">Clear</x-ui.button>@endif
+            <x-ui.record-count :paginator="$roles" noun="roles" />
+        </div>
+        <x-ui.filter-chips :data="$builder" />
         <x-ui.table>
             <thead><tr>
                 <x-ui.th>Role</x-ui.th><x-ui.th>Description</x-ui.th><x-ui.th class="text-right">Users</x-ui.th><x-ui.th class="text-right">Permissions</x-ui.th>

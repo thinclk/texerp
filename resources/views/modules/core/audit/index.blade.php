@@ -5,17 +5,13 @@
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search event, person, IP" /></div>
-            <x-form.select name="event" wire:model.live="event" class="!w-auto" aria-label="Filter by event">
-                <option value="">All events</option>
-                @foreach ($events as $e)<option value="{{ $e }}">{{ $e }}</option>@endforeach
-            </x-form.select>
-            <label class="flex items-center gap-1 text-sm text-muted">From <x-form.input name="from" type="date" wire:model.live="from" class="!w-auto" /></label>
-            <label class="flex items-center gap-1 text-sm text-muted">To <x-form.input name="to" type="date" wire:model.live="to" class="!w-auto" /></label>
-            @if ($search !== '' || $event !== '' || $from !== '' || $to !== '')
+            <x-ui.filter-button :data="$builder" />
+            @if ($search !== '' || $builder['chips'])
                 <x-ui.button variant="ghost" size="sm" icon="x" wire:click="clearFilters">Clear</x-ui.button>
             @endif
             <x-ui.record-count :paginator="$logs" noun="events" />
         </div>
+        <x-ui.filter-chips :data="$builder" />
 
         <x-ui.table wire:loading.class="opacity-60">
             <thead><tr>

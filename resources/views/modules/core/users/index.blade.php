@@ -23,20 +23,14 @@
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search name, username or email" /></div>
-            <x-form.select name="status" wire:model.live="status" class="!w-auto" aria-label="Filter by status">
-                <option value="">All statuses</option>
-                @foreach ($statuses as $s)<option value="{{ $s->value }}">{{ $s->label() }}</option>@endforeach
-            </x-form.select>
-            <x-form.select name="role" wire:model.live="role" class="!w-auto" aria-label="Filter by role">
-                <option value="">All roles</option>
-                @foreach ($roles as $r)<option value="{{ $r->id }}">{{ $r->name }}</option>@endforeach
-            </x-form.select>
-            @if ($search !== '' || $status !== '' || $role !== '')
+            <x-ui.filter-button :data="$builder" />
+            @if ($search !== '' || $builder['chips'])
                 <x-ui.button variant="ghost" size="sm" wire:click="clearFilters" icon="x">Clear</x-ui.button>
             @endif
             <x-ui.record-count :paginator="$users" noun="users" />
 
         </div>
+        <x-ui.filter-chips :data="$builder" />
 
         <x-ui.table wire:loading.class="opacity-60">
             <thead>
@@ -85,7 +79,7 @@
                     </tr>
                 @empty
                     <tr><td colspan="{{ 2 + count($visible) }}">
-                        <x-ui.empty-state icon="users" title="No users found" :description="($search || $status || $role) ? 'Try changing or clearing the filters.' : 'Create the first user to get started.'" />
+                        <x-ui.empty-state icon="users" title="No users found" :description="($search || $builder['chips']) ? 'Try changing or clearing the filters.' : 'Create the first user to get started.'" />
                     </td></tr>
                 @endforelse
             </tbody>

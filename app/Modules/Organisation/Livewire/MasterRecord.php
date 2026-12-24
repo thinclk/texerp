@@ -129,7 +129,7 @@ class MasterRecord extends Component
 
         if ($existing === null) {
             session()->flash('success', Str::ucfirst($definition::noun()).' created.');
-            $this->redirectRoute('org.'.$this->master.'.show', $saved->id);
+            $this->redirect($definition::route('show', $saved->id));
 
             return;
         }

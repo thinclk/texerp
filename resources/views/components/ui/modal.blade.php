@@ -2,7 +2,7 @@
 @props(['show' => false, 'title' => '', 'maxWidth' => 'max-w-md', 'close' => 'closeModal'])
 @if ($show)
     <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center"
-         x-data x-trap.noscroll x-on:keydown.escape.window="$wire.{{ $close }}()"
+         x-data x-trap.noscroll="true" x-on:keydown.escape.window="$wire.{{ $close }}()"
          role="dialog" aria-modal="true" aria-label="{{ $title }}">
         <div class="fixed inset-0 bg-ink/40" wire:click="{{ $close }}" aria-hidden="true"></div>
         <div class="relative my-auto w-full {{ $maxWidth }} rounded-card border border-line bg-surface shadow-xl">

@@ -44,6 +44,12 @@ abstract class SaveMasterRecord
         return $data;
     }
 
+    /** Audit-event prefix, e.g. "org." => org.department.created. */
+    protected function auditPrefix(): string
+    {
+        return 'org.';
+    }
+
     protected function messages(): array
     {
         return [];
@@ -97,10 +103,10 @@ abstract class SaveMasterRecord
 
             $noun = Str::snake(class_basename($class));
             if (! $existing) {
-                $this->audit->record("org.{$noun}.created", $record, null, $record->auditValues(), $actor, $record->label());
+                $this->audit->record($this->auditPrefix()."{$noun}.created", $record, null, $record->auditValues(), $actor, $record->label());
             } elseif ($dirty) {
                 [$old, $new] = $this->audit->diff($before, $record->auditValues());
-                $this->audit->record("org.{$noun}.updated", $record, $old, $new, $actor, $record->label());
+                $this->audit->record($this->auditPrefix()."{$noun}.updated", $record, $old, $new, $actor, $record->label());
             }
 
             return $record;

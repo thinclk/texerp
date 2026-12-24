@@ -43,7 +43,7 @@ class SetMasterActive
 
             $noun = Str::snake(class_basename($record));
             $this->audit->record(
-                'org.'.$noun.($active ? '.activated' : '.deactivated'),
+                $record->auditPrefix().$noun.($active ? '.activated' : '.deactivated'),
                 $record, ['is_active' => ! $active], ['is_active' => $active], $actor, $record->label(),
             );
 

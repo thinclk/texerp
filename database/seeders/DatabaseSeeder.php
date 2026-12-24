@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             SuperAdminSeeder::class,
             OrganisationSeeder::class,
+            HrSeeder::class,
         ]);
     }
 }

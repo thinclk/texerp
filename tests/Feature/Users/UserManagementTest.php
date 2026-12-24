@@ -218,9 +218,9 @@ class UserManagementTest extends TestCase
 
         Livewire::test(Index::class)->assertSee('users')
             ->set('search', 'alpha')->assertSee('Alpha Person')->assertDontSee('Beta Person')
-            ->set('search', '')->set('status', 'inactive')->assertSee('Beta Person')->assertDontSee('Alpha Person')
-            ->set('status', '')->set('role', (string) $role->id)->assertSee('Alpha Person')->assertDontSee('Beta Person')
-            ->set('role', '')->call('sortBy', 'name')->assertSet('sort', 'name')->assertSet('dir', 'asc')
+            ->set('search', '')->set('filters', [['field' => 'status', 'op' => 'is', 'value' => 'inactive']])->assertSee('Beta Person')->assertDontSee('Alpha Person')
+            ->set('filters', [['field' => 'role', 'op' => 'is', 'value' => (string) $role->id]])->assertSee('Alpha Person')->assertDontSee('Beta Person')
+            ->set('filters', [])->call('sortBy', 'name')->assertSet('sort', 'name')->assertSet('dir', 'asc')
             ->call('sortBy', 'name')->assertSet('dir', 'desc')
             ->call('sortBy', 'password')->assertSet('sort', 'name'); // not a sortable column
     }

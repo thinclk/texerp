@@ -1,8 +1,8 @@
 <div>
-    <x-ui.page-header :title="$m::title()" :breadcrumbs="['Home' => route('core.home'), 'Administration' => route('core.workspaces.show', 'administration'), $m::title() => null]">
+    <x-ui.page-header :title="$m::title()" :breadcrumbs="['Home' => route('core.home'), $m::workspace()[0] => route('core.workspaces.show', $m::workspace()[1]), $m::title() => null]">
         <x-slot:actions>
             @if ($canCreate)
-                <x-ui.button variant="primary" icon="plus" :href="route('org.'.$m::key().'.create')">New {{ \Illuminate\Support\Str::title($m::noun()) }}</x-ui.button>
+                <x-ui.button variant="primary" icon="plus" :href="$m::route('create')">New {{ \Illuminate\Support\Str::title($m::noun()) }}</x-ui.button>
             @endif
             @if ($selected !== [])
                 <x-ui.dropdown width="w-44">
@@ -26,19 +26,14 @@
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search {{ strtolower($m::title()) }}" /></div>
-            @foreach ($m::filters() as $name => $f)
-                <x-form.select name="filter-{{ $name }}" wire:model.live="filter.{{ $name }}" class="!w-auto" aria-label="{{ $f['label'] }}">
-                    <option value="">{{ $f['label'] }}</option>
-                    @foreach ($f['options'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                </x-form.select>
-            @endforeach
+            <x-ui.filter-button :data="$builder" />
             @if ($m::hierarchical())
                 <div class="inline-flex overflow-hidden rounded border border-line text-sm" role="group" aria-label="View">
                     <button type="button" wire:click="$set('view', 'list')" class="px-2.5 py-1.5 {{ ! $tree ? 'bg-brand/10 font-medium text-brand' : 'text-muted hover:bg-surface-muted' }}">List</button>
                     <button type="button" wire:click="$set('view', 'tree')" class="border-l border-line px-2.5 py-1.5 {{ $tree ? 'bg-brand/10 font-medium text-brand' : 'text-muted hover:bg-surface-muted' }}">Tree</button>
                 </div>
             @endif
-            @if ($search !== '' || array_filter($filter) !== [])
+            @if ($search !== '' || $builder['chips'])
                 <x-ui.button variant="ghost" size="sm" wire:click="clearFilters" icon="x">Clear</x-ui.button>
             @endif
             <p class="ml-auto text-sm text-muted" aria-live="polite">
@@ -46,6 +41,7 @@
                 @else{{ $total }} {{ \Illuminate\Support\Str::plural($m::noun(), $total) }}@endif
             </p>
         </div>
+        <x-ui.filter-chips :data="$builder" />
 
         <x-ui.table wire:loading.class="opacity-60">
             <thead>
@@ -88,7 +84,7 @@
                     </tr>
                 @empty
                     <tr><td colspan="{{ count($m::columns()) + 2 }}">
-                        <x-ui.empty-state icon="clipboard" title="No {{ strtolower($m::title()) }} found" :description="($search || array_filter($filter)) ? 'Try changing or clearing the filters.' : 'Nothing has been created yet.'" />
+                        <x-ui.empty-state icon="clipboard" title="No {{ strtolower($m::title()) }} found" :description="($search || $builder['chips']) ? 'Try changing or clearing the filters.' : 'Nothing has been created yet.'" />
                     </td></tr>
                 @endforelse
             </tbody>

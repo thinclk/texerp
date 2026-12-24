@@ -79,3 +79,14 @@ Details in `docs/ORGANISATION.md`. Rules for every later module:
 - Business data MUST carry a division (not null); `AccessScope::allowsDivision(null)` is false and `restrictDivisions()` excludes NULL-division rows. Only Organisation structure may be company-wide (`allowsStructure()`). Users created by a restricted administrator inherit that administrator's restrictions (CreateUser dispatches `UserCreated`).
 - Every list, dashboard figure, export and permission check over division- or department-related data must go through `Organisation\Services\AccessScope` (`restrictDivisions`, `restrictDepartments`, `allowsDivision`, `allowsDepartment`). A restricted scope with no records means NO access.
 - New masters: model + policy + `Save*` action (extends `SaveMasterRecord`) + a small `Masters\*Master` UI definition; the generic `MasterIndex` / `MasterRecord` pages render it.
+
+## HR module (Phases 01.06–01.07) — rules for later modules
+Details in `docs/HR.md`.
+- The employee `id` is the immutable identity. Reference employees by `hr_employees.id`; never by code. Codes change on confirmation and every code ever issued stays in `hr_employee_codes` (never reused).
+- Category (temporary/permanent), EPF registration, employment type, salary calculation type and status are independent; never infer one from another and never derive statutory eligibility from them.
+- Confirmation is never automatic. Home assignment changes only through `TransferEmployee` (dated, applied by `hr:apply-transfers`). A temporary *assignment* is not the Temporary *category*.
+- Anything touching employees must go through `Employee::visibleTo($user)` (division AND department scope) and `HR\Services\EmployeeAccess::ensure(...)` in Actions. Compensation, banking, EPF, personal data and documents each need their own permission; never place their values in public Livewire properties, audit values, logs or the timeline.
+- Numbers (employee codes, EPF numbers) come from `NumberingService`; EPF numbers are strings and only ever suggested.
+- New masters can reuse the generic pages: `Masters::register()`, `Master::routePrefix()`, `OrgModel::auditPrefix()`. After `</x-slot:name>` leave a space or newline before an `@endif`/`@endunless` (Blade will not compile it otherwise).
+- Seeders for HR (`HrSeeder`) create only missing approved configuration; never seed employees, pay, EPF or bank data. Real employee data is entered through the application (docs/HR.md §11), never committed.
+- List pages use the filter builder (`HasFilterBuilder` trait + `x-ui.filter-button`/`x-ui.filter-chips`): declare `filterFields()` (select / date / text; `column` or an `apply` closure), keep the query scope-limited, and never offer a field the viewer may not see.

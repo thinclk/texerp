@@ -15,7 +15,7 @@
 
 return [
 
-    'version' => '0.3.0',
+    'version' => '0.4.0',
 
     'company' => [
         'name' => env('TEX_COMPANY_NAME', 'Bluetex Private Limited'),
@@ -76,9 +76,17 @@ return [
         'division_classifications' => ['manufacturing' => 'Manufacturing', 'shared' => 'Shared costs and services'],
     ],
 
+    // HR defaults, used until an administrator saves a value in HR Settings.
+    'hr' => [
+        'confirmation_period_months' => (int) env('TEX_HR_CONFIRMATION_MONTHS', 6),
+        'confirmation_reminder_days' => (int) env('TEX_HR_CONFIRMATION_REMINDER_DAYS', 30),
+        'document_max_kb' => 10240,
+        'document_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+    ],
+
     'audit' => [
         // Keys (matched case-insensitively, as substrings) that are never stored in audit values.
-        'redact' => ['password', 'token', 'secret', 'remember', 'api_key', 'authorization', 'cookie'],
+        'redact' => ['password', 'token', 'secret', 'remember', 'api_key', 'authorization', 'cookie', 'account_number', 'iban', 'etf_', 'tax_id', 'epf_number', 'membership', 'nic_', 'passport', 'base_rate', 'amount', 'salary', 'compensation'],
     ],
 
 ];

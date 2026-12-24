@@ -33,7 +33,7 @@ class OrganisationUiTest extends TestCase
     {
         $this->actingAs($this->all());
 
-        foreach (Masters::all() as $key => $master) {
+        foreach (array_filter(Masters::all(), fn ($m) => $m::routePrefix() === 'org') as $key => $master) {
             $this->get(route("org.{$key}.index"))->assertOk()->assertSee($master::title());
             $this->get(route("org.{$key}.create"))->assertOk()->assertSee('Basic Info')->assertSee('Save');
             $id = $master::model()::query()->value('id');
@@ -48,7 +48,7 @@ class OrganisationUiTest extends TestCase
         $nobody = User::factory()->create();
         $this->actingAs($nobody);
 
-        foreach (Masters::all() as $key => $master) {
+        foreach (array_filter(Masters::all(), fn ($m) => $m::routePrefix() === 'org') as $key => $master) {
             $id = $master::model()::query()->value('id');
             foreach ([route("org.{$key}.index"), route("org.{$key}.create"), route("org.{$key}.show", $id)] as $url) {
                 $this->get($url)->assertForbidden();
@@ -135,7 +135,7 @@ class OrganisationUiTest extends TestCase
             ->assertSee('Showing 1–15 of 17 departments')
             ->set('perPage', 10)->assertSee('Showing 1–10 of 17')
             ->set('search', 'knit')->assertSee('Knitting')->assertDontSee('Sales &amp; Marketing', false)
-            ->set('search', '')->set('filter.division', (string) BusinessDivision::where('code', 'GARMENT')->value('id'))->assertSee('Garment')->assertDontSee('Dispatch')
+            ->set('search', '')->set('draftField', 'division')->set('draftValue', (string) BusinessDivision::where('code', 'GARMENT')->value('id'))->call('addFilter')->assertSee('Garment')->assertDontSee('Dispatch')
             ->call('clearFilters')->call('sortBy', 'name')->assertSet('sort', 'name')->assertSet('dir', 'asc')
             ->call('sortBy', 'name')->assertSet('dir', 'desc')
             ->call('sortBy', 'description')->assertSet('sort', 'name'); // not a sortable column

@@ -23,10 +23,16 @@ Status on `tex_erp` (checked 2026-12-24): Organisation migrations run; **Organis
 Scope rules reviewed after the milestone: a restricted administrator's new users inherit the creator's restrictions; business data with no division is hidden from division-restricted users (only Organisation structure may be company-wide).
 Browser verification used synthetic accounts on `tex_erp_test`. The new screens have **not** yet been checked while signed in as the owner's real administrator account.
 
+## Phases 01.06 + 01.07 — HR master data and Employee Management: COMPLETE (awaiting approval), version 0.4.0
+See docs/HR.md. HR workspace (one sidebar entry, dashboard + grouped links), five configurable HR masters, three numbering series, HR settings, employee master with code history, confirmation lifecycle, EPF registration, compensation, banking, transfers (with scheduled application), temporary assignments, private documents, history timeline, optional user link. Security prerequisite reviewed: no new escalation path found (see CHANGELOG 0.4.0); the generic master pages, `Workspace` permission and per-employee scope enforcement were extended.
+Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were run (additive `migrate`), `PermissionSeeder` and `HrSeeder` executed (9 employment types, 7 salary calculation types, 5 salary components, 9 document types, 3 numbering series). **No employee, pay, EPF, bank or personal data exists or was seeded.** HR permissions exist but are granted to no role: assign them on the Roles page (Super Administrators already have access).
+
 ## Pending
+- Owner: grant the `hr.*` permissions to roles, create the real employee grades, set the real numbering counters (HR → Numbering Series) and then enter employees (docs/HR.md §11).
+- Owner: ensure `php artisan schedule:run` runs every minute in production so future-dated transfers apply.
 - Owner: remove the `TEX_ADMIN_PASSWORD` line's value from `.env` (it is still set; it is no longer used because a Super Administrator exists).
 - Owner: sign in as the administrator and walk through the new screens (checklist in the Phase 01.05 report).
-- Owner approval of Phases 01.02–01.05 before Employee Master / HR work begins (not started).
+- Owner approval of Phases 01.02–01.07 before any further module (Attendance, Leave, Payroll …) begins.
 
 ## Assumptions
 - Single company, LKR, Asia/Colombo; PHP 8.5 local / 8.4 Docker; MySQL 8 target.

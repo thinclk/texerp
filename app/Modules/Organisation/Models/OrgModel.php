@@ -23,6 +23,12 @@ abstract class OrgModel extends Model
         return [];
     }
 
+    /** Audit-event prefix of this master's events. */
+    public function auditPrefix(): string
+    {
+        return 'org.';
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where($query->getModel()->getTable().'.is_active', true);

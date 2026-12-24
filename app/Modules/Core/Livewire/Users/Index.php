@@ -5,6 +5,7 @@ namespace App\Modules\Core\Livewire\Users;
 use App\Models\User;
 use App\Modules\Core\Actions\Users\ChangeUserStatus;
 use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Livewire\Concerns\HasFilterBuilder;
 use App\Modules\Core\Livewire\Concerns\InteractsWithActions;
 use App\Modules\Core\Models\Role;
 use Illuminate\Contracts\View\View;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
 #[Title('Users')]
 class Index extends Component
 {
-    use InteractsWithActions, WithPagination;
+    use HasFilterBuilder, InteractsWithActions, WithPagination;
 
     #[Url]
     public int $perPage = 15;
@@ -47,12 +48,6 @@ class Index extends Component
 
     #[Url(as: 'q')]
     public string $search = '';
-
-    #[Url]
-    public string $status = '';
-
-    #[Url]
-    public string $role = '';
 
     #[Url]
     public string $sort = 'created_at';
@@ -85,7 +80,7 @@ class Index extends Component
 
     public function updating(string $property): void
     {
-        if (in_array($property, ['search', 'status', 'role'], true)) {
+        if ($property === 'search') {
             $this->resetPage();
             $this->clearSelection();
         }
@@ -103,7 +98,7 @@ class Index extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'status', 'role');
+        $this->reset('search', 'filters');
         $this->resetPage();
         $this->clearSelection();
     }
@@ -180,6 +175,21 @@ class Index extends Component
         $this->closeModal();
     }
 
+    /** @return array<string, array<string, mixed>> */
+    protected function filterFields(): array
+    {
+        return [
+            'status' => ['label' => 'Status', 'type' => 'select', 'column' => 'users.status', 'options' => collect(UserStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()],
+            'role' => ['label' => 'Role', 'type' => 'select', 'options' => Role::query()->orderBy('name')->pluck('name', 'id')->all(),
+                'apply' => fn (Builder $q, string $v) => $q->whereHas('roles', fn ($r) => $r->where('roles.id', (int) $v))],
+            'name' => ['label' => 'Name', 'type' => 'text', 'column' => 'users.name'],
+            'username' => ['label' => 'Username', 'type' => 'text', 'column' => 'users.username'],
+            'email' => ['label' => 'Email', 'type' => 'text', 'column' => 'users.email'],
+            'last_login' => ['label' => 'Last login', 'type' => 'date', 'column' => 'users.last_login_at'],
+            'created' => ['label' => 'Created', 'type' => 'date', 'column' => 'users.created_at'],
+        ];
+    }
+
     private function query(): Builder
     {
         return User::query()
@@ -188,8 +198,7 @@ class Index extends Component
                 $term = '%'.addcslashes(trim($this->search), '%_\\').'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $term)->orWhere('username', 'like', $term)->orWhere('email', 'like', $term));
             })
-            ->when(UserStatus::tryFrom($this->status), fn ($q, $s) => $q->where('status', $s->value))
-            ->when($this->role !== '', fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('roles.id', (int) $this->role)))
+            ->tap(fn ($q) => $this->applyFilterBuilder($q))
             ->orderBy(in_array($this->sort, self::SORTABLE, true) ? $this->sort : 'created_at', $this->dir === 'asc' ? 'asc' : 'desc')
             ->orderBy('users.id');
     }
@@ -200,8 +209,7 @@ class Index extends Component
 
         return view('modules.core.users.index', [
             'users' => $users,
-            'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
-            'statuses' => UserStatus::cases(),
+            'builder' => $this->filterBuilderData(),
             'columns' => self::COLUMNS,
             'bulkLabel' => $this->bulkTo ? UserStatus::from($this->bulkTo)->label() : null,
             'bulkTo' => $this->bulkTo,

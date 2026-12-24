@@ -30,6 +30,8 @@ final readonly class Workspace
         public ?string $route = null,
         public array $sections = [],
         public ?Closure $stats = null,
+        /** Needed (in addition to having at least one visible link) to open the workspace. */
+        public ?string $permission = null,
     ) {}
 
     public function landingRoute(): string

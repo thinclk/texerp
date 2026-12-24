@@ -66,6 +66,29 @@ final class PermissionCatalog
                 'access-scopes' => ['label' => 'User access scopes', 'abilities' => ['manage' => 'Manage']],
             ],
         ],
+        'hr' => [
+            'label' => 'Human Resources',
+            'resources' => [
+                'dashboard' => ['label' => 'HR workspace', 'abilities' => ['view' => 'Open']],
+                'employees' => ['label' => 'Employees', 'abilities' => [
+                    'view' => 'View', 'create' => 'Create', 'update' => 'Edit', 'manage-status' => 'Change employment status',
+                    'enter-existing' => 'Enter existing employees', 'assign-code' => 'Assign employee codes manually',
+                    'link-user' => 'Link / unlink user account', 'deactivate-user' => 'Deactivate linked user account',
+                ]],
+                'personal' => ['label' => 'Employee personal information', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'confirmations' => ['label' => 'Employment confirmations', 'abilities' => ['view' => 'View', 'confirm' => 'Confirm employment', 'extend' => 'Extend temporary period']],
+                'epf' => ['label' => 'EPF registration', 'abilities' => ['view' => 'View', 'manage' => 'Manage']],
+                'compensation' => ['label' => 'Compensation', 'abilities' => ['view' => 'View', 'update' => 'Edit / revise']],
+                'banking' => ['label' => 'Banking and statutory', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'documents' => ['label' => 'Employee documents', 'abilities' => ['view' => 'View / download', 'upload' => 'Upload / replace']],
+                'transfers' => ['label' => 'Employee transfers', 'abilities' => ['view' => 'View', 'create' => 'Create', 'cancel' => 'Cancel pending']],
+                'assignments' => ['label' => 'Temporary assignments', 'abilities' => ['view' => 'View', 'create' => 'Create', 'cancel' => 'Cancel']],
+                'history' => ['label' => 'Employee history', 'abilities' => ['view' => 'View', 'update' => 'Edit background records']],
+                'masters' => ['label' => 'HR master configuration', 'abilities' => self::MASTER],
+                'settings' => ['label' => 'HR settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'numbering' => ['label' => 'Numbering series', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+            ],
+        ],
     ];
 
     /** @return array<string, array<string, mixed>> */

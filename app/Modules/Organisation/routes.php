@@ -18,6 +18,9 @@ Route::middleware(['auth', 'active', 'session.current', 'password.changed', 'loc
             Route::get('/company/logo', CompanyLogoController::class)->name('org.company.logo');
 
             foreach (Masters::all() as $key => $master) {
+                if ($master::routePrefix() !== 'org') {
+                    continue;
+                }
                 $permission = $master::permission();
 
                 Route::get("/{$key}", MasterIndex::class)->defaults('master', $key)->middleware("can:{$permission}.view")->name("org.{$key}.index");

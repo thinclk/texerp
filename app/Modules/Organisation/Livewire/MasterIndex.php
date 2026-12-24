@@ -2,6 +2,7 @@
 
 namespace App\Modules\Organisation\Livewire;
 
+use App\Modules\Core\Livewire\Concerns\HasFilterBuilder;
 use App\Modules\Core\Livewire\Concerns\InteractsWithActions;
 use App\Modules\Organisation\Actions\SetFinancialYearState;
 use App\Modules\Organisation\Actions\SetMasterActive;
@@ -20,17 +21,13 @@ use Livewire\WithPagination;
  */
 class MasterIndex extends Component
 {
-    use InteractsWithActions, WithPagination;
+    use HasFilterBuilder, InteractsWithActions, WithPagination;
 
     #[Locked]
     public string $master = '';
 
     #[Url(as: 'q')]
     public string $search = '';
-
-    /** @var array<string, string> filter name => chosen value */
-    #[Url]
-    public array $filter = [];
 
     #[Url]
     public string $sort = '';
@@ -101,7 +98,7 @@ class MasterIndex extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'filter');
+        $this->reset('search', 'filters');
         $this->resetPage();
         $this->clearSelection();
     }
@@ -167,6 +164,26 @@ class MasterIndex extends Component
             : ['close' => 'Close', 'reopen' => 'Reopen'];
     }
 
+    /** @return array<string, array<string, mixed>> */
+    protected function filterFields(): array
+    {
+        $definition = $this->definition();
+        $fields = [];
+        foreach ($definition::filters() as $name => $f) {
+            $fields[$name] = ['label' => ucfirst(rtrim(preg_replace('/^All /i', '', $f['label']), 's')) ?: $f['label'], 'type' => 'select', 'options' => $f['options'], 'column' => $f['column']];
+        }
+        if ($definition::hasActiveFlag()) {
+            $fields['status'] = ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'inactive' => 'Inactive'], 'apply' => fn ($q, string $v) => $q->where($this->table().'.is_active', $v === 'active')];
+        }
+        foreach (['code' => 'Code', 'name' => 'Name'] as $column => $label) {
+            if (in_array($column, $definition::searchColumns(), true)) {
+                $fields[$column] = ['label' => $label, 'type' => 'text', 'column' => $this->table().'.'.$column];
+            }
+        }
+
+        return $fields;
+    }
+
     private function table(): string
     {
         return (new ($this->definition()::model()))->getTable();
@@ -185,12 +202,7 @@ class MasterIndex extends Component
                 }
             });
         }
-        foreach ($definition::filters() as $name => $filter) {
-            $value = $this->filter[$name] ?? '';
-            if ($value !== '' && array_key_exists($value, $filter['options'])) {
-                $query->where($filter['column'], $value);
-            }
-        }
+        $this->applyFilterBuilder($query);
 
         $sortable = collect($definition::columns())->pluck('sort')->filter()->all();
         $first = $sortable[0] ?? 'id';
@@ -227,7 +239,8 @@ class MasterIndex extends Component
             'bulkActions' => $this->bulkActions(),
             'bulkLabel' => $this->bulk ? ($this->bulkActions()[$this->bulk] ?? null) : null,
             'canCreate' => $user->can('create', $modelClass),
-            'showRoute' => fn ($record) => route('org.'.$this->master.'.show', $record->id),
+            'builder' => $this->filterBuilderData(),
+            'showRoute' => fn ($record) => $this->definition()::route('show', $record->id),
         ])->title($definition::title());
     }
 }

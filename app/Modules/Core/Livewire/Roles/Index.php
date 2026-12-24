@@ -3,10 +3,12 @@
 namespace App\Modules\Core\Livewire\Roles;
 
 use App\Modules\Core\Actions\Roles\CreateRole;
+use App\Modules\Core\Livewire\Concerns\HasFilterBuilder;
 use App\Modules\Core\Livewire\Concerns\InteractsWithActions;
 use App\Modules\Core\Models\Role;
 use App\Modules\Core\Support\RoleRules;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,7 +17,7 @@ use Livewire\WithPagination;
 #[Title('Roles')]
 class Index extends Component
 {
-    use InteractsWithActions, WithPagination;
+    use HasFilterBuilder, InteractsWithActions, WithPagination;
 
     #[Url]
     public int $perPage = 15;
@@ -33,6 +35,30 @@ class Index extends Component
     public string $name = '';
 
     public string $description = '';
+
+    #[Url(as: 'q')]
+    public string $search = '';
+
+    public function updating(string $property): void
+    {
+        $property === 'search' && $this->resetPage();
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('search', 'filters');
+        $this->resetPage();
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    protected function filterFields(): array
+    {
+        return [
+            'name' => ['label' => 'Name', 'type' => 'text', 'column' => 'roles.name'],
+            'description' => ['label' => 'Description', 'type' => 'text', 'column' => 'roles.description'],
+            'protected' => ['label' => 'Protected role', 'type' => 'select', 'options' => ['yes' => 'Yes', 'no' => 'No'], 'apply' => fn ($q, string $v) => $q->where('roles.is_protected', $v === 'yes')],
+        ];
+    }
 
     public function mount(): void
     {
@@ -64,10 +90,23 @@ class Index extends Component
         }
     }
 
+    private function rolesQuery(): Builder
+    {
+        $query = Role::query()->withCount(['permissions', 'users']);
+        $term = trim($this->search);
+        if ($term !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $query->where(fn ($w) => $w->where('roles.name', 'like', $like)->orWhere('roles.description', 'like', $like));
+        }
+
+        return $this->applyFilterBuilder($query);
+    }
+
     public function render(): View
     {
         return view('modules.core.roles.index', [
-            'roles' => Role::query()->withCount(['permissions', 'users'])->orderBy('name')->paginate($this->perPage),
+            'roles' => $this->rolesQuery()->orderBy('name')->paginate($this->perPage),
+            'builder' => $this->filterBuilderData(),
         ]);
     }
 }

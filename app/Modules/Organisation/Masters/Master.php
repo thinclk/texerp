@@ -93,6 +93,23 @@ abstract class Master
         return [];
     }
 
+    /** Route-name prefix of the generic pages: "org" => org.<key>.index. */
+    public static function routePrefix(): string
+    {
+        return 'org';
+    }
+
+    public static function route(string $action, mixed ...$params): string
+    {
+        return route(static::routePrefix().'.'.static::key().'.'.$action, $params);
+    }
+
+    /** @return array{0: string, 1: string} [label, workspace key] used in breadcrumbs */
+    public static function workspace(): array
+    {
+        return ['Administration', 'administration'];
+    }
+
     public static function permissionFor(string $ability): string
     {
         return static::permission().'.'.$ability;

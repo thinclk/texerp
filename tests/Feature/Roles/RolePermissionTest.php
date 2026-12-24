@@ -60,7 +60,10 @@ class RolePermissionTest extends TestCase
     {
         $this->assertSame(13, Role::count());
         $this->assertTrue(Role::findByName('Super Administrator', 'web')->isProtected());
-        $this->assertSame(count(PermissionCatalog::names()), Role::findByName('Administrator', 'web')->permissions()->count());
+        // Administrator defaults: Core + Organisation only. Permissions of later modules (HR ...) are never granted automatically.
+        $this->assertSame(count(PermissionCatalog::forModule('core')) + count(PermissionCatalog::forModule('org')), Role::findByName('Administrator', 'web')->permissions()->count());
+        $this->assertSame(0, Role::findByName('Administrator', 'web')->permissions()->where('name', 'like', 'hr.%')->count());
+        $this->assertSame(0, Role::findByName('HR Manager', 'web')->permissions()->count());
         $this->assertSame(0, Role::findByName('Storekeeper', 'web')->permissions()->count());
         $this->assertSame(0, Role::findByName('Employee', 'web')->permissions()->count());
     }
