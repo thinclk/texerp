@@ -110,38 +110,48 @@ class HRServiceProvider extends ServiceProvider
 
     private function registerNavigation(NavigationRegistry $nav): void
     {
-        $nav->registerWorkspace(new Workspace(
-            'hr', 'Human Resources', 'users', 'Employees, employment lifecycle and HR configuration', order: 100, route: 'hr.dashboard',
-            sections: ['Employee Management', 'Time & Scheduling', 'HR Configuration'], permission: 'hr.dashboard.view',
-            stats: fn ($user) => app(HrDashboard::class)->stats($user),
-        ));
+        // The overview plus its sub-workspaces. Attendance (its own module) registers into hr-time and hr-config.
+        $dash = fn (): HrDashboard => app(HrDashboard::class);
+        $nav->registerWorkspace(
+            new Workspace('hr', 'Human Resources', 'users', 'Management overview of people, attendance and HR areas', order: 100, route: 'hr.dashboard',
+                permission: 'hr.dashboard.view', stats: fn ($user) => $dash()->overview($user), charts: fn ($user) => $dash()->headcountCharts($user)),
+            new Workspace('hr-lifecycle', 'Employee Lifecycle', 'users', 'Employees, confirmations, transfers, assignments and documents', order: 10, parent: 'hr',
+                sections: ['Employee Management'], stats: fn ($user) => $dash()->lifecycle($user), charts: fn ($user) => $dash()->lifecycleCharts($user)),
+            new Workspace('hr-time', 'Shifts & Attendance', 'clock', 'Planned schedules and what was actually recorded', order: 20, parent: 'hr',
+                sections: ['Scheduling', 'Attendance'], stats: fn ($user) => $dash()->scheduling($user)),
+            // Reserved for modules that are not built yet: never listed and not routable.
+            new Workspace('hr-leave', 'Leave & Overtime', 'calendar', order: 30, parent: 'hr', sections: ['Leave', 'Overtime'], available: false),
+            new Workspace('hr-payroll', 'Payroll', 'wallet', order: 40, parent: 'hr', sections: ['Payroll'], available: false),
+            new Workspace('hr-config', 'HR Configuration', 'cog', 'Types, grades, pay components, numbering and rules', order: 50, parent: 'hr',
+                sections: ['Employment', 'Pay', 'Time & Attendance', 'General']),
+        );
 
-        $ws = 'hr';
+        $ws = 'hr-time';
+        $time = 'Scheduling';
         $em = 'Employee Management';
-        $cfg = 'HR Configuration';
-        $time = 'Time & Scheduling';
         $nav->register(
             new NavItem('hr-shift-types', 'Shift Types', 'clipboard', 'hr.shift-types.index', $ws, $time, 'hr', 10, permission: 'hr.shift-types.view', description: 'Shift hours and breaks', active: 'hr.shift-types.*'),
             new NavItem('hr-calendars', 'Working Calendars', 'columns', 'hr.working-calendars.index', $ws, $time, 'hr', 20, permission: 'hr.working-calendars.view', description: 'Weekly working days and who follows them', active: 'hr.working-calendars.*'),
             new NavItem('hr-holidays', 'Holiday Lists', 'clipboard', 'hr.holiday-lists.index', $ws, $time, 'hr', 30, permission: 'hr.holiday-lists.view', description: 'Public and company holidays by year', active: 'hr.holiday-lists.*'),
             new NavItem('hr-shift-assignments', 'Shift Assignments', 'users', 'hr.shift-assignments.index', $ws, $time, 'hr', 40, permission: 'hr.shift-assignments.view', description: 'Default shift of each employee', active: 'hr.shift-assignments.*'),
             new NavItem('hr-roster', 'Shift Roster', 'columns', 'hr.roster.index', $ws, $time, 'hr', 50, permission: 'hr.roster.view', description: 'Weekly and monthly schedule, overrides and holiday work', active: 'hr.roster.*'),
-            new NavItem('hr-time-rules', 'Working Time Rules', 'cog', 'hr.working-time-rules.index', $ws, $time, 'hr', 60, permission: 'hr.working-time-rules.view', description: 'Grace periods and recognition windows', active: 'hr.working-time-rules.*'),
+            new NavItem('hr-time-rules', 'Working Time Rules', 'cog', 'hr.working-time-rules.index', 'hr-config', 'Time & Attendance', 'hr', 10, permission: 'hr.working-time-rules.view', description: 'Grace periods and recognition windows', active: 'hr.working-time-rules.*'),
         );
         $nav->register(
-            new NavItem('hr-employees', 'Employees', 'users', 'hr.employees.index', $ws, $em, 'hr', 10, permission: 'hr.employees.view', description: 'Employee records, codes and employment details', active: 'hr.employees.*'),
-            new NavItem('hr-confirmations', 'Employment Confirmations', 'check-circle', 'hr.confirmations.index', $ws, $em, 'hr', 20, permission: 'hr.confirmations.view', description: 'Upcoming, overdue and completed confirmations', active: 'hr.confirmations.*'),
-            new NavItem('hr-transfers', 'Employee Transfers', 'refresh', 'hr.transfers.index', $ws, $em, 'hr', 30, permission: 'hr.transfers.view', description: 'Permanent moves between sections, departments and divisions', active: 'hr.transfers.*'),
-            new NavItem('hr-assignments', 'Temporary Assignments', 'clipboard', 'hr.assignments.index', $ws, $em, 'hr', 40, permission: 'hr.assignments.view', description: 'Short-term work in another division or section', active: 'hr.assignments.*'),
-            new NavItem('hr-documents', 'Employee Documents', 'clipboard', 'hr.documents.index', $ws, $em, 'hr', 50, permission: 'hr.documents.view', description: 'Private employee files and their expiry', active: 'hr.documents.*'),
+            new NavItem('hr-new-employee', 'New Employee', 'plus', 'hr.employees.create', 'hr-lifecycle', order: 5, permission: 'hr.employees.create', shortcut: true),
+            new NavItem('hr-employees', 'Employees', 'users', 'hr.employees.index', 'hr-lifecycle', $em, 'hr', 10, permission: 'hr.employees.view', description: 'Employee records, codes and employment details', active: 'hr.employees.*'),
+            new NavItem('hr-confirmations', 'Employment Confirmations', 'check-circle', 'hr.confirmations.index', 'hr-lifecycle', $em, 'hr', 20, permission: 'hr.confirmations.view', description: 'Upcoming, overdue and completed confirmations', active: 'hr.confirmations.*'),
+            new NavItem('hr-transfers', 'Employee Transfers', 'refresh', 'hr.transfers.index', 'hr-lifecycle', $em, 'hr', 30, permission: 'hr.transfers.view', description: 'Permanent moves between sections, departments and divisions', active: 'hr.transfers.*'),
+            new NavItem('hr-assignments', 'Temporary Assignments', 'clipboard', 'hr.assignments.index', 'hr-lifecycle', $em, 'hr', 40, permission: 'hr.assignments.view', description: 'Short-term work in another division or section', active: 'hr.assignments.*'),
+            new NavItem('hr-documents', 'Employee Documents', 'clipboard', 'hr.documents.index', 'hr-lifecycle', $em, 'hr', 50, permission: 'hr.documents.view', description: 'Private employee files and their expiry', active: 'hr.documents.*'),
 
-            new NavItem('hr-employment-types', 'Employment Types', 'clipboard', 'hr.employment-types.index', $ws, $cfg, 'hr', 10, permission: 'hr.masters.view', description: 'Full-time, contract, piecework and more', active: 'hr.employment-types.*'),
-            new NavItem('hr-grades', 'Employee Grades', 'columns', 'hr.employee-grades.index', $ws, $cfg, 'hr', 20, permission: 'hr.masters.view', description: 'Configurable grade levels', active: 'hr.employee-grades.*'),
-            new NavItem('hr-salary-types', 'Salary Calculation Types', 'clipboard', 'hr.salary-calculation-types.index', $ws, $cfg, 'hr', 30, permission: 'hr.masters.view', description: 'Monthly, daily, hourly, piece rate and more', active: 'hr.salary-calculation-types.*'),
-            new NavItem('hr-salary-components', 'Salary Components', 'columns', 'hr.salary-components.index', $ws, $cfg, 'hr', 40, permission: 'hr.masters.view', description: 'Allowances and deductions', active: 'hr.salary-components.*'),
-            new NavItem('hr-document-types', 'Document Types', 'clipboard', 'hr.document-types.index', $ws, $cfg, 'hr', 50, permission: 'hr.masters.view', description: 'NIC, contracts, certificates and more', active: 'hr.document-types.*'),
-            new NavItem('hr-numbering', 'Numbering Series', 'key', 'hr.numbering.index', $ws, $cfg, 'hr', 60, permission: 'hr.numbering.view', description: 'Employee code and EPF number formats and counters'),
-            new NavItem('hr-settings', 'HR Settings', 'cog', 'hr.settings.index', $ws, $cfg, 'hr', 70, permission: 'hr.settings.view', description: 'Confirmation period and reminders'),
+            new NavItem('hr-employment-types', 'Employment Types', 'clipboard', 'hr.employment-types.index', 'hr-config', 'Employment', 'hr', 10, permission: 'hr.masters.view', description: 'Full-time, contract, piecework and more', active: 'hr.employment-types.*'),
+            new NavItem('hr-grades', 'Employee Grades', 'columns', 'hr.employee-grades.index', 'hr-config', 'Employment', 'hr', 20, permission: 'hr.masters.view', description: 'Configurable grade levels', active: 'hr.employee-grades.*'),
+            new NavItem('hr-salary-types', 'Salary Calculation Types', 'clipboard', 'hr.salary-calculation-types.index', 'hr-config', 'Pay', 'hr', 10, permission: 'hr.masters.view', description: 'Monthly, daily, hourly, piece rate and more', active: 'hr.salary-calculation-types.*'),
+            new NavItem('hr-salary-components', 'Salary Components', 'columns', 'hr.salary-components.index', 'hr-config', 'Pay', 'hr', 20, permission: 'hr.masters.view', description: 'Allowances and deductions', active: 'hr.salary-components.*'),
+            new NavItem('hr-document-types', 'Document Types', 'clipboard', 'hr.document-types.index', 'hr-config', 'Employment', 'hr', 30, permission: 'hr.masters.view', description: 'NIC, contracts, certificates and more', active: 'hr.document-types.*'),
+            new NavItem('hr-numbering', 'Numbering Series', 'key', 'hr.numbering.index', 'hr-config', 'Employment', 'hr', 40, permission: 'hr.numbering.view', description: 'Employee code and EPF number formats and counters'),
+            new NavItem('hr-settings', 'HR Settings', 'cog', 'hr.settings.index', 'hr-config', 'General', 'hr', 10, permission: 'hr.settings.view', description: 'Confirmation period and reminders'),
         );
     }
 }

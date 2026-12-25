@@ -4,18 +4,17 @@ namespace App\Modules\HR\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Navigation\NavigationRegistry;
-use App\Modules\HR\Services\HrDashboard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
-/** HR landing page: real, scope-limited figures plus the grouped links. */
+/** HR overview: headline figures, charts and the way into each HR sub-workspace. */
 class HrDashboardController extends Controller
 {
-    public function __invoke(Request $request, NavigationRegistry $nav, HrDashboard $dashboard): View
+    public function __invoke(Request $request, NavigationRegistry $nav): View
     {
         $workspace = $nav->workspace('hr', $request->user());
         abort_if($workspace === null, 403);
 
-        return view('modules.hr.dashboard', ['workspace' => $workspace, 'breakdown' => $dashboard->departmentBreakdown($request->user())] + $nav->landing($workspace, $request->user()));
+        return view('modules.core.workspaces.show', ['workspace' => $workspace] + $nav->landing($workspace, $request->user()));
     }
 }

@@ -9,6 +9,11 @@ use App\Modules\Organisation\Models\OrgModel;
 
 class WorkingCalendarMaster extends HrMaster
 {
+    public static function workspace(): array
+    {
+        return ['Shifts & Attendance', 'hr-time'];
+    }
+
     public static function key(): string
     {
         return 'working-calendars';

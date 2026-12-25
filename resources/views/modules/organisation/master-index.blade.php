@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header :title="$m::title()" :breadcrumbs="['Home' => route('core.home'), $m::workspace()[0] => route('core.workspaces.show', $m::workspace()[1]), $m::title() => null]">
+    <x-ui.page-header :title="$m::title()" :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for($m::workspace()[1], [$m::title() => null])">
         <x-slot:actions>
             @if ($canCreate)
                 <x-ui.button variant="primary" icon="plus" :href="$m::route('create')">New {{ \Illuminate\Support\Str::title($m::noun()) }}</x-ui.button>

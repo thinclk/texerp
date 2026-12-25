@@ -1,7 +1,7 @@
 @php $month = $view === 'month'; @endphp
 <div>
     <x-ui.page-header title="Shift Roster" subtitle="What is planned. It does not show who attended."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Shift Roster' => null]">
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-time', ['Shift Roster' => null])">
         <x-slot:actions>
             @if ($canSchedule && $selected)
                 <x-ui.button variant="primary" icon="plus" wire:click="openSchedule">Schedule {{ count($selected) }} selected</x-ui.button>

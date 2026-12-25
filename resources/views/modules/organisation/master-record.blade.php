@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header :title="$title" :subtitle="$record ? $record->getAttribute('code') : null"
-        :breadcrumbs="['Home' => route('core.home'), $m::workspace()[0] => route('core.workspaces.show', $m::workspace()[1]), $m::title() => $m::route('index'), $title => null]">
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for($m::workspace()[1], [$m::title() => $m::route('index'), $title => null])">
         <x-slot:badge>
             <x-ui.badge :variant="$status[1]">{{ $status[0] }}</x-ui.badge>
             <span wire:dirty class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">Not Saved</span>

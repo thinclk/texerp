@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Temporary Assignments" subtitle="Short-term work in another division or section. The permanent home assignment is not affected. Create one from the employee’s record."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Temporary Assignments' => null]" />
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Temporary Assignments' => null])" />
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search employees" /></div>

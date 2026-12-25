@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Employment Confirmations" subtitle="Confirmation never happens automatically: a passed date only shows the employee as overdue."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Employment Confirmations' => null]" />
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Employment Confirmations' => null])" />
 
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">

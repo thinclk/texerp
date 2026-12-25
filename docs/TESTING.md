@@ -23,3 +23,5 @@ Browser verification is manual/scripted outside the suite (see PROGRESS.md); it 
 
 ## HR milestone verification (0.4.0)
 `tests/Feature/HR` (numbering, creation, confirmation, EPF, compensation, banking, transfers, temporary assignments, documents, access scope, masters/seeders, pages). Beyond PHPUnit: a real 8-process x 25-draw run of `NumberingService::next()` against `tex_erp_test` produced 200 unique, contiguous numbers; an authenticated Chrome (Playwright) run on synthetic data in `tex_erp_test` covered the employee list, record tabs, confirmation, EPF registration, HR configuration pages, mobile/tablet widths and light/dark themes. Two Organisation seeder tests fail on a machine whose `.env` has no `TEX_ADMIN_PASSWORD` (environmental, pre-existing).
+
+Attendance tests are in `tests/Feature/Attendance` (synthetic employees only). Note: a test that travels far into the future must reset the clock before a Livewire file upload, because Livewire prunes uploads older than a day by real file time.

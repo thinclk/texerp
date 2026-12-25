@@ -1,6 +1,6 @@
 # Human Resources (Phase 01.06 + 01.07, version 0.4.0)
 
-HR master data, employee management and the employment lifecycle. Code: `app/Modules/HR`. Workspace "Human Resources" (`/hr`).
+HR master data, employee management and the employment lifecycle. Code: `app/Modules/HR`. Workspace "Human Resources" (`/hr`, management overview) with sub-workspaces Employee Lifecycle (`/workspace/hr-lifecycle`), Shifts & Attendance (`/workspace/hr-time`) and HR Configuration (`/workspace/hr-config`).
 Business rules live in Actions/Services; Livewire pages only bind state and call them (so a future REST API / React frontend reuses them unchanged).
 
 ## 1. Concepts that are modelled separately (never inferred from one another)
@@ -91,3 +91,6 @@ All tables are InnoDB, utf8mb4. `*` = required.
 4. For bulk loads use a script that calls `App\Modules\HR\Actions\CreateEmployee` (mode `existing`) per row, then `SaveCompensation` / `SaveBanking` — not raw SQL into `hr_employees`, because the code history, EPF record, counters and encryption would be bypassed. If SQL is unavoidable, follow section 10 exactly (one current `hr_employee_codes` row per employee, `epf_registered` matching `hr_employee_epf`, banking secrets must be encrypted by the application).
 5. Do not commit real employee data. Keep import files outside the repository.
 6. Run `php artisan hr:apply-transfers` from the scheduler (`* * * * * php artisan schedule:run`).
+
+## Device identifiers and attendance (01.09)
+Identifiers entered on the employee are general ones; device-specific mappings are managed on each attendance device. See docs/ATTENDANCE.md §2.

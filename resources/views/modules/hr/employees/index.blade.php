@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Employees" :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Employees' => null]">
+    <x-ui.page-header title="Employees" :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Employees' => null])">
         <x-slot:actions>
             @if ($canCreate)<x-ui.button variant="primary" icon="plus" :href="route('hr.employees.create')">New Employee</x-ui.button>@endif
             @if ($selectedCount > 0 && $canStatus)

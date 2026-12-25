@@ -18,7 +18,7 @@ abstract class HrMaster extends Master
 
     public static function workspace(): array
     {
-        return ['Human Resources', 'hr'];
+        return ['HR Configuration', 'hr-config'];
     }
 
     public static function permission(): string

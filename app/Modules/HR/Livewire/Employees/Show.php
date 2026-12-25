@@ -128,7 +128,7 @@ class Show extends Component
             'designation_id' => $s($e->designation_id), 'grade_id' => $s($e->grade_id), 'employment_type_id' => $s($e->employment_type_id),
             'reporting_manager_id' => $s($e->reporting_manager_id), 'date_of_joining' => $d($e->date_of_joining),
             'contract_start_date' => $d($e->contract_start_date), 'contract_end_date' => $d($e->contract_end_date),
-            'device_ids' => $e->deviceIds()->orderByDesc('is_primary')->orderBy('id')->get(['device_label', 'identifier'])->map(fn ($x) => $x->only(['device_label', 'identifier']))->all(),
+            'device_ids' => $e->deviceIds()->whereNull('attendance_device_id')->where('is_active', true)->orderByDesc('is_primary')->orderBy('id')->get(['device_label', 'identifier'])->map(fn ($x) => $x->only(['device_label', 'identifier']))->all(),
         ];
         if ($this->can('hr.personal.view')) {
             $form += [

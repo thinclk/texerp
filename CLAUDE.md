@@ -70,7 +70,7 @@ Modelled on the ERPNext form; the Users page (`modules/core/users/show.blade.php
 - Below the tabs, on every tab: an **Activity** timeline for that record (audit entries as sentences via `AuditSentence`, "Show more"), shown only with the audit-view permission. The global Activity Log page is separate.
 
 ## Navigation convention
-Sidebar = top-level workspaces only; no submodule dropdowns. New module → register a `Workspace` (if new) and `NavItem`s (workspace + section + permission + description) in its service provider; list pages stay reachable only through their workspace landing page and breadcrumbs. Never show a link or figure the user cannot access, and never register a link before its page exists. See docs/ARCHITECTURE.md "Navigation: workspaces".
+Sidebar = workspaces plus one level of functional **sub-workspaces** (owner requirement 0.6.1); never lists, masters or record pages. A module registers `Workspace`s (`parent:` for a sub-workspace) and `NavItem`s (workspace key + section + permission + description) in its service provider, and dashboard figures via `NavigationRegistry::provide()`, which must apply permission and access scope. Build breadcrumbs with `Breadcrumbs::for($workspaceKey, $tail)`, never by hand. Never show a link or figure the user cannot access, and never register a link before its page exists (reserve future areas with `available: false`). See docs/ARCHITECTURE.md "Navigation".
 
 ## Organisation module (Phase 01.05)
 Details in `docs/ORGANISATION.md`. Rules for every later module:
@@ -97,3 +97,10 @@ Details in `docs/SCHEDULING.md`.
 - Precedence: roster entry → employee shift assignment → calendar default shift → unassigned; calendar: employee → department → division → company default.
 - Shift and calendar definitions are dated versions; never update a past version. Roster entries are superseded or cancelled, never edited or deleted.
 - Recognition windows are neither grace periods nor overtime. A `null` threshold means undecided.
+
+## Attendance (Phase 01.09) — rules for later modules
+Details in `docs/ATTENDANCE.md`.
+- Raw punches (`hr_attendance_punches`) are immutable and never deleted. Never write attendance figures by hand: they come from `AttendanceProcessingService`; changes go through approved corrections.
+- Every source of events goes through `PunchIngestor` with `RawPunch` values. Device identifiers come only from explicit mappings.
+- Payroll/Overtime/Leave consume **verified** records (`review_status = verified`); candidate overtime minutes are not approved overtime.
+- Attendance queries use `Record::visibleTo()` / the models' `visibleTo()`; unmatched events need `attendance.checkins.unmatched` and an unrestricted scope.

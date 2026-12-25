@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="HR Settings" :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'HR Settings' => null]">
+    <x-ui.page-header title="HR Settings" :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-config', ['HR Settings' => null])">
         <x-slot:actions>@if ($canEdit)<x-ui.button variant="primary" icon="check" wire:click="save" loading="save">Save</x-ui.button>@endif</x-slot:actions>
     </x-ui.page-header>
     <x-ui.card title="Employment confirmation" class="max-w-2xl">

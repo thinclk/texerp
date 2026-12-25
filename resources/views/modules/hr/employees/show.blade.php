@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header :title="$title" :subtitle="$employee ? $employee->employee_code : null"
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Employees' => route('hr.employees.index'), $title => null]">
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Employees' => route('hr.employees.index'), $title => null])">
         <x-slot:badge>
             @if ($employee)@include('modules.hr._badges', ['e' => $employee, 'epf' => $canEpfView])@else<x-ui.badge variant="warning">New</x-ui.badge>@endif
             <span wire:dirty class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">Not Saved</span>

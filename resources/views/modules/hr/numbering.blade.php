@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Numbering Series" subtitle="Employee codes and EPF membership numbers. Numbers are issued under a lock, never reused, and keep their leading zeros."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Numbering Series' => null]" />
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-config', ['Numbering Series' => null])" />
     <div class="grid gap-4 lg:grid-cols-3">
         @foreach ($rows as $key => $row)
             <x-ui.card :title="$row['key']->label()" wire:key="s-{{ $key }}">

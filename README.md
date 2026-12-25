@@ -2,7 +2,7 @@
 
 Manufacturing ERP for **Bluetex Private Limited (BPL)** — Socks and Garment divisions. Laravel 13, Livewire 4, Alpine.js, Tailwind CSS 4, MySQL.
 
-Status: **version 0.5.0 — Phases 01.01–01.08**: shell, authentication, users/roles/permissions, Organisation, Human Resources (HR masters, employee management, employment lifecycle) and shift, scheduling and holiday management ([docs/SCHEDULING.md](docs/SCHEDULING.md)). See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/HR.md](docs/HR.md).
+Status: **version 0.6.1 — Phases 01.01–01.09**: shell, authentication, users/roles/permissions, Organisation, Human Resources (HR masters, employee management, employment lifecycle) and shift, scheduling and holiday management ([docs/SCHEDULING.md](docs/SCHEDULING.md)) and attendance ([docs/ATTENDANCE.md](docs/ATTENDANCE.md); no direct device connection yet). See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/HR.md](docs/HR.md).
 
 Human Resources needs the scheduler for future-dated transfers: `* * * * * php artisan schedule:run` (or run `php artisan hr:apply-transfers` daily).
 

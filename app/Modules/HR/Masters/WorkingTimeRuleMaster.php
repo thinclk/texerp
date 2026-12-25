@@ -73,6 +73,7 @@ class WorkingTimeRuleMaster extends HrMaster
             $minutes('absent_below_minutes', 'Absent below, minutes (optional)'),
             ['name' => 'punch_method', 'label' => 'Punch interpretation (optional)', 'type' => 'select'],
             ['name' => 'hours_method', 'label' => 'Working-hour calculation (optional)', 'type' => 'select'],
+            ['name' => 'deduct_unpaid_breaks', 'label' => 'Deduct unrecorded unpaid breaks', 'type' => 'checkbox'],
             ['name' => 'identify_early_overtime', 'label' => 'Identify potential early overtime', 'type' => 'checkbox'],
             ['name' => 'identify_late_overtime', 'label' => 'Identify potential late overtime', 'type' => 'checkbox'],
             ['name' => 'identify_holiday_overtime', 'label' => 'Identify potential holiday overtime', 'type' => 'checkbox'],

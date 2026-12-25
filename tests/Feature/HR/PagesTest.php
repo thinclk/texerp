@@ -33,16 +33,22 @@ class PagesTest extends HrTestCase
         $nav = app(NavigationRegistry::class);
 
         $this->assertContains('hr', array_map(fn ($w) => $w->key, $nav->workspaces($user)));
-        $landing = $nav->landing($nav->workspace('hr', $user), $user);
-        $this->assertSame(['Employee Management', 'Time & Scheduling', 'HR Configuration'], array_keys($landing['sections']));
-        $this->assertSame(['Employees', 'Employment Confirmations', 'Employee Transfers', 'Temporary Assignments', 'Employee Documents'], array_map(fn ($i) => $i->label, $landing['sections']['Employee Management']));
-        $this->assertSame(['Employment Types', 'Employee Grades', 'Salary Calculation Types', 'Salary Components', 'Document Types', 'Numbering Series', 'HR Settings'], array_map(fn ($i) => $i->label, $landing['sections']['HR Configuration']));
-        foreach ($landing['sections'] as $items) {
-            foreach ($items as $item) {
-                $this->assertTrue(\Route::has($item->route), $item->route);
+        $landing = fn (string $key) => $nav->landing($nav->workspace($key, $user), $user);
+        $labels = fn (string $key, string $section) => array_map(fn ($i) => $i->label, $landing($key)['sections'][$section]);
+        $this->assertSame([], $landing('hr')['sections'], 'the overview holds no master links');
+        $this->assertSame(['hr-lifecycle', 'hr-time', 'hr-config'], array_map(fn ($w) => $w->key, $landing('hr')['children']));
+        $this->assertSame(['Employees', 'Employment Confirmations', 'Employee Transfers', 'Temporary Assignments', 'Employee Documents'], $labels('hr-lifecycle', 'Employee Management'));
+        $this->assertSame(['Employment Types', 'Employee Grades', 'Document Types', 'Numbering Series'], $labels('hr-config', 'Employment'));
+        $this->assertSame(['Salary Calculation Types', 'Salary Components'], $labels('hr-config', 'Pay'));
+        $this->assertSame(['HR Settings'], $labels('hr-config', 'General'));
+        foreach (['hr-lifecycle', 'hr-time', 'hr-config'] as $key) {
+            foreach ($landing($key)['sections'] as $items) {
+                foreach ($items as $item) {
+                    $this->assertTrue(\Route::has($item->route), $item->route);
+                }
             }
         }
-        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Total employees')->assertSee('Employee Management')->assertSee('HR Configuration');
+        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Total employees')->assertSee('Employee Lifecycle')->assertSee('HR Configuration');
         $this->get(route('core.home'))->assertOk()->assertSee('Human Resources');
     }
 
@@ -54,8 +60,10 @@ class PagesTest extends HrTestCase
         $this->get(route('hr.employees.index'))->assertForbidden();
         $this->get(route('core.home'))->assertOk()->assertDontSee('Human Resources');
 
-        $listOnly = $this->userWithPermissions('hr.employees.view'); // can list, but has no workspace permission
-        $this->assertNotContains('hr', array_map(fn ($w) => $w->key, app(NavigationRegistry::class)->workspaces($listOnly)));
+        $listOnly = $this->userWithPermissions('hr.employees.view'); // reaches Employee Lifecycle, but not the overview
+        $this->actingAs($listOnly)->get(route('hr.dashboard'))->assertForbidden();
+        $this->assertNull(app(NavigationRegistry::class)->workspace('hr', $listOnly));
+        $this->assertSame(['hr-lifecycle'], array_map(fn ($w) => $w->key, app(NavigationRegistry::class)->children('hr', $listOnly)));
     }
 
     public function test_the_dashboard_shows_the_department_by_employment_type_breakdown(): void
@@ -63,7 +71,7 @@ class PagesTest extends HrTestCase
         $admin = $this->hrUser();
         $this->makeEmployee($admin);
         $this->makeEmployee($admin, ['first_name' => 'Two', 'employment_type_id' => $this->type('CONTRACT')->id]);
-        $this->actingAs($admin)->get(route('hr.dashboard'))->assertOk()->assertSee('by department and employment type')->assertSee('Knitting')->assertSee('Contract');
+        $this->actingAs($admin)->get(route('core.workspaces.show', 'hr-lifecycle'))->assertOk()->assertSee('by department and employment type')->assertSee('Knitting')->assertSee('Contract');
     }
 
     public function test_every_hr_page_renders_for_an_authorised_user(): void

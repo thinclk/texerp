@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Attendance\AttendanceServiceProvider;
 use App\Modules\Core\CoreServiceProvider;
 use App\Modules\HR\HRServiceProvider;
 use App\Modules\Organisation\OrganisationServiceProvider;
@@ -10,4 +11,5 @@ return [
     CoreServiceProvider::class,
     OrganisationServiceProvider::class,
     HRServiceProvider::class,
+    AttendanceServiceProvider::class,
 ];

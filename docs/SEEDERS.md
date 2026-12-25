@@ -27,3 +27,5 @@ php artisan db:seed --class=DemoUserSeeder            # local/testing only; prin
 
 ## SchedulingSeeder
 After `OrganisationSeeder`: `php artisan db:seed --class=SchedulingSeeder`. Creates only missing shifts (General, Day, Night), one working-time rule each, the daytime paid breaks and the `STANDARD` Monday–Saturday calendar. Never changes an existing record; seeds no holidays, assignments, rosters or attendance. Run `PermissionSeeder` as well after upgrading.
+
+Attendance (01.09) adds no seeder. `PermissionSeeder` creates its permissions; settings have safe defaults (self-approval off, data completeness unset, 60 s duplicate window). No devices, identifiers, check-ins or attendance are ever seeded.

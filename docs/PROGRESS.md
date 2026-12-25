@@ -44,3 +44,9 @@ Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were
 ## Phase 01.08 — Shifts, scheduling and holidays: COMPLETE (awaiting approval), version 0.5.0
 See docs/SCHEDULING.md. Status on `tex_erp` (2026-12-25): the contract-period migration and the two scheduling migrations were run (additive), `PermissionSeeder` and `SchedulingSeeder` executed (3 shifts, 3 working-time rules, 6 daytime breaks, the standard calendar). **No holidays, shift assignments or rosters were entered.** The new permissions are granted to no role.
 Browser check (Chrome, synthetic data on `tex_erp_test`): dashboard, shift types and breaks, working time rules, calendar, holiday calendar, assignment, week and month roster, single-day override, employee Work Schedule, dark mode and four phone-width pages; no console or server errors. Not checked in the browser: bulk roster scheduling and copy dialogs (covered by component tests), other browsers, the owner's own account.
+
+## HR sub-workspaces (0.6.1): awaiting approval
+Navigation restructuring alongside Phase 01.09: see ARCHITECTURE.md "Navigation". No schema, permission or data change.
+
+## Phase 01.09 — Attendance: awaiting approval, version 0.6.0
+See docs/ATTENDANCE.md. Four additive migrations, run on `tex_erp` with `PermissionSeeder` (2026-12-25). No check-ins, devices or identifiers were created anywhere except test data. New `attendance.*` permissions are granted to no role.

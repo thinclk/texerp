@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Employee Transfers" subtitle="Permanent moves. Start a transfer from the employee’s record (Actions → Transfer employee)."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Employee Transfers' => null]" />
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Employee Transfers' => null])" />
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search employees" /></div>

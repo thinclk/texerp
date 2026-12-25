@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1 — Human Resources sub-workspaces
+- Human Resources expands into **Employee Lifecycle**, **Shifts & Attendance** and **HR Configuration**, each with its own dashboard; the HR page is now a management overview with charts. Leave & Overtime and Payroll are reserved and hidden.
+- Workspace registry supports parents, per-workspace figure and chart providers (from any module) and shared breadcrumbs. Page URLs are unchanged.
+- A user holding a permission inside an area now sees it even without `hr.dashboard.view`. No migration, permission or role change.
+
+## 0.6.0 — Phase 01.09 Attendance
+- HR workspace gains **Attendance**: dashboard, daily attendance, check-ins with CSV import and manual entry, processing with preview, exceptions, corrections, devices with identifier mappings, reports with CSV export, settings.
+- New module `Attendance`; raw punches are immutable, processed days are revisioned and can be verified and locked. No physical device connection; an adapter contract only.
+- `hr_employee_device_ids` can be tied to a device and ended without losing history. New Working Time Rule option "Deduct unrecorded unpaid breaks" (off).
+- New `attendance.*` permissions; no role changed.
+
 ## 0.5.0 — Phase 01.08 Shifts, scheduling and holidays
 - HR workspace gains **Time & Scheduling**: Shift Types (with breaks), Working Calendars, Holiday Lists (list and calendar views, bulk entry, weekly offs, copy to a new year), Shift Assignments, Shift Roster (week / month, overrides, holiday work, copy) and Working Time Rules; a Work Schedule tab on the employee; schedule figures on the HR dashboard.
 - `ScheduleResolver` is the single source of an employee's planned schedule (see docs/SCHEDULING.md). Shift and calendar definitions are versioned by date.

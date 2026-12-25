@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header title="Shift Assignments" subtitle="The default shift of each employee. Use the Shift Roster for one-off changes."
-        :breadcrumbs="['Home' => route('core.home'), 'Human Resources' => route('core.workspaces.show', 'hr'), 'Shift Assignments' => null]">
+        :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-time', ['Shift Assignments' => null])">
         <x-slot:actions>@if ($canCreate)<x-ui.button variant="primary" icon="plus" wire:click="openNew">New assignment</x-ui.button>@endif </x-slot:actions>
     </x-ui.page-header>
     <x-ui.card :padding="false">

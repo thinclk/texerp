@@ -14,13 +14,13 @@ class WorkingTimeRule extends HrMaster
     public const MINUTE_FIELDS = ['late_entry_grace_minutes', 'early_exit_grace_minutes', 'check_in_window_minutes', 'check_out_window_minutes',
         'expected_ordinary_minutes', 'full_day_minutes', 'half_day_minutes', 'absent_below_minutes'];
 
-    public const FLAGS = ['identify_early_overtime', 'identify_late_overtime', 'identify_holiday_overtime', 'overtime_requires_approval'];
+    public const FLAGS = ['deduct_unpaid_breaks', 'identify_early_overtime', 'identify_late_overtime', 'identify_holiday_overtime', 'overtime_requires_approval'];
 
     protected $table = 'hr_working_time_rules';
 
     protected $fillable = ['code', 'name', 'description', 'is_active', 'late_entry_grace_minutes', 'early_exit_grace_minutes', 'check_in_window_minutes',
         'check_out_window_minutes', 'expected_ordinary_minutes', 'full_day_minutes', 'half_day_minutes', 'absent_below_minutes', 'punch_method', 'hours_method',
-        'identify_early_overtime', 'identify_late_overtime', 'identify_holiday_overtime', 'overtime_requires_approval'];
+        'deduct_unpaid_breaks', 'identify_early_overtime', 'identify_late_overtime', 'identify_holiday_overtime', 'overtime_requires_approval'];
 
     protected function casts(): array
     {

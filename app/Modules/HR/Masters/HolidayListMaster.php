@@ -8,6 +8,11 @@ use App\Modules\Organisation\Models\OrgModel;
 
 class HolidayListMaster extends HrMaster
 {
+    public static function workspace(): array
+    {
+        return ['Shifts & Attendance', 'hr-time'];
+    }
+
     public static function key(): string
     {
         return 'holiday-lists';

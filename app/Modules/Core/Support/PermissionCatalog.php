@@ -95,6 +95,20 @@ final class PermissionCatalog
                 'roster' => ['label' => 'Shift roster', 'abilities' => ['view' => 'View', 'schedule' => 'Schedule employees', 'override' => 'Override a single day', 'holiday-work' => 'Schedule holiday work', 'cancel' => 'Cancel or revise entries']],
             ],
         ],
+        'attendance' => [
+            'label' => 'Attendance',
+            'resources' => [
+                'dashboard' => ['label' => 'Attendance dashboard', 'abilities' => ['view' => 'View']],
+                'records' => ['label' => 'Daily attendance', 'abilities' => ['view' => 'View', 'process' => 'Process / reprocess', 'history' => 'View revisions and audit history']],
+                'checkins' => ['label' => 'Raw check-ins', 'abilities' => ['view' => 'View', 'import' => 'Import CSV', 'manual' => 'Add manual check-ins', 'exclude' => 'Exclude / restore', 'unmatched' => 'Manage unmatched and invalid']],
+                'devices' => ['label' => 'Attendance devices', 'abilities' => self::MASTER + ['map' => 'Map employee identifiers']],
+                'exceptions' => ['label' => 'Attendance exceptions', 'abilities' => ['view' => 'View', 'review' => 'Review / resolve']],
+                'corrections' => ['label' => 'Attendance corrections', 'abilities' => ['view' => 'View', 'create' => 'Create', 'submit' => 'Submit', 'approve' => 'Approve / reject']],
+                'verification' => ['label' => 'Attendance verification', 'abilities' => ['verify' => 'Verify', 'unlock' => 'Reopen verified', 'override' => 'Verify despite critical exceptions']],
+                'reports' => ['label' => 'Attendance reports', 'abilities' => ['view' => 'View', 'export' => 'Export CSV']],
+                'settings' => ['label' => 'Attendance settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+            ],
+        ],
     ];
 
     /** @return array<string, array<string, mixed>> */

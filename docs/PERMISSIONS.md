@@ -56,3 +56,21 @@ Livewire re-runs `Authorize` and the account-state middleware on every update, a
 Declared in `PermissionCatalog` (module `hr`), granted to nobody automatically; Super Administrators pass every check. Each Action checks the permission **and** the employee's division/department scope (`EmployeeAccess`).
 `hr.dashboard.view` (opens the workspace) · `hr.employees.{view,create,update,manage-status,enter-existing,assign-code,link-user,deactivate-user}` · `hr.personal.{view,update}` (DOB, NIC, passport, contact, addresses, emergency contacts, photograph) · `hr.confirmations.{view,confirm,extend}` · `hr.epf.{view,manage}` · `hr.compensation.{view,update}` · `hr.banking.{view,update}` · `hr.documents.{view,upload}` · `hr.transfers.{view,create,cancel}` · `hr.assignments.{view,create,cancel}` · `hr.history.{view,update}` · `hr.masters.{view,create,update,deactivate}` (all five HR masters) · `hr.settings.{view,update}` · `hr.numbering.{view,update}` · `hr.shift-types.{view,create,update,deactivate}` · `hr.working-time-rules.{view,create,update,deactivate}` · `hr.working-calendars.{view,create,update,deactivate,assign}` · `hr.holiday-lists.{view,create,update,deactivate}` · `hr.shift-assignments.{view,create,update,bulk}` (update = end / cancel; bulk = more than one employee) · `hr.roster.{view,schedule,override,holiday-work,cancel}` (override = one person one day; schedule = anything larger; holiday-work = rostering on a weekly off or holiday; cancel = cancel or revise an entry). Employee-level actions also require the employee to be inside the division and department scope; shift, rule, calendar and holiday configuration is company-wide.
 Independence: compensation, banking, EPF, personal information and documents each have their own permission and their own component/route; the timeline, list filters, dashboard figures and Activity entries for them are filtered by the viewer's permissions. Deactivating a linked user account needs `hr.employees.deactivate-user` **and** `core.users.deactivate`. Linking needs `hr.employees.link-user` and `core.users.view`, and grants nothing.
+
+## Attendance (01.09) — none granted by default
+| Resource (`attendance.`) | Abilities |
+|---|---|
+| dashboard | view |
+| records | view, process, history (revisions and activity; activity also needs core.audit.view) |
+| checkins | view, import (also needs unrestricted scope), manual, exclude, unmatched (also needs unrestricted scope) |
+| devices | view, create, update, deactivate, map |
+| exceptions | view, review |
+| corrections | view, create, submit, approve |
+| verification | verify, unlock, override |
+| reports | view, export |
+| settings | view, update |
+
+Employee-level actions also enforce the division and department scope. `attendance.*` events appear in the global Activity Log only for unrestricted users who may view all employees.
+
+## Workspace visibility (0.6.1)
+No new permission. `hr.dashboard.view` opens the HR overview only. A sub-workspace (Employee Lifecycle, Shifts & Attendance, HR Configuration) appears when the user holds the permission of at least one link in it, so a role with e.g. only `attendance.records.view` now sees Human Resources > Shifts & Attendance without the overview. Each dashboard figure still needs its own permission and follows the division/department scope.

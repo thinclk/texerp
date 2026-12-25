@@ -73,12 +73,23 @@ Blade/Livewire/Alpine is today's frontend; a React/Next.js SPA or mobile apps ma
 - Future REST API: `/api/v1/<module>/<resource>`, Laravel API Resources that whitelist fields (never serialising password, tokens, `avatar_path`; `User` already hides them), same Actions, same Policies. When introduced it must also bring CORS, cookie/CSRF (SPA), token expiry and revocation (incl. on deactivation/password change) and rate limiting.
 - **No API endpoints are built during the Blade-only phase** (`routes/api.php` stays absent).
 
-## Navigation: workspaces (not sidebar submenus)
-The sidebar lists only top-level **workspaces** (`Workspace`: key, label, icon, order, optional stats provider and section order). Each workspace has a landing page (generic `core.workspaces.show` at `/workspace/{key}`, or a bespoke route such as Home) showing KPI cards, quick actions (`NavItem` with `shortcut: true`) and **sections** of links. Backend modules never know about workspace layout; they register `NavItem`s that name the workspace and section they appear in, e.g. Attendance, Leave and Payroll (separate modules) all register into workspace `human-resources`.
-- `NavigationRegistry::registerWorkspace()` / `register()`; `workspaces($user)` feeds the sidebar, `landing()` feeds the page, `accountMenu()` feeds the profile dropdown, `activeKey()` highlights the current workspace.
-- Visibility: an item needs `available`, an existing route and its permission; a workspace (except Home) is hidden when none of its items is visible; unknown workspace = 404, known but not permitted = 403. Visibility is convenience only; routes and Actions enforce permissions themselves.
-- Stats providers receive the user, are called only for visible workspaces and must return only figures the user may see (see `Workspaces/AdministrationStats`). No fictional figures, no placeholder links.
-- A new module adds its workspace in its service provider: `Workspace` + `NavItem`s, nothing in Core changes. Planned HR layout (not implemented): Employee Management (Employee Master, Transfers, Employment History); Attendance and Leave (Attendance, Check-in, Shift Assignments, Leave Applications); HR Masters (Employment Types, Designations, Holiday Lists, Shift Types); Payroll (Salary Components, Structures, Slips, Processing).
+## Navigation: workspaces and sub-workspaces
+The sidebar lists **workspaces** and, one level below them, **sub-workspaces**. Lists, masters and records never appear in it; they are reached from a workspace dashboard. `Workspace` = key, label, icon, description, order, `parent`, `route` (bespoke dashboard route, else `/workspace/{key}`), `permission`, `available`, `sections`, `stats`, `charts`.
+- `NavigationRegistry`: `registerWorkspace()`, `register()` (links), `provide($key, stats:, charts:)` (figures from any module); `workspaces()` / `children()` feed the sidebar, `landing()` the dashboard, `trail()` the breadcrumbs (`Navigation\Breadcrumbs::for($key, $tail)`), `activeKey()` the highlight, `accountMenu()` the profile dropdown.
+- Visibility: a link needs `available`, an existing route and its permission. A workspace can be opened when it is `available`, holds a visible link or sub-workspace, and the user has its `permission` if it sets one. A parent is listed when it can be opened or a sub-workspace can; without its own permission its entry leads to the first sub-workspace. Unknown or unavailable = 404, not permitted = 403. Visibility is convenience only; routes and Actions enforce permissions themselves.
+- Providers receive the user, run only for a workspace the user may open, and must apply permission **and access scope per figure** (`HR\Services\HrDashboard`, `Attendance\Services\AttendanceWorkspaceMetrics`). No fictional figures, no placeholder links.
+- HR: `hr` (overview, `hr.dashboard.view`) → `hr-lifecycle`, `hr-time`, `hr-config`; `hr-leave` and `hr-payroll` are reserved with `available: false`. Attendance links register into `hr-time`, its settings into `hr-config`.
+
+### Adding sub-workspaces to a future module (no sidebar code)
+```php
+$nav->registerWorkspace(
+    new Workspace('stock', 'Inventory', 'columns', route: 'stock.dashboard', permission: 'inventory.dashboard.view'),
+    new Workspace('stock-yarn', 'Yarn', 'columns', order: 10, parent: 'stock', sections: ['Stock']),
+);
+$nav->register(new NavItem('yarn-lots', 'Yarn Lots', 'clipboard', 'inventory.lots.index', 'stock-yarn', 'Stock', permission: 'inventory.lots.view'));
+$nav->provide('stock-yarn', stats: fn (User $user) => [...], charts: fn (User $user) => [...]);
+```
+To open a reserved area, remove `available: false` and register its links; until a permitted link exists it stays hidden. Pages use `Breadcrumbs::for('stock-yarn', ['Yarn Lots' => null])`; a `Master` returns the key from `workspace()`.
 - Extension points prepared: `@stack('header-tools')` in the header for global search / favourites.
 
 ## Organisation module
@@ -89,3 +100,6 @@ The sidebar lists only top-level **workspaces** (`Workspace`: key, label, icon, 
 
 ## Scheduling is read through one service
 Attendance, Overtime and Payroll consume planned schedules only through `HR\Services\ScheduleResolver` (docs/SCHEDULING.md). Configuration that affects past results is versioned by date.
+
+## Attendance
+The `Attendance` module reads schedules only through `ScheduleResolver`. Calculation is a pure class (`AttendanceCalculator`); persistence and association live in `AttendanceProcessingService`; all event sources share `PunchIngestor`. Actions authorise, so a future API can call them unchanged.

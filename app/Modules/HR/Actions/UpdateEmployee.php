@@ -117,12 +117,12 @@ class UpdateEmployee
                 throw ValidationException::withMessages(['device_ids' => 'The same device identifier is listed twice.']);
             }
             $seen[$key] = true;
-            $taken = DeviceId::query()->where('device_label', $d['device_label'] ?? 'default')->where('identifier', $d['identifier'])->where('employee_id', '!=', $employee->id)->exists();
+            $taken = DeviceId::query()->where('device_label', $d['device_label'] ?? 'default')->where('identifier', $d['identifier'])->where('employee_id', '!=', $employee->id)->where('is_active', true)->exists();
             if ($taken) {
                 throw ValidationException::withMessages(['device_ids' => 'A device identifier is already assigned to another employee.']);
             }
         }
-        $employee->deviceIds()->delete();
+        $employee->deviceIds()->whereNull('attendance_device_id')->where('is_active', true)->delete();
         foreach (array_values($devices) as $i => $d) {
             $employee->deviceIds()->create(['device_label' => $d['device_label'] ?? 'default', 'identifier' => $d['identifier'], 'is_primary' => $i === 0]);
         }

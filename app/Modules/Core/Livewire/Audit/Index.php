@@ -88,7 +88,7 @@ class Index extends Component
      */
     private function visible(Builder $query): Builder
     {
-        return Gate::allows('hr.audit.view') ? $query : $query->where('event', 'not like', 'hr.%');
+        return Gate::allows('hr.audit.view') ? $query : $query->where('event', 'not like', 'hr.%')->where('event', 'not like', 'attendance.%');
     }
 
     public function render(): View

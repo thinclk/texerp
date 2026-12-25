@@ -64,3 +64,14 @@
 | D-060 | One working calendar is the default; holiday lists apply to all calendars unless an entry names one | No separate calendar per department is needed, including for holiday work. |
 | D-061 | Roster changes are today or later; past corrections belong to Attendance | Planned schedules stay an honest record of what was planned. |
 | D-062 | Contract dates on employees follow a `has_contract_period` flag of the employment type | Employment types are data, not hardcoded codes. |
+
+| D-063 | Attendance is its own module with `attendance.*` permissions and routes, shown in the HR workspace; tables keep the `hr_` prefix | Architecture lists Attendance as a module; the owner brief asked for `hr_*` tables. |
+| D-064 | Corrections are overlays applied during processing, never edits of punches or records | Deterministic and survives reprocessing. |
+| D-065 | No-punch days stay Pending until a user confirms source data is complete through a date | Missing biometric data is not proof of absence. |
+| D-066 | A punch fitting two shift windows is given to neither | Never assign arbitrarily. |
+| D-067 | Undecided punch/hours methods may fall back to the current rule; decided values stay as versioned | Lets earlier dates be processed after the owner decides, without rewriting decisions. |
+| D-068 | Import and unmatched events require an unrestricted scope | A file or unknown identifier can belong to any division. |
+| D-069 | Unpaid breaks are deducted only when the rule opts in | Unrecorded breaks are not assumed taken. |
+| D-070 | Sidebar allows one level of sub-workspaces (owner requirement; supersedes workspaces-only) | HR outgrew one landing page; lists and records still stay out of the sidebar. |
+| D-071 | A sub-workspace is visible through any permitted link; the parent permission gates only the overview | Users reach what they may use without a new grant. |
+| D-072 | Modules contribute dashboard figures through the registry | HR overview shows attendance without HR depending on Attendance. |
