@@ -87,7 +87,7 @@
                 @if ($creating && $canEpfManage)
                     <x-ui.card title="EPF registration (optional)">
                         <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                            @include('modules.hr._f', ['label' => 'EPF status', 'path' => 'form.epf_status', 'type' => 'select', 'live' => true, 'options' => ['not_registered' => 'Not Registered', 'registered' => 'EPF Registered']])
+                            @include('modules.hr._f', ['label' => 'EPF status', 'path' => 'form.epf_status', 'type' => 'select', 'live' => true, 'options' => ['' => 'Not recorded yet', 'registered' => 'EPF Registered', 'not_registered' => 'Confirmed Not Registered']])
                             @if (($form['epf_status'] ?? '') === 'registered')
                                 @include('modules.hr._f', ['label' => 'EPF membership number', 'path' => 'form.epf_membership_number', 'required' => true, 'hint' => 'Enter the official number exactly as issued (leading zeros kept).'])
                                 @include('modules.hr._f', ['label' => 'Registration effective date (optional)', 'path' => 'form.epf_effective_date', 'type' => 'date'])
@@ -110,7 +110,7 @@
                     @elseif ($employee->confirmation_date)
                         <div><dt class="text-xs text-muted">Confirmed on</dt><dd>{{ $employee->confirmation_date->format('j M Y') }}</dd></div>
                     @endif
-                    @if ($canEpfView)<div><dt class="text-xs text-muted">EPF</dt><dd>{{ $employee->epf_registered ? 'EPF Registered' : 'Not Registered' }}</dd></div>@endif
+                    @if ($canEpfView)<div><dt class="text-xs text-muted">EPF</dt><dd>{{ App\Modules\HR\Models\Employee::epfLabel($employee->epfState()) }}</dd></div>@endif
                     <div><dt class="text-xs text-muted">User account</dt><dd>{{ $linkedUser ? $linkedUser->name.' ('.$linkedUser->username.')' : 'Not linked' }}</dd></div>
                     @if ($directReports)<div><dt class="text-xs text-muted">Direct reports</dt><dd>{{ $directReports }}</dd></div>@endif
                 </x-ui.record-info>

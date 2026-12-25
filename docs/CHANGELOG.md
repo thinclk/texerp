@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 01.07a HR data population
+- 14 active employees entered on the development database through `CreateEmployee` (existing-employee mode), `SaveCompensation`, `SaveBanking` and `LinkEmployeeUser` by a one-off local script kept **outside** the repository (no importer, no legacy tables, no source codes stored). Fresh Tex numbering (`HR-EMP-00001…`, `HR-EMP-T-00001`, employee numbers `001…014`); managers created in dependency order (no transfer history); no events are written for the entry itself.
+- EPF: an employee with no EPF record is now shown as **EPF not recorded** (unknown), distinct from an explicitly recorded **Not Registered**. New dashboard figure "EPF status not recorded"; "Non-registered" counts confirmed non-registration only; list filter gained "EPF not recorded"; the create form defaults to "Not recorded yet" and can record a confirmed "Not Registered".
+- Tests: the two Organisation seeder tests now use synthetic, test-only administrator credentials (the real validation is unchanged). Full suite passes.
+
 ## Unreleased — Filter builder on list pages
 - Lists no longer show a row of filter dropdowns. A **Filter** button next to the search box lets you pick a field, a condition (is / is not, on / before / after, contains / equals) and a value; applied filters appear as removable chips ("Clear all" available) and combine with AND. Applies to Employees, Transfers, Temporary Assignments, Employee Documents and every master list (Organisation and HR). Reusable: `Core\Livewire\Concerns\HasFilterBuilder` + `x-ui.filter-button` / `x-ui.filter-chips`; a component only declares `filterFields()`. Everything from the URL is re-validated; fields the viewer may not use (e.g. EPF) are not offered; filters never widen the division/department scope. Employment Confirmations keeps its four tabs and search. Also applied to Users, Roles (which gained a search box), the Activity Log, User Access and Employment Confirmations (tabs kept), so every list page now has the same search box + Filter button. Custom (non-column) text/date fields can supply `apply(Builder, value, op)`.
 

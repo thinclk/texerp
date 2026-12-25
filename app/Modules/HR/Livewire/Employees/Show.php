@@ -103,7 +103,7 @@ class Show extends Component
             'location_id' => '', 'division_id' => '', 'section_id' => '', 'department_id' => '', 'designation_id' => '', 'grade_id' => '',
             'employment_type_id' => '', 'reporting_manager_id' => '', 'date_of_joining' => today()->toDateString(), 'contract_start_date' => '', 'contract_end_date' => '',
             'confirmation_date' => '', 'expected_confirmation_date' => '', 'expected_confirmation_reason' => '',
-            'epf_status' => 'not_registered', 'epf_membership_number' => '', 'epf_effective_date' => '', 'epf_notes' => '',
+            'epf_status' => '', 'epf_membership_number' => '', 'epf_effective_date' => '', 'epf_notes' => '',
             'emergency_contacts' => [], 'device_ids' => [],
         ];
     }

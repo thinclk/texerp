@@ -164,7 +164,9 @@ class Index extends Component
         ];
         // EPF state only for people who may see it.
         if ($user->can('hr.epf.view')) {
-            $fields['epf'] = ['label' => 'EPF registration', 'type' => 'select', 'options' => ['registered' => 'EPF Registered', 'not_registered' => 'Not Registered'], 'apply' => fn (Builder $q, string $v) => $q->where('epf_registered', $v === 'registered')];
+            $fields['epf'] = ['label' => 'EPF registration', 'type' => 'select', 'options' => ['registered' => 'EPF Registered', 'not_registered' => 'Confirmed Not Registered', 'not_recorded' => 'EPF not recorded'], 'apply' => fn (Builder $q, string $v) => $v === 'not_recorded'
+                ? $q->whereDoesntHave('epf')
+                : $q->whereHas('epf', fn ($e) => $e->where('status', $v))];
         }
 
         return $fields;
@@ -173,7 +175,7 @@ class Index extends Component
     private function query(): Builder
     {
         $user = auth()->user();
-        $query = Employee::query()->visibleTo($user)->with(['division:id,name', 'department:id,name', 'designation:id,name', 'employmentType:id,name', 'section:id,name']);
+        $query = Employee::query()->visibleTo($user)->with(['division:id,name', 'department:id,name', 'designation:id,name', 'employmentType:id,name', 'section:id,name', 'epf:id,employee_id,status']);
 
         if (trim($this->search) !== '') {
             $query->search($this->search);

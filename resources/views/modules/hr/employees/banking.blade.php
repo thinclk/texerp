@@ -37,7 +37,7 @@
         <div class="space-y-4">
             <x-ui.card title="EPF registration">
                 <dl class="space-y-3 text-sm">
-                    <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.badge :variant="$epf?->status->value === 'registered' ? 'brand' : 'neutral'">{{ $epf?->status->label() ?? 'Not Registered' }}</x-ui.badge></dd></div>
+                    <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.badge :variant="$epf === null ? 'warning' : ($epf->status->value === 'registered' ? 'brand' : 'neutral')">{{ $epf?->status->label() ?? 'EPF not recorded' }}</x-ui.badge></dd></div>
                     <div><dt class="text-xs text-muted">Membership number</dt><dd class="font-mono">{{ $epf?->membership_number ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-muted">Effective from</dt><dd>{{ $epf?->effective_date?->format('j M Y') ?? '—' }}</dd></div>
                     @if ($epf?->notes)<div><dt class="text-xs text-muted">Notes</dt><dd>{{ $epf->notes }}</dd></div>@endif

@@ -5,9 +5,11 @@ namespace Tests\Feature\HR;
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\HR\Actions\ConfirmEmployment;
 use App\Modules\HR\Actions\SaveEpfRegistration;
+use App\Modules\HR\Livewire\Employees\Index;
 use App\Modules\HR\Livewire\Employees\Show;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Models\EpfHistory;
+use App\Modules\HR\Services\HrDashboard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -142,5 +144,26 @@ class EpfTest extends HrTestCase
 
         $this->actingAs($admin);
         Livewire::test(Show::class, ['employee' => $a->id])->assertSee('EPF Registered');
+    }
+
+    public function test_no_epf_record_means_not_recorded_which_is_different_from_confirmed_not_registered(): void
+    {
+        $admin = $this->hrUser();
+        $unknown = $this->makeEmployee($admin, ['first_name' => 'Unknown']);
+        $confirmed = $this->makeEmployee($admin, ['first_name' => 'Confirmedno', 'mode' => 'existing', 'employment_category' => 'permanent', 'epf_status' => 'not_registered']);
+        $blank = $this->makeEmployee($admin, ['first_name' => 'Blankstatus', 'epf_status' => '']);
+
+        $this->assertSame('not_recorded', $unknown->fresh()->epfState());
+        $this->assertSame('not_recorded', $blank->fresh()->epfState());
+        $this->assertSame('not_registered', $confirmed->fresh()->epfState());
+        $this->assertNull($unknown->fresh()->epf);
+
+        $this->actingAs($admin);
+        Livewire::test(Index::class)->assertSee('EPF not recorded')->assertSee('Not Registered');
+        Livewire::test(Index::class)->set('filters', [['field' => 'epf', 'op' => 'is', 'value' => 'not_registered']])
+            ->assertSee('Confirmedno')->assertDontSee('Unknown Perera');
+        $stats = collect(app(HrDashboard::class)->stats($admin))->pluck('value', 'label');
+        $this->assertSame(1, $stats['Non-registered employees']);
+        $this->assertSame(2, $stats['EPF status not recorded']);
     }
 }

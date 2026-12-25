@@ -33,8 +33,9 @@ class HrDashboard
             ['label' => 'Permanent employees', 'value' => $active()->where('employment_category', EmploymentCategory::Permanent->value)->count(), 'route' => 'hr.employees.index'],
         ];
         if ($user->can('hr.epf.view')) {
-            $stats[] = ['label' => 'EPF-registered employees', 'value' => $active()->where('epf_registered', true)->count(), 'route' => 'hr.employees.index'];
-            $stats[] = ['label' => 'Non-registered employees', 'value' => $active()->where('epf_registered', false)->count(), 'route' => 'hr.employees.index'];
+            $stats[] = ['label' => 'EPF-registered employees', 'value' => $active()->whereHas('epf', fn ($q) => $q->where('status', 'registered'))->count(), 'route' => 'hr.employees.index'];
+            $stats[] = ['label' => 'Non-registered employees', 'value' => $active()->whereHas('epf', fn ($q) => $q->where('status', 'not_registered'))->count(), 'route' => 'hr.employees.index'];
+            $stats[] = ['label' => 'EPF status not recorded', 'value' => $active()->whereDoesntHave('epf')->count(), 'route' => 'hr.employees.index'];
         }
         $stats[] = ['label' => 'New joiners this month', 'value' => $base()->whereBetween('date_of_joining', [today()->startOfMonth(), today()->endOfMonth()])->count(), 'route' => 'hr.employees.index'];
         if ($user->can('hr.confirmations.view')) {

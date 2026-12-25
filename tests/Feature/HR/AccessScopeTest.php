@@ -94,7 +94,8 @@ class AccessScopeTest extends HrTestCase
         $all = $dash->stats($admin);
         $this->assertSame(2, $figure($all, 'Total employees'));
         $this->assertSame(1, $figure($all, 'EPF-registered employees'));
-        $this->assertSame(1, $figure($all, 'Non-registered employees'));
+        $this->assertSame(0, $figure($all, 'Non-registered employees'), 'only EXPLICITLY confirmed non-registration counts');
+        $this->assertSame(1, $figure($all, 'EPF status not recorded'));
         $this->assertSame(2, $figure($all, 'Temporary employees'));
 
         $knitOnly = $this->restrictToDivisions($this->hrUser(), 'KNIT');

@@ -62,7 +62,7 @@
                             </td>
                         @endisset
                         @isset($visible['category'])<td class="px-3 py-2"><x-ui.badge :variant="$e->employment_category->badge()">{{ $e->employment_category->label() }}</x-ui.badge></td>@endisset
-                        @if ($canEpf && isset($visible['epf']))<td class="px-3 py-2"><x-ui.badge :variant="$e->epf_registered ? 'brand' : 'neutral'">{{ $e->epf_registered ? 'EPF Registered' : 'Not Registered' }}</x-ui.badge></td>@endif
+                        @if ($canEpf && isset($visible['epf']))<td class="px-3 py-2">@php $st = $e->epfState(); @endphp<x-ui.badge :variant="$st === 'registered' ? 'brand' : ($st === 'not_recorded' ? 'warning' : 'neutral')">{{ App\Modules\HR\Models\Employee::epfLabel($st) }}</x-ui.badge></td>@endif
                         @isset($visible['type'])<td class="px-3 py-2">{{ $e->employmentType?->name }}</td>@endisset
                         @isset($visible['division'])<td class="px-3 py-2">{{ $e->division?->name }}</td>@endisset
                         @isset($visible['department'])<td class="px-3 py-2">{{ $e->department?->name }}</td>@endisset

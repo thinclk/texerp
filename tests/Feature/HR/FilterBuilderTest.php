@@ -4,6 +4,7 @@ namespace Tests\Feature\HR;
 
 use App\Models\User;
 use App\Modules\Core\Models\Role;
+use App\Modules\Core\Services\AuditLogger;
 use App\Modules\HR\Livewire\Documents;
 use App\Modules\HR\Livewire\Employees\Index;
 use App\Modules\Organisation\Livewire\AccessIndex;
@@ -108,6 +109,8 @@ class FilterBuilderTest extends HrTestCase
         $holder = User::factory()->create(['name' => 'Zed Holder']);
         $holder->assignRole($role);
         User::factory()->create(['name' => 'Other Person']);
+        app(AuditLogger::class)->record('test.event', null, null, null, null, 'Zeta Record');
+        app(AuditLogger::class)->record('test.event', null, null, null, null, 'Plain Record');
         $by = fn (string $class, string $field, string $op, string $value) => Livewire::test($class)->set('filters', [['field' => $field, 'op' => $op, 'value' => $value]]);
 
         $by(\App\Modules\Core\Livewire\Users\Index::class, 'role', 'is', (string) $role->id)->assertSee('Zed Holder')->assertDontSee('Other Person');

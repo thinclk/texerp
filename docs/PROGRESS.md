@@ -27,7 +27,11 @@ Browser verification used synthetic accounts on `tex_erp_test`. The new screens 
 See docs/HR.md. HR workspace (one sidebar entry, dashboard + grouped links), five configurable HR masters, three numbering series, HR settings, employee master with code history, confirmation lifecycle, EPF registration, compensation, banking, transfers (with scheduled application), temporary assignments, private documents, history timeline, optional user link. Security prerequisite reviewed: no new escalation path found (see CHANGELOG 0.4.0); the generic master pages, `Workspace` permission and per-employee scope enforcement were extended.
 Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were run (additive `migrate`), `PermissionSeeder` and `HrSeeder` executed (9 employment types, 7 salary calculation types, 5 salary components, 9 document types, 3 numbering series). **No employee, pay, EPF, bank or personal data exists or was seeded.** HR permissions exist but are granted to no role: assign them on the Roles page (Super Administrators already have access).
 
+## Phase 01.07a — HR data population: COMPLETE (awaiting approval)
+`tex_erp` now holds the 14 Active employees of the legacy export (13 permanent, 1 temporary; Knit 7, Garment 3, Shared 4), with 13 opening compensation assignments (effective 1 Jan 2027, owner-confirmed), 12 banking records (encrypted), 2 user links and 7 reporting relationships. Backup taken first (outside the repo). Numbering counters: permanent next 14, temporary next 2, EPF next 1. EPF numbers, photographs and several personal fields still need manual entry. No real data is in Git, logs, the audit log or the timeline.
+
 ## Pending
+- Owner: complete the manual follow-ups listed in the 01.07a completion report (EPF numbers, one salary, one NIC, photographs, an unmatched user link, pay-basis check for the part-time employee).
 - Owner: grant the `hr.*` permissions to roles, create the real employee grades, set the real numbering counters (HR → Numbering Series) and then enter employees (docs/HR.md §11).
 - Owner: ensure `php artisan schedule:run` runs every minute in production so future-dated transfers apply.
 - Owner: remove the `TEX_ADMIN_PASSWORD` line's value from `.env` (it is still set; it is no longer used because a Super Administrator exists).

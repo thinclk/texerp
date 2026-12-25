@@ -72,7 +72,8 @@ class CreateEmployee
         if (filled($data['employee_code'] ?? null)) {
             $this->access->ensure($actor, 'hr.employees.assign-code');
         }
-        $wantsEpf = ($data['epf_status'] ?? null) === 'registered';
+        $epfStatus = $data['epf_status'] ?? null; // null/blank = not recorded (no EPF record is created)
+        $wantsEpf = in_array($epfStatus, ['registered', 'not_registered'], true);
         if ($wantsEpf) {
             $this->access->ensure($actor, 'hr.epf.manage');
         }
@@ -158,7 +159,7 @@ class CreateEmployee
                 }
                 if ($wantsEpf) {
                     $this->epf->execute($actor, $employee, [
-                        'status' => 'registered', 'membership_number' => $validated['epf_membership_number'] ?? null,
+                        'status' => $validated['epf_status'], 'membership_number' => $validated['epf_membership_number'] ?? null,
                         'effective_date' => $validated['epf_effective_date'] ?? null, 'notes' => $validated['epf_notes'] ?? null,
                     ]);
                 }

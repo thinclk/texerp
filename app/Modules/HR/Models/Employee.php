@@ -46,6 +46,19 @@ class Employee extends Model
         ];
     }
 
+    /** registered | not_registered (explicitly recorded) | not_recorded (no EPF record exists: unknown, NOT "not registered") */
+    public function epfState(): string
+    {
+        $epf = $this->epf;
+
+        return $epf === null ? 'not_recorded' : $epf->status->value;
+    }
+
+    public static function epfLabel(string $state): string
+    {
+        return ['registered' => 'EPF Registered', 'not_registered' => 'Not Registered', 'not_recorded' => 'EPF not recorded'][$state] ?? $state;
+    }
+
     public function isTemporary(): bool
     {
         return $this->employment_category === EmploymentCategory::Temporary;

@@ -202,7 +202,7 @@ class PagesTest extends HrTestCase
         Livewire::test(Index::class)->set('filters', [['field' => 'epf', 'op' => 'is', 'value' => 'not_registered']])->assertDontSee($e->display_name);
 
         $this->actingAs($this->hrUser('hr.epf.view'));
-        Livewire::test(Index::class)->set('filters', [['field' => 'epf', 'op' => 'is', 'value' => 'not_registered']])->assertSee($e->display_name)->assertDontSee('EPF Registered');
+        Livewire::test(Index::class)->set('filters', [['field' => 'epf', 'op' => 'is', 'value' => 'not_recorded']])->assertSee($e->display_name)->assertDontSee('EPF Registered');
     }
 
     public function test_the_confirmation_filter_uses_the_reminder_period(): void

@@ -77,6 +77,9 @@ All tables are InnoDB, utf8mb4. `*` = required.
 **`hr_employee_documents`**: `employee_id`*, `document_type_id`*, `title`*, `file_path`*, `original_name`*, `mime_type`*, `size_bytes`*, `sha256`*, `issue_date`, `expiry_date`, `notes`, `is_current`*, `replaces_id`, `uploaded_by`.
 **Masters** (`hr_employment_types`, `hr_salary_calculation_types`, `hr_employee_grades`, `hr_document_types`, `hr_salary_components`): `code`* unique, `name`* unique, `description`, `is_active`; components add `classification`* (`earning`/`deduction`) and `is_basic`. **`hr_numbering_series`**: `company_id`*, `series_key`*, `prefix`, `digits`*, `next_number`*.
 
+## 10a. EPF state: "not recorded" vs "Not Registered"
+`hr_employees.epf_registered` and the EPF record answer different questions. **No `hr_employee_epf` row = EPF status not recorded / unverified** (shown as "EPF not recorded"). A row with `status = not_registered` is an explicit, confirmed non-registration. Never create a `not_registered` row just because a number is missing. Existing-employee entry with a blank EPF status creates no row.
+
 ## 11. Populating real employee data (after schema verification)
 1. Create the **grades** the business actually uses (HR → Employee Grades) and review the seeded masters.
 2. Set the **numbering counters** to the real next numbers (HR → Numbering Series). Entering an existing code/EPF number also moves its counter forward automatically.
