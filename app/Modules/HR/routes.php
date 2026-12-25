@@ -9,6 +9,8 @@ use App\Modules\HR\Livewire\Documents;
 use App\Modules\HR\Livewire\Employees\Index as EmployeeIndex;
 use App\Modules\HR\Livewire\Employees\Show as EmployeeShow;
 use App\Modules\HR\Livewire\NumberingSeriesPage;
+use App\Modules\HR\Livewire\Scheduling\Roster;
+use App\Modules\HR\Livewire\Scheduling\ShiftAssignments;
 use App\Modules\HR\Livewire\SettingsPage;
 use App\Modules\HR\Livewire\Transfers;
 use App\Modules\Organisation\Livewire\MasterIndex;
@@ -31,6 +33,9 @@ Route::middleware(['auth', 'active', 'session.current', 'password.changed', 'loc
         Route::get('/assignments', Assignments::class)->middleware('can:hr.assignments.view')->name('hr.assignments.index');
         Route::get('/documents', Documents::class)->middleware('can:hr.documents.view')->name('hr.documents.index');
         Route::get('/documents/{document}/download', DocumentDownloadController::class)->whereNumber('document')->middleware('can:hr.documents.view')->name('hr.documents.download');
+
+        Route::get('/shift-assignments', ShiftAssignments::class)->middleware('can:hr.shift-assignments.view')->name('hr.shift-assignments.index');
+        Route::get('/roster', Roster::class)->middleware('can:hr.roster.view')->name('hr.roster.index');
 
         Route::prefix('configuration')->group(function () {
             foreach (Masters::all() as $key => $master) {

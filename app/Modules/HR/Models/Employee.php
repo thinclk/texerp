@@ -176,6 +176,16 @@ class Employee extends Model
         return $this->hasMany(TemporaryAssignment::class);
     }
 
+    public function shiftAssignments(): HasMany
+    {
+        return $this->hasMany(ShiftAssignment::class);
+    }
+
+    public function rosterEntries(): HasMany
+    {
+        return $this->hasMany(RosterEntry::class);
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(EmployeeDocument::class);

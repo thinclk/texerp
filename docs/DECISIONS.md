@@ -59,3 +59,8 @@
 | D-055 | Personal data (DOB, NIC, passport, contact, addresses) is plaintext but permission-gated, kept out of serialisation and audit values; only banking/statutory secrets are encrypted | NIC must stay searchable/unique; encryption is applied where the value is secret rather than identifying. |
 | D-056 | Activity is a tab on the employee record (owner brief) in addition to the global Activity Log; the older "timeline under every tab" convention applies to Core/Organisation pages | The 01.07 brief lists Activity as the eighth tab. |
 | D-057 | The global Activity Log excludes `hr.*` events unless the viewer holds `hr.employees.view` AND is unrestricted (`Gate hr.audit.view`); employee-specific history is read on the employee record, which is scope-checked | `core.audit.view` has no division scope, so HR entries (names, status changes) would otherwise leak across divisions. |
+| D-058 | Shift and calendar definitions are dated versions; a shift not yet used on an earlier day is simply replaced | Editing configuration must not rewrite past schedules. |
+| D-059 | Scheduling lives in the HR module with `hr_` tables; default assignments are resolved on read, only exceptions are stored per date | No daily rows to generate or keep in step. |
+| D-060 | One working calendar is the default; holiday lists apply to all calendars unless an entry names one | No separate calendar per department is needed, including for holiday work. |
+| D-061 | Roster changes are today or later; past corrections belong to Attendance | Planned schedules stay an honest record of what was planned. |
+| D-062 | Contract dates on employees follow a `has_contract_period` flag of the employment type | Employment types are data, not hardcoded codes. |

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-24. Test status: 238 automated tests on MySQL `tex_erp_test`, Pint clean, production build OK. Nothing below has been pushed; the owner has not yet approved Phases 01.02–01.05 formally.
+Last updated: 2026-12-25. Test status: 409 automated tests on MySQL `tex_erp_test`, Pint clean, production build OK. The owner has not yet formally approved Phases 01.02–01.08.
 
 ## Phase 01.01 — Project initialisation: COMPLETE
 Laravel scaffold, packages, module skeleton, config, Docker files, docs. Docker build not verified (Docker not installed; out of scope for now).
@@ -40,3 +40,7 @@ Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were
 
 ## Assumptions
 - Single company, LKR, Asia/Colombo; PHP 8.5 local / 8.4 Docker; MySQL 8 target.
+
+## Phase 01.08 — Shifts, scheduling and holidays: COMPLETE (awaiting approval), version 0.5.0
+See docs/SCHEDULING.md. Status on `tex_erp` (2026-12-25): the contract-period migration and the two scheduling migrations were run (additive), `PermissionSeeder` and `SchedulingSeeder` executed (3 shifts, 3 working-time rules, 6 daytime breaks, the standard calendar). **No holidays, shift assignments or rosters were entered.** The new permissions are granted to no role.
+Browser check (Chrome, synthetic data on `tex_erp_test`): dashboard, shift types and breaks, working time rules, calendar, holiday calendar, assignment, week and month roster, single-day override, employee Work Schedule, dark mode and four phone-width pages; no console or server errors. Not checked in the browser: bulk roster scheduling and copy dialogs (covered by component tests), other browsers, the owner's own account.

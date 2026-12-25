@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             OrganisationSeeder::class,
             HrSeeder::class,
+            SchedulingSeeder::class,
         ]);
     }
 }

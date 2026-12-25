@@ -90,3 +90,10 @@ Details in `docs/HR.md`.
 - New masters can reuse the generic pages: `Masters::register()`, `Master::routePrefix()`, `OrgModel::auditPrefix()`. After `</x-slot:name>` leave a space or newline before an `@endif`/`@endunless` (Blade will not compile it otherwise).
 - Seeders for HR (`HrSeeder`) create only missing approved configuration; never seed employees, pay, EPF or bank data. Real employee data is entered through the application (docs/HR.md §11), never committed.
 - List pages use the filter builder (`HasFilterBuilder` trait + `x-ui.filter-button`/`x-ui.filter-chips`): declare `filterFields()` (select / date / text; `column` or an `apply` closure), keep the query scope-limited, and never offer a field the viewer may not see.
+
+## Scheduling (Phase 01.08) — rules for later modules
+Details in `docs/SCHEDULING.md`.
+- Read planned schedules only through `HR\Services\ScheduleResolver`; never from assignment or roster tables. A schedule is not attendance.
+- Precedence: roster entry → employee shift assignment → calendar default shift → unassigned; calendar: employee → department → division → company default.
+- Shift and calendar definitions are dated versions; never update a past version. Roster entries are superseded or cancelled, never edited or deleted.
+- Recognition windows are neither grace periods nor overtime. A `null` threshold means undecided.

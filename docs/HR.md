@@ -30,6 +30,8 @@ Three series per company: `temporary_employee` (default `HR-EMP-T-` + 5 digits),
 * **EPF numbers are only suggested.** The suggestion (`peek`) never consumes the counter; the counter moves only when a person records a number. A generated number is not proof of official registration.
 * Codes are never reused: `hr_employee_codes` keeps every code ever held (current + ended); the unique index covers both.
 
+Shifts, calendars, holidays and rostering: **docs/SCHEDULING.md**.
+
 ## 3. Creating employees (`CreateEmployee`)
 Two explicit modes:
 1. **New hire** (default; only needs `hr.employees.create`): always `temporary`; temporary code generated; `expected_confirmation_date = date_of_joining + N calendar months` (HR Settings, default 6, `addMonthsNoOverflow`, so 31 Aug → 28 Feb); optionally another date + reason (`hr.confirmations.extend`). Timeline gets "Joined…". No user account is created.

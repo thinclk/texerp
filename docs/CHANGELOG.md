@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Phase 01.08 Shifts, scheduling and holidays
+- HR workspace gains **Time & Scheduling**: Shift Types (with breaks), Working Calendars, Holiday Lists (list and calendar views, bulk entry, weekly offs, copy to a new year), Shift Assignments, Shift Roster (week / month, overrides, holiday work, copy) and Working Time Rules; a Work Schedule tab on the employee; schedule figures on the HR dashboard.
+- `ScheduleResolver` is the single source of an employee's planned schedule (see docs/SCHEDULING.md). Shift and calendar definitions are versioned by date.
+- New permissions (`hr.shift-types`, `working-time-rules`, `working-calendars`, `holiday-lists`, `shift-assignments`, `roster`); no role was changed.
+- Two additive migrations (11 tables), `SchedulingSeeder` (no employees, rosters or holidays). Fixed: defaults of generic master forms were never applied to a new record.
+
 ## Unreleased — Employee form feedback
 - A failed save now raises a warning notification naming the fields to fix; on the employee page it also opens the tab that holds them. Successful saves notify on every record page (the user edit page lost its message on redirect; fixed).
 - New employee: a new hire unless **This is an existing employee** is ticked, which reveals category, status, employee number and employee code. Saving returns to the employee list.

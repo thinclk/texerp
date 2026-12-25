@@ -161,6 +161,7 @@ class Show extends Component
             $this->can('hr.compensation.view') && $tabs['compensation'] = 'Compensation';
             ($this->can('hr.banking.view') || $this->can('hr.epf.view')) && $tabs['banking'] = 'Banking & Statutory';
             $this->can('hr.documents.view') && $tabs['documents'] = 'Documents';
+            ($this->can('hr.shift-assignments.view') || $this->can('hr.roster.view')) && $tabs['schedule'] = 'Work Schedule';
             $this->can('hr.history.view') && $tabs['history'] = 'History';
             $this->can('core.audit.view') && $tabs['activity'] = 'Activity';
         }

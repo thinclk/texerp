@@ -24,3 +24,6 @@ php artisan db:seed --class=DemoUserSeeder            # local/testing only; prin
 
 ## HrSeeder (Phase 01.06)
 `php artisan db:seed --class=HrSeeder` (also called by `DatabaseSeeder` after the Organisation seeder). Creates only what is missing, by stable code, and never updates, reactivates or deletes: 9 employment types, 7 salary calculation types, 5 salary components (Basic Salary flagged `is_basic`; all earnings), 9 document types, and the three numbering series of the active company (counters start at 1). **No grades, employees, pay, EPF numbers, bank accounts or personal details are seeded.** Safe to run repeatedly (tested). `PermissionSeeder` adds the `hr.*` permissions without granting them.
+
+## SchedulingSeeder
+After `OrganisationSeeder`: `php artisan db:seed --class=SchedulingSeeder`. Creates only missing shifts (General, Day, Night), one working-time rule each, the daytime paid breaks and the `STANDARD` Monday–Saturday calendar. Never changes an existing record; seeds no holidays, assignments, rosters or attendance. Run `PermissionSeeder` as well after upgrading.

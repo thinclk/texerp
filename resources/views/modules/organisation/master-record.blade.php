@@ -87,5 +87,9 @@
         </x-ui.card>
     @endif
 
+    @if ($record && $m::panel() && $tab === 'details')
+        <div class="mt-4">@livewire($m::panel(), ['recordId' => $record->id], key($m::panel().'-'.$record->id.'-'.$record->updated_at?->timestamp))</div>
+    @endif
+
     @include('modules.organisation._timeline', ['activity' => $activity, 'hasMoreActivity' => $hasMoreActivity])
 </div>

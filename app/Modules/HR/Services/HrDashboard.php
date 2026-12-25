@@ -6,6 +6,9 @@ use App\Models\User;
 use App\Modules\HR\Enums\EmploymentCategory;
 use App\Modules\HR\Enums\EmploymentStatus;
 use App\Modules\HR\Models\Employee;
+use App\Modules\HR\Models\Holiday;
+use App\Modules\HR\Models\RosterEntry;
+use App\Modules\HR\Models\ShiftAssignment;
 use App\Modules\Organisation\Models\BusinessDivision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -42,8 +45,41 @@ class HrDashboard
             $stats[] = ['label' => 'Approaching confirmation', 'value' => $this->approaching($active())->count(), 'route' => 'hr.confirmations.index'];
             $stats[] = ['label' => 'Overdue for confirmation', 'value' => $this->overdue($active())->count(), 'route' => 'hr.confirmations.index'];
         }
+        $stats = [...$stats, ...$this->scheduling($user)];
         foreach ($this->byDivision($user) as $row) {
             $stats[] = ['label' => $row['name'].' employees', 'value' => $row['count'], 'route' => 'hr.employees.index'];
+        }
+
+        return $stats;
+    }
+
+    /**
+     * What is PLANNED, never who attended.
+     *
+     * @return list<array{label: string, value: int, route: string}>
+     */
+    private function scheduling(User $user): array
+    {
+        $stats = [];
+        $active = fn (): Builder => Employee::query()->visibleTo($user)->where('status', EmploymentStatus::Active->value);
+        $visibleIds = fn () => Employee::query()->visibleTo($user)->select('hr_employees.id');
+        if ($user->can('hr.shift-assignments.view')) {
+            $today = today()->toDateString();
+            $assigned = $active()->whereIn('hr_employees.id', ShiftAssignment::query()->overlapping($today, $today)->select('employee_id'))->count();
+            $stats[] = ['label' => 'With a shift assigned', 'value' => $assigned, 'route' => 'hr.shift-assignments.index'];
+            $stats[] = ['label' => 'Without a shift', 'value' => $active()->count() - $assigned, 'route' => 'hr.shift-assignments.index'];
+        }
+        if ($user->can('hr.roster.view')) {
+            $today = today()->toDateString();
+            $schedules = app(ScheduleResolver::class)->resolveRange($active()->get(), $today, $today);
+            $stats[] = ['label' => 'Scheduled to work today', 'value' => collect($schedules)->filter(fn ($d) => $d[$today]->isScheduled())->count(), 'route' => 'hr.roster.index'];
+            $upcoming = fn () => RosterEntry::query()->active()->whereIn('employee_id', $visibleIds())->whereDate('date', '>=', today());
+            $stats[] = ['label' => 'Upcoming shift overrides', 'value' => $upcoming()->where('is_holiday_work', false)->count(), 'route' => 'hr.roster.index'];
+            $stats[] = ['label' => 'Upcoming holiday work', 'value' => $upcoming()->where('is_holiday_work', true)->count(), 'route' => 'hr.roster.index'];
+        }
+        if ($user->can('hr.holiday-lists.view')) {
+            $stats[] = ['label' => 'Holidays in the next 30 days', 'value' => Holiday::query()->whereIn('type', ['public', 'company'])
+                ->whereBetween('date', [today(), today()->addDays(30)])->whereHas('list', fn ($q) => $q->where('is_active', true))->distinct()->count('date'), 'route' => 'hr.holiday-lists.index'];
         }
 
         return $stats;

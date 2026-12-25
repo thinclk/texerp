@@ -257,6 +257,7 @@
     @if ($employee && $tab === 'compensation' && isset($tabs['compensation']))<livewire:hr.employees.compensation :employee-id="$employee->id" :key="'comp-'.$employee->id" />@endif
     @if ($employee && $tab === 'banking' && isset($tabs['banking']))<livewire:hr.employees.banking :employee-id="$employee->id" :key="'bank-'.$employee->id" />@endif
     @if ($employee && $tab === 'documents' && isset($tabs['documents']))<livewire:hr.employees.documents :employee-id="$employee->id" :key="'docs-'.$employee->id" />@endif
+    @if ($employee && $tab === 'schedule' && isset($tabs['schedule']))<livewire:hr.employees.schedule :employee-id="$employee->id" :key="'sched-'.$employee->id" />@endif
     @if ($employee && $tab === 'history' && isset($tabs['history']))<livewire:hr.employees.history :employee-id="$employee->id" :key="'hist-'.$employee->id" />@endif
     @if ($employee && $tab === 'activity' && $activity !== null)@include('modules.organisation._timeline', ['activity' => $activity, 'hasMoreActivity' => $hasMoreActivity])@endif
 

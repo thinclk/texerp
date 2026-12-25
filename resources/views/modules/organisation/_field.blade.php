@@ -16,7 +16,7 @@
             <textarea name="{{ $path }}" id="{{ $path }}" rows="3" wire:model="{{ $path }}" @disabled($disabled)
                 class="w-full rounded border border-line bg-surface px-2.5 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:opacity-60"></textarea>
         @else
-            <x-form.input :name="$path" :type="$field['type'] === 'date' ? 'date' : 'text'" wire:model="{{ $path }}" :disabled="$disabled" autocomplete="off" />
+            <x-form.input :name="$path" :type="in_array($field['type'], ['date', 'time', 'number']) ? $field['type'] : 'text'" wire:model="{{ $path }}" :disabled="$disabled" autocomplete="off" />
         @endif
     </x-form.field>
 @endif

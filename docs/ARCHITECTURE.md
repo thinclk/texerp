@@ -86,3 +86,6 @@ The sidebar lists only top-level **workspaces** (`Workspace`: key, label, icon, 
 
 ## HR module (Phases 01.06–01.07)
 `app/Modules/HR`: `Models`, `Enums`, `Actions` (one use case each; they authorise through `Services\EmployeeAccess`), `Services` (`NumberingService`, `EmployeeOrganisationValidator`, `EmployeeTimeline`, `TransferApplier`, `HrDashboard`, `HrSettings`), `Policies`, `Masters` (UI descriptions for the generic master pages), `Livewire` (thin), `Http/Controllers` (dashboard, private document download, photo), `Console` (`hr:apply-transfers`), `routes.php`. Registers workspace `hr` (permission `hr.dashboard.view`) with sections *Employee Management* and *HR Configuration*. Masters reuse the Organisation generic pages: `Masters::register()` lets a module contribute masters; `Master::routePrefix()/workspace()/route()` and `OrgModel::auditPrefix()` make the pages, breadcrumbs and audit events module-aware. Sensitive areas (compensation, banking, documents, history) are separate Livewire components that authorise on every request and keep secrets out of component state. Full detail: docs/HR.md.
+
+## Scheduling is read through one service
+Attendance, Overtime and Payroll consume planned schedules only through `HR\Services\ScheduleResolver` (docs/SCHEDULING.md). Configuration that affects past results is versioned by date.

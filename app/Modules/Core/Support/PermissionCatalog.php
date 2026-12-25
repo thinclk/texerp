@@ -87,6 +87,12 @@ final class PermissionCatalog
                 'masters' => ['label' => 'HR master configuration', 'abilities' => self::MASTER],
                 'settings' => ['label' => 'HR settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
                 'numbering' => ['label' => 'Numbering series', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'shift-types' => ['label' => 'Shift types', 'abilities' => self::MASTER],
+                'working-time-rules' => ['label' => 'Working time rules', 'abilities' => self::MASTER],
+                'working-calendars' => ['label' => 'Working calendars', 'abilities' => self::MASTER + ['assign' => 'Assign to divisions, departments and employees']],
+                'holiday-lists' => ['label' => 'Holiday lists', 'abilities' => self::MASTER],
+                'shift-assignments' => ['label' => 'Shift assignments', 'abilities' => ['view' => 'View', 'create' => 'Create', 'update' => 'End / cancel', 'bulk' => 'Assign in bulk']],
+                'roster' => ['label' => 'Shift roster', 'abilities' => ['view' => 'View', 'schedule' => 'Schedule employees', 'override' => 'Override a single day', 'holiday-work' => 'Schedule holiday work', 'cancel' => 'Cancel or revise entries']],
             ],
         ],
     ];

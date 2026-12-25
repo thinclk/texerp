@@ -145,7 +145,7 @@ class MastersAndSeederTest extends HrTestCase
     {
         $this->actingAs($this->userWithPermissions(...[...PermissionCatalog::forModule('hr'), 'core.audit.view']));
         $hr = array_filter(Masters::all(), fn ($m) => $m::routePrefix() === 'hr');
-        $this->assertCount(5, $hr);
+        $this->assertCount(9, $hr); // five employee masters and four scheduling ones
         foreach ($hr as $key => $master) {
             $this->get(route("hr.{$key}.index"))->assertOk()->assertSee($master::title());
             $this->get(route("hr.{$key}.create"))->assertOk()->assertSee('Basic Info');

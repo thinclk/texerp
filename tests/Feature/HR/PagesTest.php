@@ -34,7 +34,7 @@ class PagesTest extends HrTestCase
 
         $this->assertContains('hr', array_map(fn ($w) => $w->key, $nav->workspaces($user)));
         $landing = $nav->landing($nav->workspace('hr', $user), $user);
-        $this->assertSame(['Employee Management', 'HR Configuration'], array_keys($landing['sections']));
+        $this->assertSame(['Employee Management', 'Time & Scheduling', 'HR Configuration'], array_keys($landing['sections']));
         $this->assertSame(['Employees', 'Employment Confirmations', 'Employee Transfers', 'Temporary Assignments', 'Employee Documents'], array_map(fn ($i) => $i->label, $landing['sections']['Employee Management']));
         $this->assertSame(['Employment Types', 'Employee Grades', 'Salary Calculation Types', 'Salary Components', 'Document Types', 'Numbering Series', 'HR Settings'], array_map(fn ($i) => $i->label, $landing['sections']['HR Configuration']));
         foreach ($landing['sections'] as $items) {

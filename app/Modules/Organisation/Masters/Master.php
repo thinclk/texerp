@@ -46,6 +46,12 @@ abstract class Master
      */
     abstract public static function fields(): array;
 
+    /** Livewire component shown under a saved record (child rows such as breaks or holidays). */
+    public static function panel(): ?string
+    {
+        return null;
+    }
+
     /** @return list<string> */
     public static function searchColumns(): array
     {

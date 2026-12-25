@@ -52,7 +52,7 @@ class MasterRecord extends Component
             $this->fill_form($model);
         } else {
             $this->authorize('create', $definition::model());
-            $this->form = $this->blank() + $definition::defaults();
+            $this->form = array_merge($this->blank(), $definition::defaults());
         }
     }
 
@@ -86,6 +86,7 @@ class MasterRecord extends Component
             $this->form[$field['name']] = match (true) {
                 $field['type'] === 'checkbox' => (bool) $value,
                 $field['type'] === 'date' => $value?->format('Y-m-d') ?? '',
+                $field['type'] === 'time' => substr((string) $value, 0, 5),
                 $field['type'] === 'select' => $value === null ? '' : (string) $value,
                 default => (string) ($value ?? ''),
             };
