@@ -40,6 +40,7 @@ class Index extends Component
             foreach ($e->errors() as $name => $messages) {
                 $this->addError('values.'.$name, $messages[0]);
             }
+            $this->warnInvalid($e->errors());
 
             return;
         }

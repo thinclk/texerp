@@ -39,30 +39,29 @@
     @if ($tab === 'overview')
         <form wire:submit="save" class="grid gap-4 lg:grid-cols-3">
             <div class="space-y-4 lg:col-span-2">
-                @if ($creating)
-                    <x-ui.card title="How is this employee being added?">
-                        <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                            @include('modules.hr._f', ['label' => 'Entry type', 'path' => 'form.mode', 'type' => 'select', 'live' => true, 'required' => true,
-                                'options' => $canExisting ? ['new_hire' => 'New hire (starts as Temporary)', 'existing' => 'Existing employee (already employed)'] : ['new_hire' => 'New hire (starts as Temporary)'],
-                                'hint' => ($form['mode'] ?? 'new_hire') === 'new_hire' ? 'A temporary employee ID is generated and the expected confirmation date is set automatically.' : 'Enter the employee as they are today. No joining or confirmation history entries are created.'])
-                            @if (($form['mode'] ?? '') === 'existing')
-                                @include('modules.hr._f', ['label' => 'Employment category', 'path' => 'form.employment_category', 'type' => 'select', 'live' => true, 'required' => true, 'options' => $options['categories']])
-                                @include('modules.hr._f', ['label' => 'Employment status', 'path' => 'form.status', 'type' => 'select', 'required' => true, 'options' => $options['statuses']])
-                            @endif
-                            @if ($canAssignCode)
-                                @include('modules.hr._f', ['label' => 'Employee code (optional)', 'path' => 'form.employee_code', 'hint' => 'Leave blank to generate the next code in the series. An existing code is accepted if it was never used before.'])
-                            @endif
-                        </div>
-                    </x-ui.card>
-                @endif
                 <x-ui.card title="Basic Info">
+                    @if ($creating && $canExisting)
+                        <div class="mb-4 border-b border-line pb-3">
+                            <x-form.checkbox wire:model.live="isExisting" label="This is an existing employee (already employed)" />
+                            <p class="mt-1 text-xs text-muted">{{ $isExisting ? 'Enter them as they are today. No joining or confirmation history entries are created.' : 'Leave unticked for a new hire: a temporary employee ID is generated when you save.' }}</p>
+                        </div>
+                    @endif
                     <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                         @include('modules.hr._f', ['label' => 'Salutation (optional)', 'path' => 'form.salutation', 'type' => 'select', 'options' => $options['salutations'], 'disabled' => ! $canUpdate])
                         @include('modules.hr._f', ['label' => 'First name', 'path' => 'form.first_name', 'required' => true, 'disabled' => ! $canUpdate])
                         @include('modules.hr._f', ['label' => 'Middle name (optional)', 'path' => 'form.middle_name', 'disabled' => ! $canUpdate])
                         @include('modules.hr._f', ['label' => 'Last name (optional)', 'path' => 'form.last_name', 'disabled' => ! $canUpdate])
                         @include('modules.hr._f', ['label' => 'Preferred name (optional)', 'path' => 'form.preferred_name', 'disabled' => ! $canUpdate])
-                        @include('modules.hr._f', ['label' => 'Employee number (optional)', 'path' => 'form.employee_number', 'disabled' => ! $canUpdate, 'hint' => 'Separate from the employee code, EPF number and attendance device ID.'])
+                        @if (! $creating || $isExisting)
+                            @include('modules.hr._f', ['label' => 'Employee number (optional)', 'path' => 'form.employee_number', 'disabled' => ! $canUpdate, 'hint' => 'Separate from the employee code, EPF number and attendance device ID.'])
+                        @endif
+                        @if ($creating && $isExisting)
+                            @include('modules.hr._f', ['label' => 'Employment category', 'path' => 'form.employment_category', 'type' => 'select', 'live' => true, 'required' => true, 'options' => $options['categories']])
+                            @include('modules.hr._f', ['label' => 'Employment status', 'path' => 'form.status', 'type' => 'select', 'required' => true, 'options' => $options['statuses']])
+                            @if ($canAssignCode)
+                                @include('modules.hr._f', ['label' => 'Employee code (optional)', 'path' => 'form.employee_code', 'hint' => 'Leave blank to generate the next code in the series. An existing code is accepted if it was never used before.'])
+                            @endif
+                        @endif
                         @include('modules.hr._f', ['label' => 'Company email (optional)', 'path' => 'form.company_email', 'type' => 'email', 'disabled' => ! $canUpdate])
                         @if ($creating)
                             @include('modules.hr._f', ['label' => 'Date of joining', 'path' => 'form.date_of_joining', 'type' => 'date', 'required' => true])
@@ -71,19 +70,6 @@
                     <button type="submit" class="sr-only" tabindex="-1">Save</button>
                 </x-ui.card>
 
-                @if ($creating && ($form['mode'] ?? '') === 'existing' && ($form['employment_category'] ?? '') === 'permanent')
-                    <x-ui.card title="Confirmation (historical)">
-                        @include('modules.hr._f', ['label' => 'Confirmation date (optional)', 'path' => 'form.confirmation_date', 'type' => 'date', 'hint' => 'When this person was actually confirmed. Recorded as entered; no history entry is created.'])
-                    </x-ui.card>
-                @endif
-                @if ($creating && ($form['employment_category'] ?? 'temporary') === 'temporary' && $canExtend)
-                    <x-ui.card title="Expected confirmation (optional)">
-                        <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                            @include('modules.hr._f', ['label' => 'Expected confirmation date', 'path' => 'form.expected_confirmation_date', 'type' => 'date', 'hint' => "Blank = joining date + {$confirmationMonths} months."])
-                            @include('modules.hr._f', ['label' => 'Reason for a different date', 'path' => 'form.expected_confirmation_reason'])
-                        </div>
-                    </x-ui.card>
-                @endif
                 @if ($creating && $canEpfManage)
                     <x-ui.card title="EPF registration (optional)">
                         <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
@@ -141,7 +127,6 @@
                         @include('modules.hr._f', ['label' => 'Gender (optional)', 'path' => 'form.gender', 'type' => 'select', 'options' => $options['genders'], 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Date of birth (optional)', 'path' => 'form.date_of_birth', 'type' => 'date', 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'NIC number (optional)', 'path' => 'form.nic_number', 'disabled' => $pd])
-                        @include('modules.hr._f', ['label' => 'Passport number (optional)', 'path' => 'form.passport_number', 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Nationality (optional)', 'path' => 'form.nationality', 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Marital status (optional)', 'path' => 'form.marital_status', 'type' => 'select', 'options' => $options['marital'], 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Blood group (optional)', 'path' => 'form.blood_group', 'type' => 'select', 'options' => $options['blood'], 'disabled' => $pd])
@@ -159,11 +144,10 @@
                 <x-ui.card title="Emergency contacts">
                     <x-slot:actions>@unless ($pd)<x-ui.button size="sm" icon="plus" wire:click="addContact">Add contact</x-ui.button>@endunless</x-slot:actions>
                     @forelse ($form['emergency_contacts'] ?? [] as $i => $c)
-                        <div wire:key="ec-{{ $i }}" class="mb-3 grid gap-3 border-b border-line pb-3 text-sm last:mb-0 last:border-0 last:pb-0 sm:grid-cols-5">
+                        <div wire:key="ec-{{ $i }}" class="mb-3 grid gap-3 border-b border-line pb-3 text-sm last:mb-0 last:border-0 last:pb-0 sm:grid-cols-4">
                             @include('modules.hr._f', ['label' => 'Name', 'path' => "form.emergency_contacts.$i.name", 'required' => true, 'disabled' => $pd])
                             @include('modules.hr._f', ['label' => 'Relationship', 'path' => "form.emergency_contacts.$i.relationship", 'disabled' => $pd])
                             @include('modules.hr._f', ['label' => 'Telephone', 'path' => "form.emergency_contacts.$i.phone", 'required' => true, 'disabled' => $pd])
-                            @include('modules.hr._f', ['label' => 'Alternative', 'path' => "form.emergency_contacts.$i.alternative_phone", 'disabled' => $pd])
                             @unless ($pd)<div class="flex items-end"><x-ui.button size="sm" variant="ghost" wire:click="removeContact({{ $i }})" icon="trash">Remove</x-ui.button></div>@endunless
                         </div>
                     @empty
@@ -197,10 +181,12 @@
             <div class="space-y-4 lg:col-span-2">
                 <x-ui.card title="Employment">
                     <div class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                        @include('modules.hr._f', ['label' => 'Employment type', 'path' => 'form.employment_type_id', 'type' => 'select', 'options' => $options['types'], 'required' => true, 'disabled' => ! $canUpdate])
+                        @include('modules.hr._f', ['label' => 'Employment type', 'path' => 'form.employment_type_id', 'type' => 'select', 'options' => $options['types'], 'required' => true, 'live' => true, 'disabled' => ! $canUpdate])
                         @include('modules.hr._f', ['label' => 'Employee grade (optional)', 'path' => 'form.grade_id', 'type' => 'select', 'options' => $options['grades'], 'disabled' => ! $canUpdate])
-                        @include('modules.hr._f', ['label' => 'Contract start (optional)', 'path' => 'form.contract_start_date', 'type' => 'date', 'disabled' => ! $canUpdate])
-                        @include('modules.hr._f', ['label' => 'Contract end (optional)', 'path' => 'form.contract_end_date', 'type' => 'date', 'disabled' => ! $canUpdate])
+                        @if ($showContract)
+                            @include('modules.hr._f', ['label' => 'Contract start (optional)', 'path' => 'form.contract_start_date', 'type' => 'date', 'disabled' => ! $canUpdate])
+                            @include('modules.hr._f', ['label' => 'Contract end (optional)', 'path' => 'form.contract_end_date', 'type' => 'date', 'disabled' => ! $canUpdate])
+                        @endif
                     </div>
                 </x-ui.card>
 

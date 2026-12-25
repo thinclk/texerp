@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Employee form feedback
+- A failed save now raises a warning notification naming the fields to fix; on the employee page it also opens the tab that holds them. Successful saves notify on every record page (the user edit page lost its message on redirect; fixed).
+- New employee: a new hire unless **This is an existing employee** is ticked, which reveals category, status, employee number and employee code. Saving returns to the employee list.
+- Removed from the employee form for now: confirmation date and expected confirmation date (still calculated for temporary employees), passport number, emergency contact alternative number. The columns and Action inputs remain.
+- Contract start/end appear only for employment types with **Has a contract period** (new flag, on for Contract; one additive migration).
+
 ## Unreleased — Phase 01.07a HR data population
 - 14 active employees entered on the development database through `CreateEmployee` (existing-employee mode), `SaveCompensation`, `SaveBanking` and `LinkEmployeeUser` by a one-off local script kept **outside** the repository (no importer, no legacy tables, no source codes stored). Fresh Tex numbering (`HR-EMP-00001…`, `HR-EMP-T-00001`, employee numbers `001…014`); managers created in dependency order (no transfer history); no events are written for the entry itself.
 - EPF: an employee with no EPF record is now shown as **EPF not recorded** (unknown), distinct from an explicitly recorded **Not Registered**. New dashboard figure "EPF status not recorded"; "Non-registered" counts confirmed non-registration only; list filter gained "EPF not recorded"; the create form defaults to "Not recorded yet" and can record a confirmed "Not Registered".

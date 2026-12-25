@@ -101,7 +101,7 @@ class CreateEmployee
             'epf_status' => ['nullable', Rule::in(['registered', 'not_registered'])],
             'epf_membership_number' => ['nullable', 'string', 'max:40'],
             'epf_effective_date' => ['nullable', 'date'], 'epf_notes' => ['nullable', 'string', 'max:1000'],
-        ])->validate();
+        ], [], EmployeeRules::attributes())->validate();
 
         $category = $existingMode ? EmploymentCategory::from($validated['employment_category']) : EmploymentCategory::Temporary;
         if ($category === EmploymentCategory::Temporary && filled($validated['confirmation_date'] ?? null)) {

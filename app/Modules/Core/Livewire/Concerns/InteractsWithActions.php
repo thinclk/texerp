@@ -5,6 +5,7 @@ namespace App\Modules\Core\Livewire\Concerns;
 use App\Modules\Core\Exceptions\DomainException;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Shared plumbing for thin Livewire components: run an Action, turn business-rule
@@ -13,9 +14,14 @@ use Illuminate\Auth\Access\AuthorizationException;
  */
 trait InteractsWithActions
 {
-    protected function toast(string $type, string $message): void
+    use ShowsToasts;
+
+    /** Livewire hook: validation that bubbles up (e.g. $this->validate()) also raises a warning toast. */
+    public function exception($e, $stopPropagation): void
     {
-        $this->dispatch('toast', type: $type, message: $message);
+        if ($e instanceof ValidationException) {
+            $this->warnInvalid($e->errors());
+        }
     }
 
     /**

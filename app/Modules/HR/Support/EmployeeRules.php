@@ -23,6 +23,19 @@ final class EmployeeRules
 
     public const PHONE = ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-. ]{5,30}$/'];
 
+    /** Field names as the user knows them, for validation messages. */
+    public static function attributes(): array
+    {
+        return [
+            'division_id' => 'business division', 'department_id' => 'department', 'employment_type_id' => 'employment type',
+            'location_id' => 'factory / location', 'section_id' => 'operational section', 'designation_id' => 'designation',
+            'grade_id' => 'employee grade', 'reporting_manager_id' => 'reporting manager', 'nic_number' => 'NIC number',
+            'contract_start_date' => 'contract start', 'contract_end_date' => 'contract end', 'epf_membership_number' => 'EPF membership number',
+            'emergency_contacts.*.name' => 'emergency contact name', 'emergency_contacts.*.phone' => 'emergency contact telephone',
+            'emergency_contacts.*.relationship' => 'emergency contact relationship', 'device_ids.*.identifier' => 'device identifier',
+        ];
+    }
+
     /** @return array<string, array<int, mixed>> */
     public static function general(): array
     {

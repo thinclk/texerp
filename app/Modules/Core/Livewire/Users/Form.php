@@ -107,8 +107,9 @@ class Form extends Component
                         $syncRoles->execute($actor, $editing->refresh(), $this->roleIds);
                     }
                 });
-            }, 'User updated.');
+            });
             if ($ok) {
+                session()->flash('success', 'User updated.'); // survives the redirect
                 $this->redirectRoute('core.users.show', $editing, navigate: false);
             }
 
@@ -130,6 +131,7 @@ class Form extends Component
         if ($this->password === '') {
             $this->passwordGenerated = true;
             $this->generatedPassword = $plain; // rendered once, then gone
+            $this->toast('success', 'User created.');
         } else {
             session()->flash('success', 'User created.');
             $this->redirectRoute('core.users.show', $user);

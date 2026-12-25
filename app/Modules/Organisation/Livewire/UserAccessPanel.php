@@ -69,6 +69,7 @@ class UserAccessPanel extends Component
             ]), 'Organisation access saved.');
         } catch (ValidationException $e) {
             $this->addError('scope', $e->validator->errors()->first());
+            $this->warnInvalid($e->errors());
 
             return;
         }

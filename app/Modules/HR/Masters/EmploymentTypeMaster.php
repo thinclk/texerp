@@ -31,4 +31,9 @@ class EmploymentTypeMaster extends HrMaster
     {
         return SaveEmploymentType::class;
     }
+
+    public static function fields(): array
+    {
+        return [...parent::fields(), ['name' => 'has_contract_period', 'label' => 'Has a contract period', 'type' => 'checkbox', 'hint' => 'Employees of this type get contract start and end dates.']];
+    }
 }

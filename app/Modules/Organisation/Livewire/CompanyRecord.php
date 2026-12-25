@@ -94,6 +94,7 @@ class CompanyRecord extends Component
                     $this->addError('form.'.$field, $message);
                 }
             }
+            $this->warnInvalid($e->errors());
 
             return;
         } catch (DomainException|AuthorizationException $e) {

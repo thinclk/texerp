@@ -45,7 +45,7 @@ class HrSeeder extends Seeder
     {
         DB::transaction(function () {
             foreach (self::EMPLOYMENT_TYPES as $code => $name) {
-                EmploymentType::firstOrCreate(['code' => $code], ['name' => $name, 'is_active' => true]);
+                EmploymentType::firstOrCreate(['code' => $code], ['name' => $name, 'is_active' => true, 'has_contract_period' => $code === 'CONTRACT']);
             }
             foreach (self::SALARY_TYPES as $code => $name) {
                 SalaryCalculationType::firstOrCreate(['code' => $code], ['name' => $name, 'is_active' => true]);

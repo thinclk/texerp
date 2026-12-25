@@ -20,6 +20,7 @@ use App\Modules\HR\Enums\EmploymentStatus;
 use App\Modules\HR\Enums\SeriesKey;
 use App\Modules\HR\Livewire\Concerns\HandlesActions;
 use App\Modules\HR\Models\Employee;
+use App\Modules\HR\Models\EmploymentType;
 use App\Modules\HR\Services\EmployeeAccess;
 use App\Modules\HR\Services\HrSettings;
 use App\Modules\HR\Services\NumberingService;
@@ -45,8 +46,17 @@ class Show extends Component
 
     private const MODALS = ['confirm', 'extend', 'epf', 'transfer', 'assignment', 'link', 'status', 'photo'];
 
+    /** Tab each field is shown on (anything not listed is on the first tab). */
+    private const TAB_FIELDS = [
+        'personal' => EmployeeRules::PERSONAL,
+        'employment' => ['employment_type_id', 'grade_id', 'contract_start_date', 'contract_end_date', 'location_id', 'division_id', 'section_id', 'department_id', 'designation_id', 'reporting_manager_id', 'device_ids'],
+    ];
+
     #[Locked]
     public ?int $employeeId = null;
+
+    /** New record only: entering someone who is already employed (otherwise a new hire). */
+    public bool $isExisting = false;
 
     /** @var array<string, mixed> */
     public array $form = [];
@@ -98,11 +108,10 @@ class Show extends Component
         return [
             'mode' => 'new_hire', 'employment_category' => 'temporary', 'status' => 'active', 'employee_code' => '', 'employee_number' => '',
             'salutation' => '', 'first_name' => '', 'middle_name' => '', 'last_name' => '', 'preferred_name' => '', 'company_email' => '',
-            'gender' => '', 'date_of_birth' => '', 'nic_number' => '', 'passport_number' => '', 'nationality' => 'Sri Lankan', 'marital_status' => '', 'blood_group' => '',
+            'gender' => '', 'date_of_birth' => '', 'nic_number' => '', 'nationality' => 'Sri Lankan', 'marital_status' => '', 'blood_group' => '',
             'mobile' => '', 'alternative_phone' => '', 'personal_email' => '', 'current_address' => '', 'permanent_address' => '',
             'location_id' => '', 'division_id' => '', 'section_id' => '', 'department_id' => '', 'designation_id' => '', 'grade_id' => '',
             'employment_type_id' => '', 'reporting_manager_id' => '', 'date_of_joining' => today()->toDateString(), 'contract_start_date' => '', 'contract_end_date' => '',
-            'confirmation_date' => '', 'expected_confirmation_date' => '', 'expected_confirmation_reason' => '',
             'epf_status' => '', 'epf_membership_number' => '', 'epf_effective_date' => '', 'epf_notes' => '',
             'emergency_contacts' => [], 'device_ids' => [],
         ];
@@ -123,7 +132,7 @@ class Show extends Component
         ];
         if ($this->can('hr.personal.view')) {
             $form += [
-                'gender' => $s($e->gender), 'date_of_birth' => $d($e->date_of_birth), 'nic_number' => $s($e->nic_number), 'passport_number' => $s($e->passport_number),
+                'gender' => $s($e->gender), 'date_of_birth' => $d($e->date_of_birth), 'nic_number' => $s($e->nic_number),
                 'nationality' => $s($e->nationality), 'marital_status' => $s($e->marital_status), 'blood_group' => $s($e->blood_group), 'mobile' => $s($e->mobile),
                 'alternative_phone' => $s($e->alternative_phone), 'personal_email' => $s($e->personal_email), 'current_address' => $s($e->current_address),
                 'permanent_address' => $s($e->permanent_address),
@@ -194,6 +203,58 @@ class Show extends Component
         }
     }
 
+    public function updatedIsExisting(): void
+    {
+        if ($this->employeeId !== null) {
+            return;
+        }
+        $this->form['mode'] = $this->isExisting ? 'existing' : 'new_hire';
+        if (! $this->isExisting) {
+            // Hidden fields must not be submitted with a new hire.
+            $this->form = array_replace($this->form, ['employment_category' => 'temporary', 'status' => 'active', 'employee_code' => '', 'employee_number' => '']);
+        }
+        $this->resetErrorBag();
+    }
+
+    public function updatedFormEmploymentTypeId(): void
+    {
+        if (! $this->hasContractPeriod()) {
+            $this->form['contract_start_date'] = '';
+            $this->form['contract_end_date'] = '';
+        }
+    }
+
+    private function hasContractPeriod(): bool
+    {
+        $id = (int) ($this->form['employment_type_id'] ?? 0);
+
+        return $id > 0 && EmploymentType::query()->whereKey($id)->where('has_contract_period', true)->exists();
+    }
+
+    /** Opens the tab holding the first problem (if the open one has none) and says which tab each problem is on. */
+    protected function invalidLines(array $errors): array
+    {
+        if ($this->modal !== null) {
+            return array_merge(...array_values($errors));
+        }
+        $tabs = $this->tabs();
+        $lines = [];
+        $found = [];
+        foreach ($errors as $field => $messages) {
+            $root = explode('.', $field)[0];
+            $tab = collect(self::TAB_FIELDS)->search(fn ($fields) => in_array($root, $fields, true)) ?: 'overview';
+            $found[] = $tab;
+            foreach ($messages as $message) {
+                $lines[] = isset($tabs[$tab]) ? "{$tabs[$tab]}: {$message}" : $message;
+            }
+        }
+        if ($found !== [] && ! in_array($this->tab, $found, true)) {
+            $this->tab = array_values(array_intersect(array_keys($tabs), $found))[0] ?? $this->tab;
+        }
+
+        return $lines;
+    }
+
     public function useSuggestedEpf(): void
     {
         $this->form['epf_membership_number'] = app(NumberingService::class)->peek(app(CompanySettings::class)->requireCurrent(), SeriesKey::EpfNumber);
@@ -206,7 +267,7 @@ class Show extends Component
             [$ok, $saved] = $this->run(fn () => $create->execute($user, $this->form), 'form');
             if ($ok) {
                 session()->flash('success', 'Employee created.');
-                $this->redirect(route('hr.employees.show', $saved->id));
+                $this->redirect(route('hr.employees.index'));
             }
 
             return;
@@ -363,7 +424,7 @@ class Show extends Component
             'canExisting' => $this->can('hr.employees.enter-existing'),
             'canAssignCode' => $this->can('hr.employees.assign-code'),
             'canEpfManage' => $this->can('hr.epf.manage'),
-            'canExtend' => $this->can('hr.confirmations.extend'),
+            'showContract' => $this->hasContractPeriod(),
             'can' => $employee ? [
                 'confirm' => $employee->isTemporary() && ! $employee->status->isLeaver() && $access->can($user, 'hr.confirmations.confirm', $employee),
                 'extend' => $employee->isTemporary() && ! $employee->status->isLeaver() && $access->can($user, 'hr.confirmations.extend', $employee),

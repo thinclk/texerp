@@ -50,7 +50,7 @@ class UpdateEmployee
         if ($personalTouched !== []) {
             $rules += Arr::only(EmployeeRules::personal($employee->id, $company->id), [...EmployeeRules::PERSONAL, 'emergency_contacts.*.name', 'emergency_contacts.*.relationship', 'emergency_contacts.*.phone', 'emergency_contacts.*.alternative_phone']);
         }
-        $validated = Validator::make($data, Arr::only($rules, array_merge(array_keys($data), $this->childRules($data))))->validate();
+        $validated = Validator::make($data, Arr::only($rules, array_merge(array_keys($data), $this->childRules($data))), [], EmployeeRules::attributes())->validate();
 
         $this->organisation->validate($actor, $company, [
             'division_id' => $employee->division_id, 'department_id' => $employee->department_id, 'location_id' => $employee->location_id,

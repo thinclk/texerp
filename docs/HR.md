@@ -33,6 +33,8 @@ Three series per company: `temporary_employee` (default `HR-EMP-T-` + 5 digits),
 ## 3. Creating employees (`CreateEmployee`)
 Two explicit modes:
 1. **New hire** (default; only needs `hr.employees.create`): always `temporary`; temporary code generated; `expected_confirmation_date = date_of_joining + N calendar months` (HR Settings, default 6, `addMonthsNoOverflow`, so 31 Aug → 28 Feb); optionally another date + reason (`hr.confirmations.extend`). Timeline gets "Joined…". No user account is created.
+On the page a new record is a new hire unless **This is an existing employee** is ticked. The page does not currently ask for a confirmation date, expected confirmation date or passport number (the Action still accepts them). Contract dates show only for employment types with `has_contract_period`.
+
 2. **Existing employee** (`hr.employees.enter-existing`): category temporary/permanent, status, existing code (`hr.employees.assign-code`), employee number, historical joining and confirmation dates, EPF number (`hr.epf.manage`). **No history events are created** (no artificial "joined"/"confirmed" entries); only the code row and, if given, the EPF record.
 
 Required: first name, joining date, business division, department, employment type. Everything else is optional (existing staff with gaps can be entered). Personal fields need `hr.personal.update`. Division/department must lie inside the actor's access scope.
@@ -75,7 +77,7 @@ All tables are InnoDB, utf8mb4. `*` = required.
 **`hr_employee_transfers`**: `employee_id`*, `effective_date`*, `status`* (pending/applied/cancelled), `from_*`/`to_*` for location, division, section, department, designation, manager, `reason`, `created_by`, `applied_at`.
 **`hr_temporary_assignments`**: `employee_id`*, `division_id`*, `location_id`, `section_id`, `department_id`, `starts_at`*, `ends_at`, `reason`, `status`* (active/cancelled), `notes`.
 **`hr_employee_documents`**: `employee_id`*, `document_type_id`*, `title`*, `file_path`*, `original_name`*, `mime_type`*, `size_bytes`*, `sha256`*, `issue_date`, `expiry_date`, `notes`, `is_current`*, `replaces_id`, `uploaded_by`.
-**Masters** (`hr_employment_types`, `hr_salary_calculation_types`, `hr_employee_grades`, `hr_document_types`, `hr_salary_components`): `code`* unique, `name`* unique, `description`, `is_active`; components add `classification`* (`earning`/`deduction`) and `is_basic`. **`hr_numbering_series`**: `company_id`*, `series_key`*, `prefix`, `digits`*, `next_number`*.
+**Masters** (`hr_employment_types`, `hr_salary_calculation_types`, `hr_employee_grades`, `hr_document_types`, `hr_salary_components`): `code`* unique, `name`* unique, `description`, `is_active`; employment types add `has_contract_period` (bool, default 0); components add `classification`* (`earning`/`deduction`) and `is_basic`. **`hr_numbering_series`**: `company_id`*, `series_key`*, `prefix`, `digits`*, `next_number`*.
 
 ## 10a. EPF state: "not recorded" vs "Not Registered"
 `hr_employees.epf_registered` and the EPF record answer different questions. **No `hr_employee_epf` row = EPF status not recorded / unverified** (shown as "EPF not recorded"). A row with `status = not_registered` is an explicit, confirmed non-registration. Never create a `not_registered` row just because a number is missing. Existing-employee entry with a blank EPF status creates no row.

@@ -116,7 +116,8 @@ class PagesTest extends HrTestCase
             ->set('form.division_id', (string) $this->division('KNIT')->id)->set('form.department_id', (string) $this->department('KNITTING')->id)
             ->set('form.employment_type_id', (string) $this->type()->id)->set('form.date_of_joining', '2026-12-01')->call('save')->assertHasNoErrors();
         $e = Employee::where('first_name', 'Kamal')->firstOrFail();
-        $page->assertRedirect(route('hr.employees.show', $e->id));
+        $page->assertRedirect(route('hr.employees.index'));
+        $this->assertSame('Employee created.', session('success'));
         $this->assertTrue($e->isTemporary());
     }
 
@@ -124,6 +125,34 @@ class PagesTest extends HrTestCase
     {
         $this->actingAs($this->hrUser());
         Livewire::test(Show::class)->call('save')->assertHasErrors(['form.first_name', 'form.division_id', 'form.department_id', 'form.employment_type_id']);
+    }
+
+    public function test_missing_fields_raise_a_warning_and_open_the_tab_that_holds_them(): void
+    {
+        $this->actingAs($this->hrUser());
+
+        Livewire::test(Show::class)->set('form.first_name', 'Kamal')->call('save')
+            ->assertSet('tab', 'employment')
+            ->assertDispatched('toast', fn ($name, $p) => $p['type'] === 'warning' && str_contains($p['message'], 'Employment: The department field is required.'));
+    }
+
+    public function test_the_new_record_hides_existing_employee_fields_until_ticked(): void
+    {
+        $this->actingAs($this->hrUser());
+
+        Livewire::test(Show::class)->assertDontSee('Employee number')->assertDontSee('Employment category')->assertDontSee('Expected confirmation date')
+            ->set('isExisting', true)->assertSet('form.mode', 'existing')->assertSee('Employee number')->assertSee('Employment category')->assertDontSee('Confirmation date')
+            ->set('form.employee_number', 'N-1')->set('isExisting', false)->assertSet('form.mode', 'new_hire')->assertSet('form.employee_number', '');
+    }
+
+    public function test_contract_dates_appear_only_for_types_with_a_contract_period(): void
+    {
+        $this->actingAs($this->hrUser());
+
+        Livewire::test(Show::class)->set('tab', 'employment')->assertDontSee('Contract start')
+            ->set('form.employment_type_id', (string) $this->type('CONTRACT')->id)->assertSee('Contract start')
+            ->set('form.contract_start_date', '2026-01-01')
+            ->set('form.employment_type_id', (string) $this->type()->id)->assertDontSee('Contract start')->assertSet('form.contract_start_date', '');
     }
 
     public function test_editing_from_the_page_saves_through_the_action(): void
