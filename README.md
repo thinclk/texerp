@@ -37,7 +37,7 @@ php artisan test
 ```
 
 ## First run
-Set `TEX_ADMIN_*` in `.env`, then `php artisan migrate` and `php artisan db:seed` (see docs/SEEDERS.md). Sign in at `/login`. Passwords, roles and permissions: docs/AUTHENTICATION.md, docs/PERMISSIONS.md.
+Run `php artisan migrate` and `php artisan db:seed` (see docs/SEEDERS.md). Sign in at `/login` as `admin` / `Welcome1` and change the password. Passwords, roles and permissions: docs/AUTHENTICATION.md, docs/PERMISSIONS.md.
 
 ## Documentation
 [Project overview](docs/PROJECT_OVERVIEW.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture & conventions](docs/ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Database](docs/DATABASE_SCHEMA.md) · [Decisions](docs/DECISIONS.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md) · [Progress](docs/PROGRESS.md) · AI instructions: [CLAUDE.md](CLAUDE.md)

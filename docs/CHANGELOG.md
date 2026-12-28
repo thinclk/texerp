@@ -1,5 +1,8 @@
 # Changelog
 
+## Initial administrator
+- `SuperAdminSeeder` creates `admin` / `Welcome1` (password change forced at first sign-in); the `TEX_ADMIN_*` settings are removed.
+
 ## 0.6.1 — Human Resources sub-workspaces
 - Human Resources expands into **Employee Lifecycle**, **Shifts & Attendance** and **HR Configuration**, each with its own dashboard; the HR page is now a management overview with charts. Leave & Overtime and Payroll are reserved and hidden.
 - Workspace registry supports parents, per-workspace figure and chart providers (from any module) and shared breadcrumbs. Page URLs are unchanged.

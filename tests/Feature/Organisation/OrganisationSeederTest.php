@@ -105,18 +105,8 @@ class OrganisationSeederTest extends TestCase
         $this->assertSame([], array_values(array_filter(\Schema::getTableListing(), fn ($t) => preg_match('/^(hr|inv|sel|pur|mfg|acc|pay)_/', $t))), 'no employee, stock, sales or accounting tables exist or were filled');
     }
 
-    /** The default seed also creates the first administrator, which needs credentials: synthetic, test-only, never real. */
-    private function useSyntheticAdminCredentials(): void
-    {
-        config([
-            'tex.admin.name' => 'Test Administrator', 'tex.admin.username' => 'seeder-test-admin', 'tex.admin.email' => null,
-            'tex.admin.password' => 'Synthetic!Seeder#2026', 'tex.admin.must_change_password' => true,
-        ]);
-    }
-
     public function test_permissions_are_added_without_touching_existing_roles(): void
     {
-        $this->useSyntheticAdminCredentials();
         $custom = Role::create(['name' => 'Customised', 'guard_name' => 'web']);
         $custom->givePermissionTo(Permission::findOrCreate('core.users.view', 'web'));
         $admin = Role::create(['name' => 'Administrator', 'guard_name' => 'web']); // already exists, as on a live system
@@ -136,7 +126,6 @@ class OrganisationSeederTest extends TestCase
 
     public function test_the_default_seed_includes_the_organisation_and_is_repeatable(): void
     {
-        $this->useSyntheticAdminCredentials();
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 

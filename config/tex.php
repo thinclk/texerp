@@ -58,15 +58,6 @@ return [
     // Built-in protected role. Its name is a stable system identifier.
     'super_admin_role' => 'Super Administrator',
 
-    // First administrator, read ONLY by SuperAdminSeeder (never hardcode credentials).
-    'admin' => [
-        'name' => env('TEX_ADMIN_NAME', 'Tex Administrator'),
-        'username' => env('TEX_ADMIN_USERNAME', 'admin'),
-        'email' => env('TEX_ADMIN_EMAIL'),
-        'password' => env('TEX_ADMIN_PASSWORD'),
-        'must_change_password' => (bool) env('TEX_ADMIN_MUST_CHANGE_PASSWORD', true),
-    ],
-
     // Optional password for DemoUserSeeder (random when empty).
     'demo_password' => env('TEX_DEMO_PASSWORD'),
 
