@@ -17,9 +17,19 @@ Set `DB_PASSWORD` in `.env`, then `php artisan migrate`. Note: XAMPP ships Maria
 Image: multi-stage (Composer deps → Vite build → php:8.4-fpm-alpine + Nginx via supervisord). Health check: `GET /up`. Persistent volumes: `tex_storage` (`storage/`), `tex_mysql`.
 
 ## Coolify
-1. New resource → Dockerfile build pack (or Docker Compose) from the Git repo.
-2. Provision MySQL 8 as a Coolify database; set env vars in Coolify (never in git): `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, `DB_HOST/PORT/DATABASE/USERNAME/PASSWORD`, `TEX_*`, `RUN_MIGRATIONS=true` for the first deploy.
-3. Port 80, health check path `/up`, persistent storage mounted at `/var/www/html/storage`.
-4. Queue worker / scheduler: add as separate Coolify services running `php artisan queue:work` / `php artisan schedule:work` when first needed.
+1. Create a MySQL 8 database in Coolify.
+2. New resource → this Git repository → **Dockerfile** build pack. Ports Exposes: `80`.
+3. Environment variables (runtime, never in git):
+   - `APP_KEY` (`php artisan key:generate --show`; keep it, changing it breaks encrypted data)
+   - `APP_URL=https://<your-domain>`
+   - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=3306`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+   - `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`
+   - `RUN_MIGRATIONS=true`
+   - `TEX_*` as needed (see `.env.example`)
+4. Persistent storage: volume mounted at `/var/www/html/storage`.
+5. Health check path `/up`.
+6. After the first deploy, seed from the container terminal (see `docs/SEEDERS.md`), then remove `TEX_ADMIN_PASSWORD` from Coolify.
 
-Status: Docker config written but **not built or run** in Phase 01.01 (Docker is not installed on the dev machine).
+The image already defaults to `APP_ENV=production`, `APP_DEBUG=false` and `LOG_CHANNEL=stderr`.
+The scheduler runs inside the container, so run one replica only. No queue worker is needed yet (nothing is queued).
+The app trusts `X-Forwarded-*` headers: do not publish the container port directly to the internet.

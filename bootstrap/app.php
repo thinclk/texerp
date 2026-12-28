@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // TLS ends at the reverse proxy (Coolify/Traefik), which is the only route to the container.
+        // Without this, URLs are generated as http and every user shares the proxy's IP address.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('core.auth.login'));
         $middleware->redirectUsersTo(fn () => route('core.home'));
     })
