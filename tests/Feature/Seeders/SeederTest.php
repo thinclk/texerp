@@ -17,52 +17,29 @@ use Tests\TestCase;
 
 class SeederTest extends TestCase
 {
-    private const STRONG = 'Initial-Admin#2026x';
-
-    private function adminConfig(array $overrides = []): void
-    {
-        config(['tex.admin' => $overrides + [
-            'name' => 'Tex Administrator', 'username' => 'admin', 'email' => 'admin@example.test',
-            'password' => self::STRONG, 'must_change_password' => true,
-        ]]);
-    }
-
     public function test_initial_administrator_is_created_securely(): void
     {
-        $this->adminConfig();
         $this->seed(DatabaseSeeder::class);
 
         $admin = User::where('username', 'admin')->firstOrFail();
         $this->assertTrue($admin->hasRole('Super Administrator'));
         $this->assertTrue($admin->isActive());
         $this->assertTrue($admin->must_change_password);
-        $this->assertTrue(Hash::check(self::STRONG, $admin->password));
-        $this->assertStringNotContainsString(self::STRONG, $admin->getRawOriginal('password'));
+        $this->assertTrue(Hash::check(SuperAdminSeeder::PASSWORD, $admin->password));
+        $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, $admin->getRawOriginal('password'));
+        $this->assertSame(SuperAdminSeeder::EMAIL, $admin->email);
         // the password never reaches the audit trail
-        $this->assertStringNotContainsString(self::STRONG, AuditLog::all()->toJson());
+        $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, AuditLog::all()->toJson());
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.created', 'entity_label' => 'admin']);
-    }
-
-    public function test_first_login_change_can_be_disabled_and_email_is_optional(): void
-    {
-        $this->adminConfig(['email' => null, 'must_change_password' => false]);
-        $this->seed(DatabaseSeeder::class);
-
-        $admin = User::where('username', 'admin')->firstOrFail();
-        $this->assertNull($admin->email);
-        $this->assertFalse($admin->must_change_password);
     }
 
     public function test_seeding_is_idempotent_and_never_resets_the_admin_password(): void
     {
-        $this->adminConfig();
         $this->seed(DatabaseSeeder::class);
         $admin = User::where('username', 'admin')->firstOrFail();
         $admin->forceFill(['password' => 'Changed-By-Admin-9', 'must_change_password' => false])->save();
         $counts = [User::count(), Role::count(), Permission::count()];
 
-        // Re-run with a DIFFERENT password in the environment.
-        $this->adminConfig(['password' => 'Different-Env-Pass#77']);
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
@@ -72,38 +49,16 @@ class SeederTest extends TestCase
         $this->assertFalse($admin->must_change_password);
     }
 
-    public function test_missing_or_weak_password_is_reported_without_revealing_it(): void
-    {
-        $this->adminConfig(['password' => null]);
-        try {
-            $this->seed(DatabaseSeeder::class);
-            $this->fail('expected failure');
-        } catch (RuntimeException $e) {
-            $this->assertStringContainsString('TEX_ADMIN_PASSWORD', $e->getMessage());
-        }
-
-        $this->adminConfig(['password' => 'weakpass']);
-        try {
-            $this->seed(SuperAdminSeeder::class);
-            $this->fail('expected failure');
-        } catch (RuntimeException $e) {
-            $this->assertStringContainsString('TEX_ADMIN_PASSWORD', $e->getMessage());
-            $this->assertStringNotContainsString('weakpass', $e->getMessage());
-        }
-        $this->assertSame(0, User::count());
-    }
-
     public function test_an_unrelated_existing_account_is_never_promoted(): void
     {
         $this->seed(RoleSeeder::class);
         $existing = User::factory()->create(['username' => 'admin']);
-        $this->adminConfig();
 
         try {
             $this->seed(SuperAdminSeeder::class);
             $this->fail('expected failure');
         } catch (RuntimeException $e) {
-            $this->assertStringNotContainsString(self::STRONG, $e->getMessage());
+            $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, $e->getMessage());
         }
 
         $this->assertFalse($existing->refresh()->hasRole('Super Administrator'));
@@ -113,11 +68,10 @@ class SeederTest extends TestCase
     {
         $this->seed(RoleSeeder::class);
         $this->superAdmin();
-        $this->adminConfig(['username' => 'second.admin']);
 
         $this->seed(SuperAdminSeeder::class);
 
-        $this->assertDatabaseMissing('users', ['username' => 'second.admin']);
+        $this->assertDatabaseMissing('users', ['username' => SuperAdminSeeder::USERNAME]);
     }
 
     public function test_seeders_never_overwrite_custom_role_permissions_or_delete_custom_permissions(): void
@@ -153,7 +107,6 @@ class SeederTest extends TestCase
 
     public function test_demo_seeder_works_in_testing_and_is_not_part_of_the_default_seed(): void
     {
-        $this->adminConfig();
         $this->seed(DatabaseSeeder::class);
         $this->assertDatabaseMissing('users', ['username' => 'demo.hr']);
 

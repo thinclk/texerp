@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\Role;
 use App\Modules\Core\Services\AuditLogger;
-use App\Modules\Core\Support\PasswordRules;
 use App\Modules\Core\Support\UserRules;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +13,23 @@ use Illuminate\Support\Facades\Validator;
 use RuntimeException;
 
 /**
- * Creates the FIRST Super Administrator from TEX_ADMIN_* settings.
+ * Creates the FIRST Super Administrator with fixed initial credentials.
  *
  *  - does nothing if a Super Administrator already exists (safe to re-run);
  *  - never resets an existing password and never promotes an existing account;
- *  - refuses weak passwords; error messages name variables, never values.
+ *  - the initial password is public (it is in the repository), so it must be
+ *    changed at first sign-in.
  */
 class SuperAdminSeeder extends Seeder
 {
+    public const NAME = 'Tex Administrator';
+
+    public const USERNAME = 'admin';
+
+    public const EMAIL = 'admin@example.com';
+
+    public const PASSWORD = 'Welcome1';
+
     public function run(): void
     {
         $roleName = config('tex.super_admin_role');
@@ -34,38 +42,27 @@ class SuperAdminSeeder extends Seeder
             return;
         }
 
-        $input = UserRules::normalise([
-            'name' => (string) config('tex.admin.name'),
-            'username' => (string) config('tex.admin.username'),
-            'email' => config('tex.admin.email'),
-        ]);
-        $password = (string) config('tex.admin.password');
+        $input = ['name' => self::NAME, 'username' => self::USERNAME, 'email' => self::EMAIL];
 
-        $validator = Validator::make(
-            $input + ['password' => $password],
-            [
-                'name' => UserRules::name(),
-                'username' => UserRules::username(),
-                'email' => UserRules::email(),
-                'password' => ['required', 'string', PasswordRules::strict()],
-            ],
-            ['password.required' => 'TEX_ADMIN_PASSWORD is not set.'],
-            ['name' => 'TEX_ADMIN_NAME', 'username' => 'TEX_ADMIN_USERNAME', 'email' => 'TEX_ADMIN_EMAIL', 'password' => 'TEX_ADMIN_PASSWORD'],
-        );
+        // The password is deliberately not checked against PasswordRules.
+        $validator = Validator::make($input, [
+            'name' => UserRules::name(),
+            'username' => UserRules::username(),
+            'email' => UserRules::email(),
+        ]);
 
         if ($validator->fails()) {
             // A taken username/email means an unrelated account exists: never promote it silently.
             throw new RuntimeException(
                 "Cannot create the initial administrator:\n - ".implode("\n - ", $validator->errors()->all())
-                ."\nFix the TEX_ADMIN_* settings in .env (password: 12+ characters with upper/lower case, a number and a symbol) and run: php artisan db:seed --class=SuperAdminSeeder"
             );
         }
 
-        DB::transaction(function () use ($input, $password, $role) {
+        DB::transaction(function () use ($input, $role) {
             $user = new User(['name' => $input['name'], 'username' => $input['username'], 'email' => $input['email']]);
-            $user->password = $password;
+            $user->password = self::PASSWORD;
             $user->status = UserStatus::Active;
-            $user->must_change_password = (bool) config('tex.admin.must_change_password');
+            $user->must_change_password = true;
             $user->save();
             $user->assignRole($role);
 
@@ -76,7 +73,7 @@ class SuperAdminSeeder extends Seeder
             ], null);
         });
 
-        $this->info('Initial Super Administrator "'.$input['username'].'" created. Remove TEX_ADMIN_PASSWORD from .env now.');
+        $this->info('Initial Super Administrator "'.$input['username'].'" created. Change its password at first sign-in.');
     }
 
     private function info(string $message): void
