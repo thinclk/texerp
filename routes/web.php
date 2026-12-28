@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\WelcomeController;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', WelcomeController::class)->name('welcome');
+/*
+| Shared (non-module) web routes. Module routes live in app/Modules/<Module>/routes.php
+| and are registered by the module's service provider.
+*/

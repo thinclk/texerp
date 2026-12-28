@@ -14,9 +14,19 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
+            // Lower-case login name; never contains "@" so it can never collide with an email.
+            $table->string('username', 64)->unique();
+            // Optional; unique when present (MySQL allows many NULLs).
+            $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('avatar_path')->nullable();
+            $table->string('status', 20)->default('active')->index(); // active | inactive | suspended
+            $table->boolean('must_change_password')->default(false);
+            $table->timestamp('last_login_at')->nullable();
+            $table->timestamp('sessions_revoked_at')->nullable();
+            $table->string('preferred_theme', 10)->default('system');
+            $table->string('preferred_locale', 10)->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

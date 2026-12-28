@@ -1,28 +1,29 @@
 @props(['title' => null])
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+<x-layouts::base :title="$title">
+    <div
+        x-data="{
+            collapsed: localStorage.getItem('tex-sidebar') === 'collapsed',
+            mobileOpen: false,
+            toggleCollapse() { this.collapsed = ! this.collapsed; localStorage.setItem('tex-sidebar', this.collapsed ? 'collapsed' : 'expanded'); },
+        }"
+        x-on:keydown.escape.window="mobileOpen = false"
+        class="min-h-screen"
+    >
+        <a href="#main" class="sr-only z-50 rounded bg-brand px-3 py-2 text-brand-contrast focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
+        <x-ui.loading-bar />
 
-    {{-- Apply the stored theme before first paint to avoid a light/dark flash. --}}
-    <script>
-        (function () {
-            var p = localStorage.getItem('tex-theme') || 'system';
-            if (p === 'dark' || (p === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
+        {{-- Mobile overlay --}}
+        <div x-show="mobileOpen" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-ink/40 lg:hidden" x-on:click="mobileOpen = false" aria-hidden="true"></div>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
-</head>
-<body>
-    {{ $slot }}
+        @include('layouts.partials.sidebar')
 
-    @livewireScriptConfig
-</body>
-</html>
+        <div class="transition-[padding] duration-150" :class="collapsed ? 'lg:pl-14' : 'lg:pl-56'">
+            @include('layouts.partials.header')
+
+            <main id="main" class="px-4 py-4 sm:px-6" tabindex="-1">
+                <x-ui.flash />
+                {{ $slot }}
+            </main>
+        </div>
+    </div>
+</x-layouts::base>

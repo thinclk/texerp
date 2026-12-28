@@ -2,7 +2,9 @@
 
 Manufacturing ERP for **Bluetex Private Limited (BPL)** — Socks and Garment divisions. Laravel 13, Livewire 4, Alpine.js, Tailwind CSS 4, MySQL.
 
-Status: **Phase 01.01 — project initialisation** (foundation only, no business screens). See [docs/PROGRESS.md](docs/PROGRESS.md).
+Status: **version 0.6.1 — Phases 01.01–01.09**: shell, authentication, users/roles/permissions, Organisation, Human Resources (HR masters, employee management, employment lifecycle) and shift, scheduling and holiday management ([docs/SCHEDULING.md](docs/SCHEDULING.md)) and attendance ([docs/ATTENDANCE.md](docs/ATTENDANCE.md); no direct device connection yet). See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/HR.md](docs/HR.md).
+
+Human Resources needs the scheduler for future-dated transfers: `* * * * * php artisan schedule:run` (or run `php artisan hr:apply-transfers` daily).
 
 ## Requirements
 PHP 8.4+ (with `pdo_mysql`, `mbstring`, `intl`, `zip`, `gd`), Composer 2, Node 22+, MySQL 8 (or Docker).
@@ -28,9 +30,14 @@ docker compose up -d --build   # http://localhost:8080
 Deployment (Coolify): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
+Tests need a dedicated MySQL database `tex_erp_test` (see docs/TESTING.md).
+
 ```bash
 php artisan test
 ```
+
+## First run
+Set `TEX_ADMIN_*` in `.env`, then `php artisan migrate` and `php artisan db:seed` (see docs/SEEDERS.md). Sign in at `/login`. Passwords, roles and permissions: docs/AUTHENTICATION.md, docs/PERMISSIONS.md.
 
 ## Documentation
 [Project overview](docs/PROJECT_OVERVIEW.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture & conventions](docs/ARCHITECTURE.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Database](docs/DATABASE_SCHEMA.md) · [Decisions](docs/DECISIONS.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md) · [Progress](docs/PROGRESS.md) · AI instructions: [CLAUDE.md](CLAUDE.md)

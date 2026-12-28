@@ -14,13 +14,15 @@
  * Only the raw values below change per theme.
  */
 :root {
-    --tx-canvas: oklch(0.985 0.002 250);
-    --tx-surface: oklch(1 0 0);
-    --tx-surface-muted: oklch(0.965 0.004 250);
-    --tx-line: oklch(0.91 0.006 250);
-    --tx-text: oklch(0.24 0.02 255);
-    --tx-text-muted: oklch(0.52 0.02 255);
-    --tx-brand: oklch(0.52 0.12 195);
+    /* Bluetex logo blues: deep indigo #303890 (brand) and periwinkle #8090C0 (accent) on white / black. */
+    --tx-canvas: #f7f7f8;
+    --tx-surface: #ffffff;
+    --tx-surface-muted: #f1f1f4;
+    --tx-line: #e2e2e8;
+    --tx-text: #0b0b0f;
+    --tx-text-muted: #5b5b68;
+    --tx-brand: #303890;
+    --tx-accent: #8090c0;
     --tx-brand-contrast: oklch(1 0 0);
     --tx-success: oklch(0.58 0.14 150);
     --tx-warning: oklch(0.7 0.15 75);
@@ -29,14 +31,15 @@
 }
 
 .dark {
-    --tx-canvas: oklch(0.18 0.012 255);
-    --tx-surface: oklch(0.22 0.014 255);
-    --tx-surface-muted: oklch(0.26 0.014 255);
-    --tx-line: oklch(0.33 0.014 255);
-    --tx-text: oklch(0.95 0.004 250);
-    --tx-text-muted: oklch(0.72 0.012 250);
-    --tx-brand: oklch(0.72 0.12 195);
-    --tx-brand-contrast: oklch(0.18 0.012 255);
+    --tx-canvas: #050506;
+    --tx-surface: #101013;
+    --tx-surface-muted: #19191e;
+    --tx-line: #2a2a32;
+    --tx-text: #f4f4f7;
+    --tx-text-muted: #a3a3b0;
+    --tx-brand: #8090c0;
+    --tx-accent: #5560b0;
+    --tx-brand-contrast: #050506;
     --tx-success: oklch(0.72 0.14 150);
     --tx-warning: oklch(0.8 0.14 80);
     --tx-danger: oklch(0.7 0.17 25);
@@ -60,6 +63,7 @@
     --color-ink: var(--tx-text);
     --color-muted: var(--tx-text-muted);
     --color-brand: var(--tx-brand);
+    --color-accent: var(--tx-accent);
     --color-brand-contrast: var(--tx-brand-contrast);
     --color-success: var(--tx-success);
     --color-warning: var(--tx-warning);
@@ -81,4 +85,9 @@
 
 [x-cloak] {
     display: none !important;
+}
+
+@keyframes tex-slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
 }

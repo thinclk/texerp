@@ -12,9 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->redirectGuestsTo(fn () => route('core.auth.login'));
+        $middleware->redirectUsersTo(fn () => route('core.home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Never flash secrets back into the session on validation errors (Laravel already omits the
+        // first three; the rest are this application's own field names, including Livewire properties).
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'newPassword', 'new_password', 'token']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

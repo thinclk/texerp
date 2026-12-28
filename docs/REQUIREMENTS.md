@@ -30,3 +30,6 @@
 - Whether divisions share items/warehouses or keep them separate (Inventory phase).
 - Chart of accounts: single with division dimension vs. per division (Accounting phase).
 - Statutory payroll rules (EPF/ETF/APIT) (Payroll phase).
+
+## Organisation requirements (implemented in Phase 01.05)
+One legal company with database-backed settings; locations separate from sections; Knit and Garment divisions independently identifiable, Shared Operations kept separate with no automatic allocation; hierarchical sections, departments and cost centres; designations independent of departments; configurable financial years resolved by transaction date; per-user division/department access scopes reusable by later modules. See docs/ORGANISATION.md.
