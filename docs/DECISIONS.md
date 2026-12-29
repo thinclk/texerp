@@ -9,7 +9,7 @@
 | D-005 | Single migration history in `database/migrations`, module-prefixed table names | Ordered, conventional; ownership by prefix. |
 | D-006 | File session/cache for now | Foundation boots without DB; revisit in 01.03. |
 | D-007 | Company, currency, financial year: `config/tex.php` env defaults now → DB settings later | Requirement: must become configurable. |
-| D-008 | Single Docker image (Nginx + PHP-FPM via supervisord) plus compose with MySQL | Simplest for Coolify; queue/scheduler workers added when needed. |
+| D-008 | Single Docker image (Nginx + PHP-FPM via supervisord) no Docker Compose; MySQL runs separately | Simplest for Coolify; queue/scheduler workers added when needed. |
 | D-009 | System font stack, no external font CDN | Offline/LAN friendly, privacy. |
 | D-010 | Docker runtime PHP 8.4; local PHP 8.5 | 8.4 is the reference's production runtime; code is compatible with both. |
 | D-011 | `.npmrc` `ignore-scripts=true` retained from skeleton/reference | Supply-chain safety. |
