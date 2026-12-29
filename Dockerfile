@@ -36,7 +36,7 @@ RUN chmod +x /usr/local/bin/tex-entrypoint
 
 WORKDIR /var/www/html
 
-# Production defaults; variables set in Coolify or docker-compose override them.
+# Production defaults; variables set in Coolify or `docker run -e` override them.
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr

@@ -23,11 +23,11 @@ php artisan serve    # http://localhost:8000
 Or run everything with `composer setup` then `composer dev`.
 
 ## Docker
+One image from the `Dockerfile`; MySQL runs separately.
 ```bash
-cp .env.example .env   # set APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD
-docker compose up -d --build   # http://localhost:8080
+docker build -t tex-erp .
 ```
-Deployment (Coolify): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Running it and deploying with Coolify: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Tests
 Tests need a dedicated MySQL database `tex_erp_test` (see docs/TESTING.md).

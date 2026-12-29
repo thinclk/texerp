@@ -13,7 +13,19 @@ C:\xampp\mysql\bin\mysql.exe -u root -p
 Set `DB_PASSWORD` in `.env`, then `php artisan migrate`. Note: XAMPP ships MariaDB 10.4; prefer MySQL 8.x to match production.
 
 ## Docker (local/staging)
-`cp .env.example .env`, set `APP_KEY` (`php artisan key:generate --show`), `DB_PASSWORD` and, if MySQL is not on the Docker host, `DOCKER_DB_HOST`; then `docker compose up -d --build`. App at `http://localhost:8080`. First boot: `RUN_MIGRATIONS=true`.
+```bash
+docker build -t tex-erp .
+docker run -d --name tex-erp -p 8080:80 \
+  --add-host host.docker.internal:host-gateway \
+  -v tex_storage:/var/www/html/storage \
+  -e APP_KEY='<php artisan key:generate --show>' \
+  -e APP_URL=http://localhost:8080 \
+  -e DB_HOST=host.docker.internal -e DB_DATABASE=tex_erp \
+  -e DB_USERNAME=tex -e DB_PASSWORD='<password>' \
+  -e RUN_MIGRATIONS=true \
+  tex-erp
+```
+App at `http://localhost:8080`. `DB_HOST` is `host.docker.internal` when MySQL runs on the Docker machine; `127.0.0.1` would mean the container itself.
 Image: multi-stage (Composer deps → Vite build → php:8.4-fpm-alpine + Nginx via supervisord). Health check: `GET /up`. Persistent volume: `tex_storage` (`storage/`). MySQL is not part of the stack; run it separately and allow the `DB_USERNAME` user to connect from the container (a `'tex'@'localhost'` grant is not enough).
 
 ## Coolify
