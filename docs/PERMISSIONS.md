@@ -74,3 +74,39 @@ Employee-level actions also enforce the division and department scope. `attendan
 
 ## Workspace visibility (0.6.1)
 No new permission. `hr.dashboard.view` opens the HR overview only. A sub-workspace (Employee Lifecycle, Shifts & Attendance, HR Configuration) appears when the user holds the permission of at least one link in it, so a role with e.g. only `attendance.records.view` now sees Human Resources > Shifts & Attendance without the overview. Each dashboard figure still needs its own permission and follows the division/department scope.
+
+## Leave, Overtime and Payroll (01.10–01.12) — none granted by default
+| Resource | Abilities |
+|---|---|
+| leave.requests | view, create, submit, approve, cancel |
+| leave.self | use |
+| leave.balances | view, manage |
+| leave.types | view, create, update, deactivate |
+| leave.settings | view, update |
+| leave.reports | export |
+| overtime.claims | view, detect, review, submit, approve, cancel |
+| overtime.rules | view, create, update, deactivate |
+| overtime.reports | export |
+| payroll.runs | view, generate, adjust, finalise, reverse, pay |
+| payroll.slips | view |
+| payroll.structures | view, update |
+| payroll.inputs | view, manage, approve |
+| payroll.loans | view, manage |
+| payroll.settings | view, update |
+| payroll.reports | export |
+
+Salary data needs `payroll.*`; holding a report export permission alone shows nothing.
+
+## Dashboard visibility (0.7.0; no new permissions)
+| Figures | Permission |
+|---|---|
+| Employees, workforce, lifecycle charts | `hr.employees.view` |
+| Present, absent, late, attendance charts | `attendance.dashboard.view` |
+| Requires attention | each line its own `attendance.*.view` / `hr.shift-assignments.view` |
+| Leave cards and lists | `leave.requests.view` |
+| Pending overtime | `overtime.claims.view` |
+| Payroll amounts and charts | `payroll.slips.view` |
+| Payroll progress and readiness | `payroll.runs.view` |
+| Advances and loans | `payroll.loans.view` |
+| Setup readiness lines | the view permission of the page each links to |
+All are limited by the viewer's division and department scope (setup readiness is company configuration).

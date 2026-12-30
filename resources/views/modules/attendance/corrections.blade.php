@@ -1,8 +1,12 @@
 @php $at = fn ($d) => $d?->format('j M H:i') ?? '—'; $classes = App\Modules\Attendance\Models\Record::CLASSIFICATIONS; @endphp
 <div>
+    @if ($embedded)
+        <div class="mb-3 flex justify-end">@if ($canCreate)<x-ui.button variant="primary" icon="plus" wire:click="openNew">New correction</x-ui.button>@endif </div>
+    @else
     <x-ui.page-header title="Attendance Corrections" subtitle="Approved corrections are applied on top of the raw check-ins, which never change." :breadcrumbs="$breadcrumbs">
         <x-slot:actions>@if ($canCreate)<x-ui.button variant="primary" icon="plus" wire:click="openNew">New correction</x-ui.button>@endif </x-slot:actions>
     </x-ui.page-header>
+    @endif
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search employees" /></div>

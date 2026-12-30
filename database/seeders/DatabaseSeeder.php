@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             OrganisationSeeder::class,
             HrSeeder::class,
             SchedulingSeeder::class,
+            LeaveSeeder::class,
         ]);
     }
 }

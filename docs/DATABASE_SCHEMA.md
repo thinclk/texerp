@@ -41,4 +41,12 @@ Column-by-column reference, required fields, enums and the rules for populating 
 
 ## Attendance (01.09)
 `hr_attendance_devices`, `hr_attendance_imports`, `hr_attendance_punches` (unique `fingerprint`), `hr_attendance_records` (unique employee + date), `hr_attendance_record_revisions`, `hr_attendance_exceptions` (unique `dedupe_key`), `hr_attendance_corrections`, `hr_attendance_processing_runs`.
-`hr_employee_device_ids` + `attendance_device_id`, `is_active`, `effective_from`, `effective_to`, `active_identifier`; unique is now (`device_label`, `active_identifier`). `hr_working_time_rules` + `deduct_unpaid_breaks`. Migrations `2026_12_25_300000`–`300300`. See docs/ATTENDANCE.md.
+`hr_employee_device_ids` has `attendance_device_id`, `is_active`, `effective_from`, `effective_to`, `active_identifier`; unique is (`device_label`, `active_identifier`). `hr_working_time_rules` has `deduct_unpaid_breaks`; `hr_attendance_records` has `payable_minutes`, `worked_days`, `leave_days`, `paid_leave_days`, `absent_days`. See docs/ATTENDANCE.md.
+
+**No alter migrations:** columns live in the create migration of their table.
+
+## Leave, Overtime, Payroll (01.10–01.12, migrations `2026_12_26_200000`–`400000`)
+`hr_leave_types`, `hr_leave_type_versions`, `hr_leave_requests`, `hr_leave_days`, `hr_leave_transactions` (unique `dedupe_key`); `hr_overtime_rules`, `hr_overtime_claims` (unique employee + date + category), `hr_overtime_events`; `hr_salary_structures` (created with compensation), `hr_salary_structure_lines`, `hr_payroll_statutory_rules`, `hr_payroll_runs`, `hr_payroll_slips` (unique `active_key`), `hr_payroll_slip_lines`, `hr_payroll_slip_allocations`, `hr_payroll_inputs`, `hr_payroll_loans`, `hr_payroll_loan_entries`. `hr_salary_components` has `prorate`; `hr_compensation_assignments` has `salary_structure_id`.
+
+## Existing databases
+There are no alter migrations, and `php artisan migrate` does not add columns to tables that already exist. Back up, then add them with a one-off additive script.

@@ -91,23 +91,15 @@ class AccessScopeTest extends HrTestCase
         $dash = app(HrDashboard::class);
         $figure = fn (array $stats, string $label) => collect($stats)->firstWhere('label', $label)['value'] ?? null;
 
-        $all = $dash->stats($admin);
-        $this->assertSame(2, $figure($all, 'Total employees'));
-        $this->assertSame(1, $figure($all, 'EPF-registered employees'));
-        $this->assertSame(0, $figure($all, 'Non-registered employees'), 'only EXPLICITLY confirmed non-registration counts');
-        $this->assertSame(1, $figure($all, 'EPF status not recorded'));
-        $this->assertSame(2, $figure($all, 'Temporary employees'));
+        $all = $dash->lifecycle($admin);
+        $this->assertSame(2, $figure($all, 'Active employees'));
+        $this->assertSame('Permanent 0 · Temporary 2', collect($all)->firstWhere('label', 'Active employees')['hint']);
 
         $knitOnly = $this->restrictToDivisions($this->hrUser(), 'KNIT');
-        $scoped = $dash->stats($knitOnly);
-        $this->assertSame(1, $figure($scoped, 'Total employees'));
-        $this->assertNull($figure($scoped, 'Garment employees'), 'a division outside the scope is not even listed');
-        $this->assertSame(1, $figure($scoped, 'Socks (Knit) employees'));
-
-        $noEpf = $dash->stats($this->hrUser('hr.epf.view', 'hr.confirmations.view'));
-        $this->assertNull($figure($noEpf, 'EPF-registered employees'));
-        $this->assertNull($figure($noEpf, 'Overdue for confirmation'));
-        $this->assertSame([], $dash->stats($this->userWithPermissions('hr.dashboard.view')), 'no employee permission = no figures');
+        $this->assertSame(1, $figure($dash->lifecycle($knitOnly), 'Active employees'));
+        $this->assertSame(['Socks (Knit)'], array_column($dash->headcountCharts($knitOnly)[0]['items'], 'label'), 'a division outside the scope is not even listed');
+        $this->assertSame([], $dash->lifecycle($this->userWithPermissions('hr.dashboard.view')), 'no employee permission = no figures');
+        $this->assertSame([], $dash->lifecycleCharts($this->userWithPermissions('hr.dashboard.view')));
 
         $breakdown = $dash->departmentBreakdown($knitOnly);
         $this->assertSame(['Knitting'], array_column($breakdown['rows'], 'department'));

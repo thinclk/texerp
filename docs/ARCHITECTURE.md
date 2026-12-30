@@ -78,7 +78,7 @@ The sidebar lists **workspaces** and, one level below them, **sub-workspaces**. 
 - `NavigationRegistry`: `registerWorkspace()`, `register()` (links), `provide($key, stats:, charts:)` (figures from any module); `workspaces()` / `children()` feed the sidebar, `landing()` the dashboard, `trail()` the breadcrumbs (`Navigation\Breadcrumbs::for($key, $tail)`), `activeKey()` the highlight, `accountMenu()` the profile dropdown.
 - Visibility: a link needs `available`, an existing route and its permission. A workspace can be opened when it is `available`, holds a visible link or sub-workspace, and the user has its `permission` if it sets one. A parent is listed when it can be opened or a sub-workspace can; without its own permission its entry leads to the first sub-workspace. Unknown or unavailable = 404, not permitted = 403. Visibility is convenience only; routes and Actions enforce permissions themselves.
 - Providers receive the user, run only for a workspace the user may open, and must apply permission **and access scope per figure** (`HR\Services\HrDashboard`, `Attendance\Services\AttendanceWorkspaceMetrics`). No fictional figures, no placeholder links.
-- HR: `hr` (overview, `hr.dashboard.view`) → `hr-lifecycle`, `hr-time`, `hr-config`; `hr-leave` and `hr-payroll` are reserved with `available: false`. Attendance links register into `hr-time`, its settings into `hr-config`.
+- HR: `hr` (overview, `hr.dashboard.view`) → `hr-lifecycle`, `hr-time`, `hr-config`; `hr-leave` and `hr-payroll` are live; `available: false` still reserves unbuilt areas. Attendance links register into `hr-time`, its settings into `hr-config`.
 
 ### Adding sub-workspaces to a future module (no sidebar code)
 ```php
@@ -103,3 +103,9 @@ Attendance, Overtime and Payroll consume planned schedules only through `HR\Serv
 
 ## Attendance
 The `Attendance` module reads schedules only through `ScheduleResolver`. Calculation is a pure class (`AttendanceCalculator`); persistence and association live in `AttendanceProcessingService`; all event sources share `PunchIngestor`. Actions authorise, so a future API can call them unchanged.
+
+## Leave, Overtime, Payroll, Reporting
+Attendance reads approved leave through `LeaveSource` (bound by Leave) and announces changes with `AttendanceRecordRevised` (Overtime flags affected claims). `App\Support\PeriodLocks` lets Payroll close a period without Attendance, Leave or Overtime depending on it. Reports are registered in `ReportRegistry`.
+
+## Dashboard blocks
+Modules contribute cards (`label`, `value`, `route`, `hint`) and blocks (`bars`, `donut`, `columns`, `line`, `table`, `list`) through `NavigationRegistry::provide()`. `list` blocks with the same title from different modules are shown as one (used for *Setup readiness*). Every provider checks permission and scope itself.

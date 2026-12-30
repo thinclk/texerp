@@ -48,7 +48,7 @@ class PagesTest extends HrTestCase
                 }
             }
         }
-        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Total employees')->assertSee('Employee Lifecycle')->assertSee('HR Configuration');
+        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Active employees')->assertSee('Employee Lifecycle')->assertSee('HR Configuration');
         $this->get(route('core.home'))->assertOk()->assertSee('Human Resources');
     }
 
@@ -66,12 +66,12 @@ class PagesTest extends HrTestCase
         $this->assertSame(['hr-lifecycle'], array_map(fn ($w) => $w->key, app(NavigationRegistry::class)->children('hr', $listOnly)));
     }
 
-    public function test_the_dashboard_shows_the_department_by_employment_type_breakdown(): void
+    public function test_the_lifecycle_dashboard_shows_departments_and_categories(): void
     {
         $admin = $this->hrUser();
         $this->makeEmployee($admin);
         $this->makeEmployee($admin, ['first_name' => 'Two', 'employment_type_id' => $this->type('CONTRACT')->id]);
-        $this->actingAs($admin)->get(route('core.workspaces.show', 'hr-lifecycle'))->assertOk()->assertSee('by department and employment type')->assertSee('Knitting')->assertSee('Contract');
+        $this->actingAs($admin)->get(route('core.workspaces.show', 'hr-lifecycle'))->assertOk()->assertSee('Employees by department')->assertSee('Knitting')->assertSee('Employment category');
     }
 
     public function test_every_hr_page_renders_for_an_authorised_user(): void

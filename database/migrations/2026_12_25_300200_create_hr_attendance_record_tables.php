@@ -37,6 +37,12 @@ return new class extends Migration
             foreach (['elapsed_minutes', 'worked_minutes', 'break_minutes', 'paid_break_minutes', 'unpaid_break_minutes', 'adjusted_minutes', 'late_minutes', 'early_minutes'] as $column) {
                 $table->unsignedInteger($column)->nullable();
             }
+            // Payable regular time and the day fractions that leave and payroll consume.
+            $table->unsignedInteger('payable_minutes')->nullable();
+            $table->decimal('worked_days', 4, 2)->default(0);
+            $table->decimal('leave_days', 4, 2)->default(0);
+            $table->decimal('paid_leave_days', 4, 2)->default(0);
+            $table->decimal('absent_days', 4, 2)->default(0);
             $table->boolean('is_late')->default(false);
             $table->boolean('is_early')->default(false);
             foreach (['ot_before_minutes', 'ot_after_minutes', 'ot_holiday_minutes', 'ot_other_minutes'] as $column) {

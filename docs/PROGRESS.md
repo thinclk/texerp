@@ -1,5 +1,8 @@
 # Progress
 
+## 0.7.0 — HR go-live readiness (30 December 2026): awaiting approval
+Leave (01.10), Overtime (01.11), Payroll (01.12) and central Reports are built; this pass completed the dashboards, administrator security and payroll blockers. **Not ready for live payroll**: see docs/HR_GO_LIVE_READINESS.md, which also lists the test evidence. The sections below are history; where they differ, the readiness document is current (notably the `tex_erp` employee counts).
+
 Last updated: 2026-12-25. Test status: 409 automated tests on MySQL `tex_erp_test`, Pint clean, production build OK. The owner has not yet formally approved Phases 01.02–01.08.
 
 ## Phase 01.01 — Project initialisation: COMPLETE

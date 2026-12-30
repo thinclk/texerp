@@ -10,10 +10,12 @@ use App\Modules\Attendance\Actions\SaveDeviceMapping;
 use App\Modules\Attendance\Models\Device;
 use App\Modules\Attendance\Models\Punch;
 use App\Modules\Attendance\Models\Record;
+use App\Modules\Core\Exceptions\DomainException;
 use App\Modules\Core\Support\PermissionCatalog;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Services\ShiftVersions;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Tests\Feature\HR\SchedulingTestCase;
 
@@ -36,6 +38,16 @@ abstract class AttendanceTestCase extends SchedulingTestCase
         $this->employee = $this->makeEmployee($this->admin);
         $this->assign($this->employee);
         $this->travelToDate('2027-03-15 09:00:00');
+    }
+
+    protected function assertRefused(callable $callback, string $class = DomainException::class): void
+    {
+        try {
+            $callback();
+            $this->fail("Expected {$class}.");
+        } catch (DomainException|AuthorizationException $e) {
+            $this->assertInstanceOf($class, $e);
+        }
     }
 
     protected function travelToDate(string $moment): void

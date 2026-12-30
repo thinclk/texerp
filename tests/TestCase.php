@@ -46,6 +46,9 @@ abstract class TestCase extends BaseTestCase
         // Feature tests must not depend on compiled frontend assets.
         $this->withoutVite();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // Never inherit the developer's .env value in a test run.
+        config(['tex.initial_admin_password' => 'Synthetic-Test-Admin-1!']);
     }
 
     /** A user whose single custom role holds exactly the given permissions. */

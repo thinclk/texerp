@@ -51,6 +51,9 @@ class ScheduleResolver
         $holidays = Holiday::query()->whereBetween('date', [$from, $to])
             ->whereHas('list', fn ($q) => $q->where('is_active', true))->get()->groupBy(fn ($h) => $h->date->toDateString());
         $versions = ShiftTypeVersion::query()->orderBy('effective_from')->get()->groupBy('shift_type_id');
+        // Department and division calendars follow the assignment the employee had ON the date.
+        $history = app(AssignmentHistory::class);
+        $transfers = $history->transfers($ids);
 
         $out = [];
         $end = CarbonImmutable::parse($to);
@@ -58,14 +61,15 @@ class ScheduleResolver
             for ($day = CarbonImmutable::parse($from); $day <= $end; $day = $day->addDay()) {
                 $date = $day->toDateString();
                 $out[$employee->id][$date] = $this->one($employee, $day, $entries->get($employee->id.'|'.$date),
-                    $assignments->get($employee->id, collect()), $calendarAssignments, $calendars, $holidays->get($date, collect()), $versions);
+                    $assignments->get($employee->id, collect()), $calendarAssignments, $calendars, $holidays->get($date, collect()), $versions,
+                    $history->homeOn($employee, $date, $transfers->get($employee->id)));
             }
         }
 
         return $out;
     }
 
-    private function one(Employee $e, CarbonImmutable $day, ?RosterEntry $entry, Collection $assignments, Collection $calendarAssignments, Collection $calendars, Collection $holidays, Collection $versions): ResolvedSchedule
+    private function one(Employee $e, CarbonImmutable $day, ?RosterEntry $entry, Collection $assignments, Collection $calendarAssignments, Collection $calendars, Collection $holidays, Collection $versions, array $home): ResolvedSchedule
     {
         $date = $day->toDateString();
         $covers = fn ($a) => $a->effective_from->toDateString() <= $date && ($a->effective_to === null || $a->effective_to->toDateString() >= $date);
@@ -76,8 +80,8 @@ class ScheduleResolver
         $pick = [
             'employee' => $scoped->first(fn ($a) => $a->scope_type === 'employee' && (int) $a->employee_id === $e->id)?->working_calendar_id,
             'assignment' => $assignment?->working_calendar_id,
-            'department' => $scoped->first(fn ($a) => $a->scope_type === 'department' && (int) $a->department_id === (int) $e->department_id)?->working_calendar_id,
-            'division' => $scoped->first(fn ($a) => $a->scope_type === 'division' && (int) $a->division_id === (int) $e->division_id)?->working_calendar_id,
+            'department' => $scoped->first(fn ($a) => $a->scope_type === 'department' && (int) $a->department_id === (int) $home['department_id'])?->working_calendar_id,
+            'division' => $scoped->first(fn ($a) => $a->scope_type === 'division' && (int) $a->division_id === (int) $home['division_id'])?->working_calendar_id,
             'company' => $calendars->first(fn ($c) => $c->is_default)?->id,
         ];
         $calendarSource = 'none';
@@ -136,6 +140,7 @@ class ScheduleResolver
             overnight: ShiftMath::isOvernight($s['start_time'], $s['end_time']), startsAt: $startsAt, endsAt: $endsAt,
             grossMinutes: $scheduled ? $sum['gross'] : null, paidBreakMinutes: $scheduled ? $sum['paid'] : null, unpaidBreakMinutes: $scheduled ? $sum['unpaid'] : null,
             expectedMinutes: $s['expected_ordinary_minutes'] ?? $s['rule']['expected_ordinary_minutes'] ?? null, rules: $s['rule'], rosterEntryId: $entry?->id,
+            breaks: $scheduled ? array_values($s['breaks']) : [],
         );
     }
 

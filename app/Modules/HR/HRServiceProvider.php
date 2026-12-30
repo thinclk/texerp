@@ -7,6 +7,7 @@ use App\Modules\Core\Navigation\NavigationRegistry;
 use App\Modules\Core\Navigation\NavItem;
 use App\Modules\Core\Navigation\Workspace;
 use App\Modules\HR\Console\ApplyTransfersCommand;
+use App\Modules\HR\Enums\EmploymentStatus;
 use App\Modules\HR\Livewire as Components;
 use App\Modules\HR\Masters\DocumentTypeMaster;
 use App\Modules\HR\Masters\EmployeeGradeMaster;
@@ -35,10 +36,13 @@ use App\Modules\HR\Policies\WorkingCalendarPolicy;
 use App\Modules\HR\Policies\WorkingTimeRulePolicy;
 use App\Modules\HR\Services\EmployeeAccess;
 use App\Modules\HR\Services\HrDashboard;
+use App\Modules\HR\Services\HrReports;
 use App\Modules\HR\Services\HrSettings;
 use App\Modules\HR\Services\NumberingService;
 use App\Modules\Organisation\Masters\Masters;
 use App\Modules\Organisation\Services\AccessScope;
+use App\Modules\Reporting\Support\Report;
+use App\Modules\Reporting\Support\ReportRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -106,6 +110,25 @@ class HRServiceProvider extends ServiceProvider
         $this->app->booted(fn () => $this->app->make(Schedule::class)->command('hr:apply-transfers')->dailyAt('00:10')->withoutOverlapping());
 
         $this->registerNavigation($this->app->make(NavigationRegistry::class));
+        $this->registerReports($this->app->make(ReportRegistry::class));
+    }
+
+    private function registerReports(ReportRegistry $reports): void
+    {
+        $run = fn (string $method) => fn (User $user, array $filters) => app(HrReports::class)->{$method}($user, $filters);
+        $report = fn (string $key, string $name, string $section, string $permission, string $method, array $filters, string $description, int $order, array $statuses = [], int $maxDays = 92) => new Report(
+            $key, $name, 'hr', $section, 'hr', [$permission], 'hr.reports.export', $run($method), $filters, $statuses, $description, $maxDays, $order,
+        );
+        $who = ['division', 'department', 'search'];
+
+        $reports->register(
+            $report('employee-register', 'Employee Register', 'Employee Lifecycle', 'hr.employees.view', 'register', [...$who, 'status'], 'Employees with their organisation details', 10,
+                collect(EmploymentStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all()),
+            $report('headcount', 'Headcount', 'Employee Lifecycle', 'hr.employees.view', 'headcount', $who, 'Active employees by division and department', 20),
+            $report('confirmations-due', 'Confirmations Due', 'Employee Lifecycle', 'hr.confirmations.view', 'confirmationsDue', ['dates', ...$who], 'Temporary employees due for confirmation by the end date', 30),
+            $report('shift-assignments', 'Shift Assignments', 'Shifts & Scheduling', 'hr.shift-assignments.view', 'shiftAssignments', ['dates', ...$who, 'employee'], 'Default shifts in force during a period', 10),
+            $report('roster', 'Shift Roster', 'Shifts & Scheduling', 'hr.roster.view', 'roster', ['dates', ...$who, 'employee'], 'Planned schedule day by day, up to 31 days', 20, maxDays: 31),
+        );
     }
 
     private function registerNavigation(NavigationRegistry $nav): void
@@ -118,12 +141,11 @@ class HRServiceProvider extends ServiceProvider
             new Workspace('hr-lifecycle', 'Employee Lifecycle', 'users', 'Employees, confirmations, transfers, assignments and documents', order: 10, parent: 'hr',
                 sections: ['Employee Management'], stats: fn ($user) => $dash()->lifecycle($user), charts: fn ($user) => $dash()->lifecycleCharts($user)),
             new Workspace('hr-time', 'Shifts & Attendance', 'clock', 'Planned schedules and what was actually recorded', order: 20, parent: 'hr',
-                sections: ['Scheduling', 'Attendance'], stats: fn ($user) => $dash()->scheduling($user)),
-            // Reserved for modules that are not built yet: never listed and not routable.
-            new Workspace('hr-leave', 'Leave & Overtime', 'calendar', order: 30, parent: 'hr', sections: ['Leave', 'Overtime'], available: false),
-            new Workspace('hr-payroll', 'Payroll', 'wallet', order: 40, parent: 'hr', sections: ['Payroll'], available: false),
+                sections: ['Scheduling', 'Attendance']),
+            new Workspace('hr-leave', 'Leave & Overtime', 'calendar', 'Leave requests, balances and overtime approval', order: 30, parent: 'hr', sections: ['Leave', 'Overtime']),
+            new Workspace('hr-payroll', 'Payroll', 'wallet', 'Salary runs, slips, structures and recoveries', order: 40, parent: 'hr', sections: ['Payroll']),
             new Workspace('hr-config', 'HR Configuration', 'cog', 'Types, grades, pay components, numbering and rules', order: 50, parent: 'hr',
-                sections: ['Employment', 'Pay', 'Time & Attendance', 'General']),
+                sections: ['Employment', 'Pay', 'Time & Attendance', 'General'], charts: fn ($user) => $dash()->readiness($user)),
         );
 
         $ws = 'hr-time';

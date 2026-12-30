@@ -12,7 +12,11 @@
 | 01.08 | Shift, scheduling and holiday management (assignments and employment history were delivered in 01.07) | Done — awaiting approval (see docs/SCHEDULING.md) |
 | 01.09 | Attendance management and biometric integration foundation (no physical device connection) | Done — awaiting approval (see docs/ATTENDANCE.md) |
 | 01.09a | HR sub-workspace navigation and dashboards (0.6.1) | Done — awaiting approval. Leave & Overtime and Payroll areas reserved, hidden |
-| Next | Leave management (owner approval required); ZKTeco adapter once device details are supplied | Not started |
+| 01.10 | Leave management | Built — awaiting approval (docs/LEAVE_OVERTIME.md) |
+| 01.11 | Overtime | Built — awaiting approval (docs/LEAVE_OVERTIME.md) |
+| 01.12 | Payroll and central reports | Built — awaiting approval (docs/PAYROLL.md, docs/REPORTS.md) |
+| 0.7.0 | HR go-live readiness | Software complete; company configuration and data outstanding (docs/HR_GO_LIVE_READINESS.md) |
+| Next | Parallel payroll run for January 2027; ZKTeco adapter once device details are supplied | Not started |
 | Later | Data import and export; audit trail review; foundation testing and staging deployment | Pending |
 
 Later phases (order to be confirmed): Inventory, Purchasing, Selling, Manufacturing, Subcontracting, Attendance, Leave, Payroll, Accounting, Assets, Maintenance, Reporting.

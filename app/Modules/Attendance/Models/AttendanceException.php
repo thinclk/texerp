@@ -18,6 +18,7 @@ class AttendanceException extends Model
         'unscheduled' => 'Unscheduled attendance', 'holiday_discrepancy' => 'Holiday-work discrepancy',
         'missing_config' => 'Missing working-time configuration', 'conflicting_shift' => 'Conflicting shift association',
         'division_unresolved' => 'Working division unclear', 'incomplete' => 'Incomplete processing',
+        'unclassified_gap' => 'Unexplained time away', 'leave_conflict' => 'Work on a leave day', 'half_leave_absent' => 'Half-day leave, other half missing',
     ];
 
     public const STATUSES = ['open' => 'Open', 'under_review' => 'Under Review', 'resolved' => 'Resolved', 'dismissed' => 'Dismissed'];

@@ -5,10 +5,11 @@ namespace App\Modules\HR\Services;
 use App\Models\User;
 use App\Modules\HR\Enums\EmploymentCategory;
 use App\Modules\HR\Enums\EmploymentStatus;
+use App\Modules\HR\Models\CalendarAssignment;
 use App\Modules\HR\Models\Employee;
-use App\Modules\HR\Models\Holiday;
-use App\Modules\HR\Models\RosterEntry;
-use App\Modules\HR\Models\ShiftAssignment;
+use App\Modules\HR\Models\HolidayList;
+use App\Modules\HR\Models\ShiftType;
+use App\Modules\HR\Models\WorkingCalendar;
 use App\Modules\Organisation\Models\BusinessDivision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -21,82 +22,43 @@ class HrDashboard
 {
     public function __construct(private readonly HrSettings $settings, private readonly EmployeeAccess $access) {}
 
-    /** Every HR figure the user may see. @return list<array{label: string, value: int, route?: ?string}> */
-    public function stats(User $user): array
-    {
-        if (! $user->can('hr.employees.view')) {
-            return [];
-        }
-        $stats = [...$this->lifecycle($user), ...$this->scheduling($user)];
-        foreach ($this->byDivision($user) as $row) {
-            $stats[] = ['label' => $row['name'].' employees', 'value' => $row['count'], 'route' => 'hr.employees.index'];
-        }
-
-        return $stats;
-    }
-
-    /** The few headline figures of the HR overview. @return list<array{label: string, value: int, route?: ?string}> */
+    /** Active employees, with the employment categories inside the same card. @return list<array<string, mixed>> */
     public function overview(User $user): array
     {
         if (! $user->can('hr.employees.view')) {
             return [];
         }
-        $base = fn (): Builder => Employee::query()->visibleTo($user);
-        $active = fn (): Builder => $base()->where('status', EmploymentStatus::Active->value);
-        $stats = [
-            ['label' => 'Total employees', 'value' => $base()->count(), 'route' => 'hr.employees.index'],
-            ['label' => 'Active employees', 'value' => $active()->count(), 'route' => 'hr.employees.index'],
-        ];
-        if ($user->can('hr.confirmations.view')) {
-            $stats[] = ['label' => 'Pending confirmations', 'value' => $this->approaching($active())->count() + $this->overdue($active())->count(), 'route' => 'hr.confirmations.index'];
-        }
+        $categories = $this->activeByCategory($user);
 
-        return $stats;
+        return [[
+            'label' => 'Active employees', 'value' => array_sum($categories), 'route' => 'hr.employees.index',
+            'hint' => 'Permanent '.$categories[EmploymentCategory::Permanent->value].' · Temporary '.$categories[EmploymentCategory::Temporary->value],
+        ]];
     }
 
-    /** People figures of the Employee Lifecycle workspace. @return list<array{label: string, value: int, route?: ?string}> */
+    /** @return list<array<string, mixed>> */
     public function lifecycle(User $user): array
     {
         if (! $user->can('hr.employees.view')) {
             return [];
         }
-        $base = fn (): Builder => Employee::query()->visibleTo($user);
-        $active = fn (): Builder => $base()->where('status', EmploymentStatus::Active->value);
-        $stats = [
-            ['label' => 'Total employees', 'value' => $base()->count(), 'route' => 'hr.employees.index'],
-            ['label' => 'Active employees', 'value' => $active()->count(), 'route' => 'hr.employees.index'],
-            ['label' => 'Temporary employees', 'value' => $active()->where('employment_category', EmploymentCategory::Temporary->value)->count(), 'route' => 'hr.employees.index'],
-            ['label' => 'Permanent employees', 'value' => $active()->where('employment_category', EmploymentCategory::Permanent->value)->count(), 'route' => 'hr.employees.index'],
-        ];
-        if ($user->can('hr.epf.view')) {
-            $stats[] = ['label' => 'EPF-registered employees', 'value' => $active()->whereHas('epf', fn ($q) => $q->where('status', 'registered'))->count(), 'route' => 'hr.employees.index'];
-            $stats[] = ['label' => 'Non-registered employees', 'value' => $active()->whereHas('epf', fn ($q) => $q->where('status', 'not_registered'))->count(), 'route' => 'hr.employees.index'];
-            $stats[] = ['label' => 'EPF status not recorded', 'value' => $active()->whereDoesntHave('epf')->count(), 'route' => 'hr.employees.index'];
-        }
-        $stats[] = ['label' => 'New joiners this month', 'value' => $base()->whereBetween('date_of_joining', [today()->startOfMonth(), today()->endOfMonth()])->count(), 'route' => 'hr.employees.index'];
-        if ($user->can('hr.confirmations.view')) {
-            $stats[] = ['label' => 'Approaching confirmation', 'value' => $this->approaching($active())->count(), 'route' => 'hr.confirmations.index'];
-            $stats[] = ['label' => 'Overdue for confirmation', 'value' => $this->overdue($active())->count(), 'route' => 'hr.confirmations.index'];
-        }
 
-        return $stats;
+        return [...$this->overview($user), [
+            'label' => 'New hires this month', 'route' => 'hr.employees.index',
+            'value' => Employee::query()->visibleTo($user)->whereDate('date_of_joining', '>=', today()->startOfMonth())
+                ->whereDate('date_of_joining', '<=', today()->endOfMonth())->count(),
+        ]];
     }
 
-    /** @return list<array<string, mixed>> headcount by division and by employment category */
+    /** @return list<array<string, mixed>> */
     public function headcountCharts(User $user): array
     {
         if (! $user->can('hr.employees.view')) {
             return [];
         }
-        $categories = Employee::query()->visibleTo($user)->where('status', EmploymentStatus::Active->value)
-            ->select('employment_category', DB::raw('count(*) as n'))->groupBy('employment_category')->toBase()->pluck('n', 'employment_category');
 
-        return [
-            ['type' => 'bars', 'title' => 'Active employees by division', 'items' => array_map(
-                fn (array $row) => ['label' => $row['name'], 'value' => $row['count']], $this->byDivision($user))],
-            ['type' => 'bars', 'title' => 'Active employees by employment category', 'items' => $categories->isEmpty() ? [] : array_map(
-                fn (EmploymentCategory $c) => ['label' => $c->label(), 'value' => (int) ($categories[$c->value] ?? 0)], EmploymentCategory::cases())],
-        ];
+        return [['type' => 'bars', 'title' => 'Workforce by division', 'items' => array_map(
+            fn (array $row) => ['label' => $row['name'], 'value' => $row['count']], $this->byDivision($user))]];
     }
 
     /** @return list<array<string, mixed>> */
@@ -105,67 +67,57 @@ class HrDashboard
         if (! $user->can('hr.employees.view')) {
             return [];
         }
-        $breakdown = $this->departmentBreakdown($user);
+        $categories = $this->activeByCategory($user);
+        $months = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = today()->startOfMonth()->subMonths($i);
+            // A future date (a notice period still running) is not counted yet.
+            $end = $month->copy()->endOfMonth()->min(today());
+            $count = fn (string $column) => Employee::query()->visibleTo($user)->whereDate($column, '>=', $month)->whereDate($column, '<=', $end)->count();
+            // Departures rely on the last working date recorded when someone is marked as having left.
+            $months[] = ['label' => $month->format('M'), 'values' => [$count('date_of_joining'), $count('last_working_date')]];
+        }
 
         return [
-            ...$this->headcountCharts($user),
-            ['type' => 'table', 'title' => 'Active employees by department and employment type',
-                'columns' => ['Department', ...array_values($breakdown['types']), 'Total'],
-                'rows' => array_map(fn (array $r) => [$r['department'], ...array_map(fn ($id) => $r['counts'][$id] ?? 0, array_keys($breakdown['types'])), $r['total']], $breakdown['rows'])],
-            $this->monthlyChart($user, 'New joiners, last 6 months', 'Joiners', 'date_of_joining'),
-            $this->monthlyChart($user, 'Departures, last 6 months', 'Departures', 'last_working_date'),
+            ['type' => 'donut', 'title' => 'Employment category', 'empty' => 'No active employees.', 'items' => array_map(
+                fn (EmploymentCategory $c) => ['label' => $c->label(), 'value' => $categories[$c->value]], EmploymentCategory::cases())],
+            ['type' => 'bars', 'title' => 'Employees by department', 'items' => array_map(
+                fn (array $r) => ['label' => $r['department'], 'value' => $r['total']], $this->departmentBreakdown($user)['rows'])],
+            ['type' => 'columns', 'title' => 'Joining and departures, last 6 months', 'points' => $months, 'empty' => 'None recorded in this period.',
+                'series' => [['name' => 'Joined', 'tone' => 'brand'], ['name' => 'Left', 'tone' => 'danger']]],
         ];
     }
 
-    /**
-     * Employees per month of a date column. A future date (a notice period still running) is not counted.
-     * Departures rely on the last working date that is recorded when someone is marked as having left.
-     *
-     * @return array<string, mixed>
-     */
-    private function monthlyChart(User $user, string $title, string $series, string $column): array
+    /** Whether the scheduling set-up payroll and attendance depend on exists. @return list<array<string, mixed>> */
+    public function readiness(User $user): array
     {
-        $points = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = today()->startOfMonth()->subMonths($i);
-            $end = $month->copy()->endOfMonth()->min(today());
-            $count = Employee::query()->visibleTo($user)->whereDate($column, '>=', $month)->whereDate($column, '<=', $end)->count();
-            $points[] = ['label' => $month->format('M'), 'values' => [$count]];
+        $items = [];
+        $item = function (string $label, bool $ready, string $route, string $missing = 'Not set up') use (&$items) {
+            $items[] = ['label' => $label, 'value' => $ready ? 'Ready' : $missing, 'route' => $route, 'tone' => $ready ? 'success' : 'warning'];
+        };
+        if ($user->can('hr.shift-types.view')) {
+            $item('Shift types', ShiftType::query()->where('is_active', true)->exists(), 'hr.shift-types.index');
         }
-
-        return ['type' => 'columns', 'title' => $title, 'series' => [['name' => $series, 'tone' => 'brand']], 'points' => $points, 'empty' => 'None recorded in this period.'];
-    }
-
-    /**
-     * What is PLANNED, never who attended.
-     *
-     * @return list<array{label: string, value: int, route: string}>
-     */
-    public function scheduling(User $user): array
-    {
-        $stats = [];
-        $active = fn (): Builder => Employee::query()->visibleTo($user)->where('status', EmploymentStatus::Active->value);
-        $visibleIds = fn () => Employee::query()->visibleTo($user)->select('hr_employees.id');
-        if ($user->can('hr.shift-assignments.view')) {
-            $today = today()->toDateString();
-            $assigned = $active()->whereIn('hr_employees.id', ShiftAssignment::query()->overlapping($today, $today)->select('employee_id'))->count();
-            $stats[] = ['label' => 'With a shift assigned', 'value' => $assigned, 'route' => 'hr.shift-assignments.index'];
-            $stats[] = ['label' => 'Without a shift', 'value' => $active()->count() - $assigned, 'route' => 'hr.shift-assignments.index'];
-        }
-        if ($user->can('hr.roster.view')) {
-            $today = today()->toDateString();
-            $schedules = app(ScheduleResolver::class)->resolveRange($active()->get(), $today, $today);
-            $stats[] = ['label' => 'Scheduled to work today', 'value' => collect($schedules)->filter(fn ($d) => $d[$today]->isScheduled())->count(), 'route' => 'hr.roster.index'];
-            $upcoming = fn () => RosterEntry::query()->active()->whereIn('employee_id', $visibleIds())->whereDate('date', '>=', today());
-            $stats[] = ['label' => 'Upcoming shift overrides', 'value' => $upcoming()->where('is_holiday_work', false)->count(), 'route' => 'hr.roster.index'];
-            $stats[] = ['label' => 'Upcoming holiday work', 'value' => $upcoming()->where('is_holiday_work', true)->count(), 'route' => 'hr.roster.index'];
+        if ($user->can('hr.working-calendars.view')) {
+            $item('Company default working calendar', WorkingCalendar::query()->where('is_default', true)->where('is_active', true)->exists()
+                || CalendarAssignment::query()->exists(), 'hr.working-calendars.index');
         }
         if ($user->can('hr.holiday-lists.view')) {
-            $stats[] = ['label' => 'Holidays in the next 30 days', 'value' => Holiday::query()->whereIn('type', ['public', 'company'])
-                ->whereBetween('date', [today(), today()->addDays(30)])->whereHas('list', fn ($q) => $q->where('is_active', true))->distinct()->count('date'), 'route' => 'hr.holiday-lists.index'];
+            $year = today()->addMonth()->year;
+            $item("Holidays entered for {$year}", HolidayList::query()->where('is_active', true)
+                ->whereHas('holidays', fn ($q) => $q->whereIn('type', ['public', 'company'])->whereYear('date', $year))->exists(), 'hr.holiday-lists.index', 'None entered');
         }
 
-        return $stats;
+        return $items ? [['type' => 'list', 'title' => 'Setup readiness', 'items' => $items]] : [];
+    }
+
+    /** @return array<string, int> category value => active employees */
+    private function activeByCategory(User $user): array
+    {
+        $counts = Employee::query()->visibleTo($user)->where('status', EmploymentStatus::Active->value)
+            ->select('employment_category', DB::raw('count(*) as n'))->groupBy('employment_category')->toBase()->pluck('n', 'employment_category');
+
+        return collect(EmploymentCategory::cases())->mapWithKeys(fn (EmploymentCategory $c) => [$c->value => (int) ($counts[$c->value] ?? 0)])->all();
     }
 
     /** Temporary employees due within the reminder period (today inclusive). */

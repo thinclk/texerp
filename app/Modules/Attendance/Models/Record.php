@@ -19,6 +19,7 @@ class Record extends Model
         'present' => 'Present', 'absent' => 'Absent', 'half_day' => 'Half Day', 'weekly_off' => 'Weekly Off',
         'public_holiday' => 'Public Holiday', 'company_holiday' => 'Company Holiday', 'rest_day' => 'Scheduled Rest Day',
         'holiday_worked' => 'Holiday Worked', 'unscheduled_work' => 'Unscheduled Work', 'not_employed' => 'Not Employed', 'pending' => 'Pending',
+        'paid_leave' => 'Paid Leave', 'unpaid_leave' => 'Unpaid Leave', 'half_day_leave' => 'Half-Day Leave',
     ];
 
     public const PROCESSING = ['processed' => 'Processed', 'pending' => 'Awaiting data', 'needs_config' => 'Needs configuration'];
@@ -41,6 +42,23 @@ class Record extends Model
     public function isVerified(): bool
     {
         return $this->review_status === 'verified';
+    }
+
+    /** Why payroll may not use this day yet; null = ready. Missing policy is never assumed. */
+    public function payrollBlocker(): ?string
+    {
+        if (! $this->isVerified()) {
+            return 'not verified';
+        }
+        if ($this->classification === 'pending') {
+            return 'still pending';
+        }
+        $rules = $this->snapshot['rules'] ?? [];
+        $decidedByTime = $this->schedule_status === 'working' && in_array($this->classification, ['present', 'half_day', 'absent'], true)
+            && $this->first_in !== null && ! ($this->snapshot['classified_by_correction'] ?? false);
+
+        return $decidedByTime && ! isset($rules['full_day_minutes']) && ! isset($rules['half_day_minutes']) && ! isset($rules['absent_below_minutes'])
+            ? 'attendance thresholds are not configured' : null;
     }
 
     public function classificationLabel(): string

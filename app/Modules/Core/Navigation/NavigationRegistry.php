@@ -127,9 +127,25 @@ class NavigationRegistry
             'shortcuts' => $links->filter(fn (NavItem $i) => $i->shortcut)->sortBy('order')->values()->all(),
             'sections' => array_filter($sections),
             'stats' => $collect('stats'),
-            'charts' => $collect('charts'),
+            'charts' => $this->mergeLists($collect('charts')),
             'children' => $this->children($workspace->key, $user),
         ];
+    }
+
+    /** Several modules may contribute rows to one list (same title); they are shown as one block. */
+    private function mergeLists(array $charts): array
+    {
+        $out = [];
+        foreach ($charts as $i => $chart) {
+            $key = $chart['type'] === 'list' ? 'list:'.$chart['title'] : $i;
+            if (isset($out[$key])) {
+                array_push($out[$key]['items'], ...$chart['items']);
+            } else {
+                $out[$key] = $chart;
+            }
+        }
+
+        return array_values($out);
     }
 
     /** @return list<NavItem> account-menu entries (profile, password, appearance, sign out) */

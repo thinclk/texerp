@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — HR go-live readiness
+- Schema: columns live in the create migrations; there is no upgrade (alter) migration. A database created from older migrations must be patched by a one-off script after a backup.
+- Security: `SuperAdminSeeder` no longer has a fixed password. It uses `TEX_ADMIN_PASSWORD` (strict policy) or prints a one-time password; first sign-in still forces a change. Existing accounts are not touched.
+- Dashboards: HR overview, Employee Lifecycle, Shifts & Attendance, Leave & Overtime and Payroll revised; setup readiness on HR Configuration; donut, line and list blocks.
+- Payroll now **blocks** instead of warning or omitting: undecided statutory contributions or income tax, "apply" without an active rule (or "not applicable" with one), undecided late rule, undecided overtime claims, unapproved manual items. Two new settings must be saved before any slip can be finalised.
+- Fixed: generating payroll crashed for an employee without a salary assignment; concurrent finalisation could read a stale loan balance.
+
 ## Initial administrator
 - `SuperAdminSeeder` creates `admin` / `Welcome1` (password change forced at first sign-in); the `TEX_ADMIN_*` settings are removed.
 

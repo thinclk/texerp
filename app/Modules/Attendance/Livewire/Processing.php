@@ -14,6 +14,8 @@ use Livewire\WithPagination;
 
 class Processing extends Component
 {
+    public bool $embedded = false;
+
     use AttendancePage, WithPagination;
 
     /** @var array<string, mixed> */

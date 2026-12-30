@@ -18,9 +18,9 @@ class AttendanceReports
     ];
 
     private const CODES = ['present' => 'P', 'absent' => 'A', 'half_day' => 'HD', 'weekly_off' => 'WO', 'public_holiday' => 'PH', 'company_holiday' => 'CH',
-        'rest_day' => 'R', 'holiday_worked' => 'HW', 'unscheduled_work' => 'UW', 'not_employed' => '-', 'pending' => '?'];
+        'rest_day' => 'R', 'paid_leave' => 'PL', 'unpaid_leave' => 'UL', 'half_day_leave' => 'HL', 'holiday_worked' => 'HW', 'unscheduled_work' => 'UW', 'not_employed' => '-', 'pending' => '?'];
 
-    public const MATRIX_LEGEND = 'P present, A absent, HD half day, WO weekly off, PH public holiday, CH company holiday, R rest day, HW holiday worked, UW unscheduled work, ? pending, blank = not processed. * = verified.';
+    public const MATRIX_LEGEND = 'P present, A absent, HD half day, WO weekly off, PH public holiday, CH company holiday, R rest day, PL paid leave, UL unpaid leave, HL half-day leave, HW holiday worked, UW unscheduled work, ? pending, blank = not processed. * = verified.';
 
     /**
      * @param  array{from: string, to: string, division_id?: mixed, department_id?: mixed, search?: ?string}  $filters

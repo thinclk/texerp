@@ -17,6 +17,14 @@ use Tests\TestCase;
 
 class SeederTest extends TestCase
 {
+    private const PASSWORD = 'Synthetic-Admin-Pass-1!';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['tex.initial_admin_password' => self::PASSWORD]);
+    }
+
     public function test_initial_administrator_is_created_securely(): void
     {
         $this->seed(DatabaseSeeder::class);
@@ -25,12 +33,39 @@ class SeederTest extends TestCase
         $this->assertTrue($admin->hasRole('Super Administrator'));
         $this->assertTrue($admin->isActive());
         $this->assertTrue($admin->must_change_password);
-        $this->assertTrue(Hash::check(SuperAdminSeeder::PASSWORD, $admin->password));
-        $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, $admin->getRawOriginal('password'));
+        $this->assertTrue(Hash::check(self::PASSWORD, $admin->password));
+        $this->assertStringNotContainsString(self::PASSWORD, $admin->getRawOriginal('password'));
         $this->assertSame(SuperAdminSeeder::EMAIL, $admin->email);
         // the password never reaches the audit trail
-        $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, AuditLog::all()->toJson());
+        $this->assertStringNotContainsString(self::PASSWORD, AuditLog::all()->toJson());
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.created', 'entity_label' => 'admin']);
+    }
+
+    public function test_without_a_supplied_password_a_one_time_password_is_generated(): void
+    {
+        config(['tex.initial_admin_password' => null]);
+        $this->seed(RoleSeeder::class);
+
+        $this->artisan('db:seed', ['--class' => SuperAdminSeeder::class, '--force' => true])
+            ->expectsOutputToContain('One-time password')->assertSuccessful();
+
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $this->assertTrue($admin->must_change_password);
+        $this->assertFalse(Hash::check('Welcome1', $admin->password));
+    }
+
+    public function test_a_weak_supplied_password_is_refused(): void
+    {
+        config(['tex.initial_admin_password' => 'Welcome1']);
+        $this->seed(RoleSeeder::class);
+
+        try {
+            $this->seed(SuperAdminSeeder::class);
+            $this->fail('expected failure');
+        } catch (RuntimeException $e) {
+            $this->assertStringNotContainsString('Welcome1', $e->getMessage());
+        }
+        $this->assertSame(0, User::count());
     }
 
     public function test_seeding_is_idempotent_and_never_resets_the_admin_password(): void
@@ -58,7 +93,7 @@ class SeederTest extends TestCase
             $this->seed(SuperAdminSeeder::class);
             $this->fail('expected failure');
         } catch (RuntimeException $e) {
-            $this->assertStringNotContainsString(SuperAdminSeeder::PASSWORD, $e->getMessage());
+            $this->assertStringNotContainsString(self::PASSWORD, $e->getMessage());
         }
 
         $this->assertFalse($existing->refresh()->hasRole('Super Administrator'));

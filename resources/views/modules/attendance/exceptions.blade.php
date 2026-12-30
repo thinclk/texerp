@@ -1,5 +1,7 @@
 <div>
+    @unless ($embedded)
     <x-ui.page-header title="Attendance Exceptions" subtitle="Reviewing an exception never changes check-ins or attendance figures." :breadcrumbs="$breadcrumbs" />
+    @endunless
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search employees" /></div>
