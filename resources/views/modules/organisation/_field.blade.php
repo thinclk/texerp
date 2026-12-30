@@ -8,7 +8,7 @@
 @else
     <x-form.field :label="$field['label']" :name="$path" :required="$required" :hint="$field['hint'] ?? null" class="{{ ($field['wide'] ?? false) ? 'sm:col-span-2' : '' }}">
         @if ($field['type'] === 'select')
-            <x-form.select :name="$path" wire:model="{{ $path }}" :disabled="$disabled">
+            <x-form.select :name="$path" :create="$name === 'parent_id' ? $m::key() : App\Support\CreateLink::keyFor($name)" wire:model="{{ $path }}" :disabled="$disabled">
                 <option value="">{{ $required ? 'Select…' : '—' }}</option>
                 @foreach ($options[$name] ?? [] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
             </x-form.select>

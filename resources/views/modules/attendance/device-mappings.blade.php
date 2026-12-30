@@ -2,7 +2,7 @@
     <x-ui.card title="Employee identifiers on this device" :padding="false">
         @if ($canMap)
             <div class="grid gap-3 border-b border-line p-3 text-sm sm:grid-cols-4">
-                <x-form.field label="Employee" name="form.employee_id" required><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+                <x-form.field label="Employee" name="form.employee_id" required><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
                 <x-form.field label="Device identifier" name="form.identifier" required><x-form.input name="form.identifier" wire:model="form.identifier" autocomplete="off" /></x-form.field>
                 <x-form.field label="Valid from (optional)" name="form.effective_from"><x-form.input name="form.effective_from" type="date" wire:model="form.effective_from" /></x-form.field>
                 <div class="self-end"><x-ui.button icon="plus" wire:click="add" loading="add">Map</x-ui.button></div>

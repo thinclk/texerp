@@ -27,7 +27,7 @@
 
     <x-ui.modal :show="$issuing" title="New advance or loan" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Type" name="form.type" required><x-form.select name="form.type" wire:model="form.type">@foreach (App\Modules\Payroll\Models\Loan::TYPES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Amount" name="form.principal" required><x-form.input name="form.principal" type="number" step="0.01" wire:model="form.principal" /></x-form.field>
             <x-form.field label="Instalment each period" name="form.installment" required><x-form.input name="form.installment" type="number" step="0.01" wire:model="form.installment" /></x-form.field>

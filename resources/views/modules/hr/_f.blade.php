@@ -3,12 +3,12 @@
 <x-form.field :label="$label" :name="$path" :required="$required ?? false" :hint="$hint ?? null" class="{{ ($wide ?? false) ? 'sm:col-span-2' : '' }}">
     @if ($type === 'select')
         @if ($live)
-            <x-form.select :name="$path" wire:model.live="{{ $path }}" :disabled="$disabled">
+            <x-form.select :name="$path" :create="App\Support\CreateLink::keyFor($path)" wire:model.live="{{ $path }}" :disabled="$disabled">
                 <option value="">{{ $blank ?? (($required ?? false) ? 'Select…' : '—') }}</option>
                 @foreach ($options as $value => $text)<option value="{{ $value }}">{{ $text }}</option>@endforeach
             </x-form.select>
         @else
-            <x-form.select :name="$path" wire:model="{{ $path }}" :disabled="$disabled">
+            <x-form.select :name="$path" :create="App\Support\CreateLink::keyFor($path)" wire:model="{{ $path }}" :disabled="$disabled">
                 <option value="">{{ $blank ?? (($required ?? false) ? 'Select…' : '—') }}</option>
                 @foreach ($options as $value => $text)<option value="{{ $value }}">{{ $text }}</option>@endforeach
             </x-form.select>

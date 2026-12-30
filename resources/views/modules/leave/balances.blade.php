@@ -62,8 +62,8 @@
 
     <x-ui.modal :show="$recording" title="New balance entry" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($choices as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
-            <x-form.field label="Leave type" name="form.leave_type_id" required><x-form.select name="form.leave_type_id" wire:model="form.leave_type_id"><option value="">Select…</option>@foreach ($types as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($choices as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Leave type" name="form.leave_type_id" required><x-form.select create="leave-types" name="form.leave_type_id" wire:model="form.leave_type_id"><option value="">Select…</option>@foreach ($types as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Leave year" name="form.leave_year" required><x-form.input name="form.leave_year" type="number" wire:model="form.leave_year" /></x-form.field>
             <x-form.field label="Entry" name="form.entry_type" required><x-form.select name="form.entry_type" wire:model="form.entry_type"><option value="opening">Opening balance</option><option value="allocation">Allocation</option><option value="adjustment">Adjustment</option></x-form.select></x-form.field>
             <x-form.field label="Days" name="form.days" required hint="Negative only for an adjustment."><x-form.input name="form.days" type="number" step="0.5" wire:model="form.days" /></x-form.field>

@@ -37,7 +37,7 @@
 
     <x-ui.modal :show="$creating" title="New correction request" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Attendance date" name="form.date" required hint="For a night shift, the date it starts."><x-form.input name="form.date" type="date" wire:model="form.date" /></x-form.field>
             <x-form.field label="Correction type" name="form.type" required><x-form.select name="form.type" wire:model.live="form.type">@foreach (App\Modules\Attendance\Models\Correction::TYPES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</x-form.select></x-form.field>
             @if (($form['type'] ?? 'times') === 'times')

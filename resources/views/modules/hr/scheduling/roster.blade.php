@@ -85,7 +85,7 @@
                 <div class="space-y-3 border-t border-line pt-3">
                     @if ($s->holidayType)<p class="text-warning">This is a {{ strtolower($s->statusLabel() === 'Holiday work' ? 'non-working day' : $s->statusLabel()) }}. Choosing a shift schedules holiday work; the day stays classified as it is.</p>@endif
                     <x-form.field label="Schedule" name="form.kind"><x-form.select name="form.kind" wire:model.live="form.kind"><option value="shift">Work a shift</option><option value="rest">Rest day</option></x-form.select></x-form.field>
-                    @if (($form['kind'] ?? '') === 'shift')<x-form.field label="Shift" name="form.shift_type_id" required><x-form.select name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>@endif
+                    @if (($form['kind'] ?? '') === 'shift')<x-form.field label="Shift" name="form.shift_type_id" required><x-form.select create="shift-types" name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>@endif
                     <x-form.field label="Reason" name="form.reason" required><x-form.input name="form.reason" wire:model="form.reason" /></x-form.field>
                     <x-form.field label="Notes (optional)" name="form.notes"><x-form.input name="form.notes" wire:model="form.notes" /></x-form.field>
                     <x-form.error name="form.dates" />
@@ -109,7 +109,7 @@
     <x-ui.modal :show="$modal === 'schedule'" title="Schedule selected employees" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
             <x-form.field label="Schedule" name="form.kind"><x-form.select name="form.kind" wire:model.live="form.kind"><option value="shift">Work a shift</option><option value="rest">Rest day</option></x-form.select></x-form.field>
-            @if (($form['kind'] ?? '') === 'shift')<x-form.field label="Shift" name="form.shift_type_id" required><x-form.select name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>@else<div></div>@endif
+            @if (($form['kind'] ?? '') === 'shift')<x-form.field label="Shift" name="form.shift_type_id" required><x-form.select create="shift-types" name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>@else<div></div>@endif
             <x-form.field label="From" name="form.from" required><x-form.input name="form.from" type="date" wire:model="form.from" /></x-form.field>
             <x-form.field label="To" name="form.to" required><x-form.input name="form.to" type="date" wire:model="form.to" /></x-form.field>
             <fieldset class="sm:col-span-2"><legend class="mb-1 text-xs font-medium">On these weekdays</legend>

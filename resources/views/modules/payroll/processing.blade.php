@@ -63,11 +63,11 @@
 
     <x-ui.modal :show="$adding" title="New earning, deduction or quantity" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Date" name="form.date" required hint="Decides the payroll period."><x-form.input name="form.date" type="date" wire:model="form.date" /></x-form.field>
             <x-form.field label="Kind" name="form.kind" required><x-form.select name="form.kind" wire:model.live="form.kind">@foreach (App\Modules\Payroll\Models\PayrollInput::KINDS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</x-form.select></x-form.field>
             @if (in_array($form['kind'] ?? '', ['earning', 'deduction'], true))
-                <x-form.field label="Component" name="form.salary_component_id" required class="sm:col-span-2"><x-form.select name="form.salary_component_id" wire:model="form.salary_component_id"><option value="">Select…</option>@foreach ($components->where('classification', $form['kind']) as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</x-form.select></x-form.field>
+                <x-form.field label="Component" name="form.salary_component_id" required class="sm:col-span-2"><x-form.select create="salary-components" name="form.salary_component_id" wire:model="form.salary_component_id"><option value="">Select…</option>@foreach ($components->where('classification', $form['kind']) as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</x-form.select></x-form.field>
             @endif
             @if (($form['kind'] ?? '') === 'piece')
                 <x-form.field label="Quantity" name="form.quantity" required><x-form.input name="form.quantity" type="number" step="0.001" wire:model="form.quantity" /></x-form.field>

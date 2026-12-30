@@ -30,8 +30,8 @@
 
     <x-ui.modal :show="$creating" title="New leave request" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
-            <x-form.field label="Leave type" name="form.leave_type_id" required class="sm:col-span-2"><x-form.select name="form.leave_type_id" wire:model="form.leave_type_id"><option value="">Select…</option>@foreach ($types as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Leave type" name="form.leave_type_id" required class="sm:col-span-2"><x-form.select create="leave-types" name="form.leave_type_id" wire:model="form.leave_type_id"><option value="">Select…</option>@foreach ($types as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="From" name="form.from_date" required><x-form.input name="form.from_date" type="date" wire:model="form.from_date" /></x-form.field>
             <x-form.field label="To (optional)" name="form.to_date" hint="Leave empty for one day."><x-form.input name="form.to_date" type="date" wire:model="form.to_date" /></x-form.field>
             <x-form.field label="Half day (optional)" name="form.half" class="sm:col-span-2"><x-form.select name="form.half" wire:model="form.half"><option value="">Full day</option>@foreach (App\Modules\Leave\Models\LeaveRequest::HALVES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</x-form.select></x-form.field>
