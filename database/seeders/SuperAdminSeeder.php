@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\Role;
 use App\Modules\Core\Services\AuditLogger;
-use App\Modules\Core\Support\PasswordRules;
 use App\Modules\Core\Support\UserRules;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -14,13 +13,8 @@ use Illuminate\Support\Facades\Validator;
 use RuntimeException;
 
 /**
- * Creates the FIRST Super Administrator. No password is written in the repository:
- *
- *  - TEX_ADMIN_PASSWORD supplies it (it must meet the strict policy), otherwise
- *    a random one is generated and printed once on the console;
- *  - either way it must be changed at first sign-in;
- *  - does nothing if a Super Administrator already exists (safe to re-run),
- *    and never resets a password or promotes an existing account.
+ * Creates the first Super Administrator: admin / Welcome1, to be changed at first sign-in.
+ * Does nothing if a Super Administrator already exists, and never resets or promotes an account.
  */
 class SuperAdminSeeder extends Seeder
 {
@@ -29,6 +23,8 @@ class SuperAdminSeeder extends Seeder
     public const USERNAME = 'admin';
 
     public const EMAIL = 'admin@example.com';
+
+    public const PASSWORD = 'Welcome1';
 
     public function run(): void
     {
@@ -56,11 +52,9 @@ class SuperAdminSeeder extends Seeder
             );
         }
 
-        [$password, $generated] = $this->password();
-
-        DB::transaction(function () use ($input, $role, $password) {
+        DB::transaction(function () use ($input, $role) {
             $user = new User(['name' => $input['name'], 'username' => $input['username'], 'email' => $input['email']]);
-            $user->password = $password;
+            $user->password = self::PASSWORD;
             $user->status = UserStatus::Active;
             $user->must_change_password = true;
             $user->save();
@@ -74,29 +68,5 @@ class SuperAdminSeeder extends Seeder
         });
 
         $this->command?->info('Initial Super Administrator "'.$input['username'].'" created. The password must be changed at first sign-in.');
-        if ($generated) {
-            $this->command?->warn('One-time password (shown only now, store it safely): '.$password);
-        }
-    }
-
-    /** @return array{0: string, 1: bool} the password and whether it was generated here */
-    private function password(): array
-    {
-        $supplied = (string) config('tex.initial_admin_password');
-
-        if ($supplied !== '') {
-            if (Validator::make(['password' => $supplied], ['password' => PasswordRules::strict()])->fails()) {
-                throw new RuntimeException('TEX_ADMIN_PASSWORD is too weak: use at least 12 characters with upper and lower case letters, a number and a symbol.');
-            }
-
-            return [$supplied, false];
-        }
-
-        // Without a console nobody could ever read a generated password.
-        if ($this->command === null) {
-            throw new RuntimeException('Set TEX_ADMIN_PASSWORD, or run the seeder with php artisan db:seed to receive a generated password.');
-        }
-
-        return [PasswordRules::generate(18).'!'.random_int(0, 9), true];
     }
 }

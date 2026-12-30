@@ -37,7 +37,7 @@ Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were
 - Owner: complete the manual follow-ups listed in the 01.07a completion report (EPF numbers, one salary, one NIC, photographs, an unmatched user link, pay-basis check for the part-time employee).
 - Owner: grant the `hr.*` permissions to roles, create the real employee grades, set the real numbering counters (HR → Numbering Series) and then enter employees (docs/HR.md §11).
 - Owner: ensure `php artisan schedule:run` runs every minute in production so future-dated transfers apply.
-- Owner: remove the `TEX_ADMIN_PASSWORD` line's value from `.env` (it is still set; it is no longer used because a Super Administrator exists).
+- Owner: remove the `TEX_ADMIN_PASSWORD` line from `.env`; nothing reads it.
 - Owner: sign in as the administrator and walk through the new screens (checklist in the Phase 01.05 report).
 - Owner approval of Phases 01.02–01.07 before any further module (Attendance, Leave, Payroll …) begins.
 

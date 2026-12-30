@@ -9,7 +9,7 @@
 | `DemoUserSeeder` | Four synthetic users (`demo.admin`, `demo.hr`, `demo.supervisor`, `demo.employee`). **Explicit only**; refuses to run unless `APP_ENV` is `local` or `testing`. | **No** |
 
 ## First administrator
-`php artisan db:seed` (or `php artisan db:seed --class=SuperAdminSeeder`) creates username `admin`, email `admin@example.com`. The password is `TEX_ADMIN_PASSWORD` if set (at least 12 characters with mixed case, number and symbol), otherwise a random one **printed once**; in a container, read it from the seed output. A change is forced at first sign-in. Remove the variable afterwards. With a cached configuration, set it before `php artisan config:cache`.
+`php artisan db:seed` (or `php artisan db:seed --class=SuperAdminSeeder`) creates username `admin`, email `admin@example.com`. The password is `Welcome1` and must be changed at first sign-in; change it before others can reach the site. Re-seeding never resets an existing administrator.
 
 Behaviour: does nothing if any Super Administrator already exists; never resets an existing password; never promotes an existing account (a taken username/email aborts with an error).
 

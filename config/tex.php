@@ -58,9 +58,6 @@ return [
     // Built-in protected role. Its name is a stable system identifier.
     'super_admin_role' => 'Super Administrator',
 
-    // Password of the FIRST Super Administrator. Empty = a one-time password is generated and printed by the seeder.
-    'initial_admin_password' => env('TEX_ADMIN_PASSWORD'),
-
     // Optional password for DemoUserSeeder (random when empty).
     'demo_password' => env('TEX_DEMO_PASSWORD'),
 

@@ -9,7 +9,7 @@ Recommended: from 1 January record attendance and leave in Tex **in parallel** w
 
 ## 1. Completed implementation
 - Employee, shift, check-in (manual and CSV), attendance processing and verification, leave, overtime, payroll, salary slip and reports (existing; not rebuilt).
-- 0.7.0: no fixed administrator password; revised HR dashboards; new payroll blockers; a lock-order fix for concurrent finalisation; a fix for a crash when an employee had no salary assignment.
+- 0.7.0: revised HR dashboards; new payroll blockers; a lock-order fix for concurrent finalisation; a fix for a crash when an employee had no salary assignment.
 
 ## 2. Automated test results
 Full PHPUnit suite on `tex_erp_test`, 30 December 2026: **475 tests, 475 passed, 2,575 assertions, 0 failures, 0 errors, 0 skipped**, in about 27 minutes (`php artisan test`).
@@ -95,7 +95,7 @@ Attendance days processed before the day-fraction columns were added have zero i
 |---|---|
 | Software workflow | Ready for parallel run |
 | Database | Ready for a clean install; older databases need patching by script |
-| Security | Ready to provision: set `TEX_ADMIN_PASSWORD` or use the printed one-time password. Existing accounts are unchanged; if any still uses the old public password, change it |
+| Security | A new install creates `admin` / `Welcome1`, which is public knowledge to anyone with the code: sign in and change it before the site is reachable by others |
 | Company configuration and data | **Not ready** |
 | Deployment (Docker/Coolify, scheduler `php artisan schedule:run`, backups) | **Not verified** |
 | **Live payroll** | **Not ready** |

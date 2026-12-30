@@ -30,7 +30,7 @@ Human Resources (employee master, transfers, history), Attendance and Leave, Pay
 
 Do these in order; each step uses what the previous ones created.
 
-1. **Sign in as the Super Administrator** (`admin`, with `TEX_ADMIN_PASSWORD` or the one-time password the seeder printed) and change the initial password.
+1. **Sign in as the Super Administrator** (`admin`, password `Welcome1`) and change the initial password.
 2. **Seed the Organisation data once** on a new database: `php artisan db:seed --class=OrganisationSeeder` (safe to repeat). It creates the company, Main Factory, the three divisions, a starting set of sections, departments, designations and cost centres, and the 2026/2027 year. Everything it creates is editable.
 3. **Company** — fill in what is missing (registration number, tax references, address, telephone, email, website, logo). Check currency, time zone and the financial-year rule *before* anything else is built on them: once accounting starts they are locked.
 4. **Financial years** — check 2026/2027 is current; add each following year (2027/2028 …) before its first day. Close a year only when its books are finished.

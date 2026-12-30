@@ -30,4 +30,4 @@ Attendance tests are in `tests/Feature/Attendance` (synthetic employees only). N
 `tests/Feature/Leave`, `tests/Feature/Payroll` (`PayrollTestCase` holds the synthetic month; `PayrollTest` end to end with overtime, leave, advance and contributions; `PayrollScenariosTest` pay types, part periods, history, allocation), `tests/Feature/Reporting`, `tests/Unit/PayrollMathTest`. All rates are test values.
 
 ## Concurrency and seeders (0.7.0)
-`PayrollConcurrencyTest` commits its data and starts two PHP processes (`tests/Support/finalise_payroll.php`), then rebuilds the test database. It needs `proc_open`. `Tests\TestCase` sets `tex.initial_admin_password` so a developer's `.env` never affects tests. The full suite is slow on MySQL under Windows; run targeted files while iterating.
+`PayrollConcurrencyTest` commits its data and starts two PHP processes (`tests/Support/finalise_payroll.php`), then rebuilds the test database. It needs `proc_open`. The full suite is slow on MySQL under Windows; run targeted files while iterating.
