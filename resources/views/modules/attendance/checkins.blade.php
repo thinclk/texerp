@@ -43,7 +43,7 @@
 
     <x-ui.modal :show="$creating" title="Manual check-in">
         <div class="space-y-3">
-            <x-form.field label="Employee" name="form.employee_id" required><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Date and time" name="form.occurred_at" required><x-form.input name="form.occurred_at" type="datetime-local" wire:model="form.occurred_at" /></x-form.field>
             <x-form.field label="Punch type" name="form.punch_type" required><x-form.select name="form.punch_type" wire:model="form.punch_type"><option value="in">IN</option><option value="out">OUT</option><option value="break_out">Break OUT</option><option value="break_in">Break IN</option></x-form.select></x-form.field>
             <x-form.field label="Reason" name="form.reason" required><x-form.input name="form.reason" wire:model="form.reason" /></x-form.field>

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Attendance;
 
 use App\Modules\Attendance\Actions\ChangeCorrectionStatus;
-use App\Modules\Attendance\Actions\ExportAttendanceReport;
 use App\Modules\Attendance\Actions\ReopenAttendance;
 use App\Modules\Attendance\Actions\ReviewException;
 use App\Modules\Attendance\Actions\SaveCorrection;
@@ -12,15 +11,16 @@ use App\Modules\Attendance\Livewire\Checkins;
 use App\Modules\Attendance\Livewire\Corrections;
 use App\Modules\Attendance\Livewire\ImportPage;
 use App\Modules\Attendance\Livewire\Processing;
+use App\Modules\Attendance\Livewire\ProcessingHub;
 use App\Modules\Attendance\Livewire\Records;
-use App\Modules\Attendance\Livewire\Reports;
 use App\Modules\Attendance\Models\AttendanceException;
 use App\Modules\Attendance\Models\Correction;
 use App\Modules\Attendance\Models\Punch;
 use App\Modules\Attendance\Models\Record;
 use App\Modules\Attendance\Services\AttendanceDashboard;
 use App\Modules\Attendance\Services\AttendanceReports;
-use App\Modules\Core\Exceptions\DomainException;
+use App\Modules\Reporting\Actions\ExportReport;
+use App\Modules\Reporting\Livewire\ReportPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
@@ -39,16 +39,6 @@ class WorkflowTest extends AttendanceTestCase
         app(ChangeCorrectionStatus::class)->submit($this->officer, $c);
 
         return $c;
-    }
-
-    private function assertRefused(callable $callback, string $class = DomainException::class): void
-    {
-        try {
-            $callback();
-            $this->fail("Expected {$class}.");
-        } catch (DomainException|AuthorizationException $e) {
-            $this->assertInstanceOf($class, $e);
-        }
     }
 
     public function test_approval_creates_a_revision_without_touching_raw_punches_and_self_approval_is_refused(): void
@@ -157,9 +147,9 @@ class WorkflowTest extends AttendanceTestCase
         $this->processed(self::DATE, ['08:00' => 'in', '18:00' => 'out']);
         $filters = ['from' => self::DATE, 'to' => self::DATE];
 
-        $csv = app(ExportAttendanceReport::class)->execute($this->officer, 'daily', $filters);
+        $csv = app(ExportReport::class)->execute($this->officer, 'attendance-daily', $filters);
         $this->assertStringContainsString("'=HYPERLINK", $csv);
-        $this->assertRefused(fn () => app(ExportAttendanceReport::class)->execute($this->attendanceUser('attendance.reports.export'), 'daily', $filters), AuthorizationException::class);
+        $this->assertRefused(fn () => app(ExportReport::class)->execute($this->attendanceUser('attendance.reports.export'), 'attendance-daily', $filters), AuthorizationException::class);
     }
 
     public function test_dashboard_figures_and_every_report(): void
@@ -183,11 +173,17 @@ class WorkflowTest extends AttendanceTestCase
         $this->actingAs($this->officer)->withSession($this->freshSession());
 
         foreach (['attendance.dashboard', 'attendance.records.index', 'attendance.checkins.index', 'attendance.imports.index', 'attendance.processing.index',
-            'attendance.exceptions.index', 'attendance.corrections.index', 'attendance.reports.index', 'attendance.settings.index', 'attendance.devices.index',
+            'attendance.settings.index', 'attendance.devices.index',
             'attendance.devices.create'] as $route) {
             $this->get(route($route))->assertOk();
         }
         $this->get(route('attendance.records.show', $r))->assertOk()->assertSee('Candidate overtime');
+        foreach (['exceptions', 'corrections'] as $tab) {
+            $this->get(route("attendance.{$tab}.index"))->assertRedirect(route('attendance.processing.index', ['tab' => $tab]));
+        }
+        foreach (array_keys(ProcessingHub::TABS) as $tab) {
+            $this->get(route('attendance.processing.index', ['tab' => $tab]))->assertOk()->assertSee('Verification');
+        }
         $this->get(route('attendance.devices.show', $device))->assertOk()->assertSee('Employee identifiers');
         $this->get(route('core.workspaces.show', 'hr-time'))->assertOk()->assertSee('Attendance Dashboard');
 
@@ -195,7 +191,9 @@ class WorkflowTest extends AttendanceTestCase
         Livewire::test(Corrections::class)->call('openNew')->call('save')->assertHasErrors('form.employee_id');
         Livewire::test(Checkins::class)->call('openNew')->call('save')->assertHasErrors('form.reason');
         Livewire::test(Processing::class)->set('form.from', self::DATE)->set('form.to', self::DATE)->call('preview')->assertHasNoErrors();
-        Livewire::test(Reports::class)->set('type', 'matrix')->call('export')->assertFileDownloaded();
+        $this->get(route('attendance.reports.index', ['type' => 'matrix']))->assertRedirect(route('reports.attendance-matrix'));
+        $this->get(route('reports.attendance-matrix'))->assertOk()->assertSee('P present');
+        Livewire::test(ReportPage::class, ['report' => 'attendance-matrix'])->call('export')->assertFileDownloaded();
         // Livewire prunes uploads older than a day by real file time, so the upload runs on the real clock.
         Carbon::setTestNow();
         CarbonImmutable::setTestNow();
@@ -207,7 +205,7 @@ class WorkflowTest extends AttendanceTestCase
         $this->assertSame(2, Punch::query()->count());
 
         $this->actingAs($this->userWithPermissions('hr.dashboard.view'))->withSession($this->freshSession());
-        foreach (['attendance.dashboard', 'attendance.records.index', 'attendance.reports.index'] as $route) {
+        foreach (['attendance.dashboard', 'attendance.records.index', 'reports.attendance-daily'] as $route) {
             $this->get(route($route))->assertForbidden();
         }
         $this->get(route('hr.dashboard'))->assertDontSee('Daily Attendance');

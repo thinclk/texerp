@@ -25,6 +25,8 @@ return new class extends Migration
             $table->unsignedSmallInteger('absent_below_minutes')->nullable();
             $table->string('punch_method', 30)->nullable();
             $table->string('hours_method', 30)->nullable();
+            // Off by default: an unrecorded break is not assumed to have been taken.
+            $table->boolean('deduct_unpaid_breaks')->default(false);
             $table->boolean('identify_early_overtime')->default(false);
             $table->boolean('identify_late_overtime')->default(false);
             $table->boolean('identify_holiday_overtime')->default(false);

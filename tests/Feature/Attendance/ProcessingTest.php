@@ -33,14 +33,32 @@ class ProcessingTest extends AttendanceTestCase
         $this->assertSame(1, $r->revision);
     }
 
-    public function test_matched_intervals_credit_punched_paid_breaks_without_double_deduction(): void
+    public function test_a_gap_is_a_paid_break_only_in_its_configured_time_or_when_punched_as_one(): void
     {
         $this->configure('DAY', ['hours_method' => 'matched_intervals']);
-        $r = $this->processed(self::DATE, ['08:00' => 'in', '12:00' => 'out', '12:30' => 'in', '18:00' => 'out']);
 
-        $this->assertSame(570, $r->worked_minutes);
-        $this->assertSame(30, $r->break_minutes);
-        $this->assertSame(600, $r->adjusted_minutes); // the punched paid lunch is given back
+        // No break times are configured, so a plain OUT/IN gap is just time away.
+        $r = $this->processed(self::DATE, ['08:00' => 'in', '12:00' => 'out', '12:30' => 'in', '18:00' => 'out']);
+        $this->assertSame([570, 30, 570], [$r->worked_minutes, $r->break_minutes, $r->adjusted_minutes]);
+        $this->assertContains('unclassified_gap', $r->exception_codes);
+
+        // Punched as a break: given back once.
+        $r = $this->processed('2027-03-03', ['08:00' => 'in', '12:00' => 'break_out', '12:30' => 'break_in', '18:00' => 'out']);
+        $this->assertSame([570, 600, 600], [$r->worked_minutes, $r->adjusted_minutes, $r->payable_minutes]);
+        $this->assertNotContains('unclassified_gap', $r->exception_codes);
+    }
+
+    public function test_a_configured_break_time_credits_only_the_overlap_and_payable_time_stays_inside_the_shift(): void
+    {
+        $this->travelToDate('2027-03-01 09:00:00');
+        $this->shift('DAY')->breaks()->where('name', 'Lunch')->update(['start_time' => '12:00', 'end_time' => '12:30']);
+        $this->travelToDate('2027-03-15 09:00:00');
+        $this->configure('DAY', ['hours_method' => 'matched_intervals']);
+
+        // Away 12:00-14:00: thirty minutes are lunch, the other ninety are not.
+        $r = $this->processed(self::DATE, ['07:30' => 'in', '12:00' => 'out', '14:00' => 'in', '19:00' => 'out']);
+        $this->assertSame([570, 600], [$r->worked_minutes, $r->adjusted_minutes]);
+        $this->assertSame(510, $r->payable_minutes); // 08:00-12:00 + 14:00-18:00 + 30 minutes of lunch
     }
 
     public function test_unrecorded_unpaid_breaks_are_deducted_only_when_the_rule_says_so_and_never_twice(): void

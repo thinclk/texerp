@@ -2,17 +2,20 @@
 
 namespace App\Modules\Attendance\Services;
 
+use App\Modules\Attendance\Events\AttendanceRecordRevised;
 use App\Modules\Attendance\Models\AttendanceException;
 use App\Modules\Attendance\Models\Correction;
 use App\Modules\Attendance\Models\Punch;
 use App\Modules\Attendance\Models\Record;
 use App\Modules\Attendance\Models\RecordRevision;
+use App\Modules\Attendance\Support\LeaveSource;
 use App\Modules\HR\Models\Employee;
-use App\Modules\HR\Models\EmployeeTransfer;
 use App\Modules\HR\Models\ShiftType;
 use App\Modules\HR\Models\TemporaryAssignment;
+use App\Modules\HR\Services\AssignmentHistory;
 use App\Modules\HR\Services\ScheduleResolver;
 use App\Modules\HR\Support\ResolvedSchedule;
+use App\Support\PeriodLocks;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +34,8 @@ class AttendanceProcessingService
         private readonly ScheduleResolver $resolver,
         private readonly AttendanceCalculator $calculator,
         private readonly AttendanceSettings $settings,
+        private readonly AssignmentHistory $history,
+        private readonly LeaveSource $leave,
     ) {}
 
     /**
@@ -59,8 +64,8 @@ class AttendanceProcessingService
                 ->whereBetween('date', [$from, $to])->orderBy('reviewed_at')->orderBy('id')->get()
                 ->groupBy(fn ($c) => $c->employee_id.'|'.$c->date->toDateString());
             $temporary = TemporaryAssignment::query()->where('status', 'active')->whereIn('employee_id', $ids)->get()->groupBy('employee_id');
-            $transfers = EmployeeTransfer::query()->where('status', 'applied')->whereIn('employee_id', $ids)
-                ->orderBy('effective_date')->orderBy('id')->get()->groupBy('employee_id');
+            $transfers = $this->history->transfers($ids);
+            $leave = $this->leave->between($ids, $from, $to);
             $existing = Record::query()->whereIn('employee_id', $ids)->whereBetween('date', [$from, $to])->get()
                 ->keyBy(fn ($r) => $r->employee_id.'|'.$r->date->toDateString());
 
@@ -77,7 +82,8 @@ class AttendanceProcessingService
                         $out = $outside[$date] ?? [];
                         $both = $conflicting[$date] ?? [];
                         $fix = $corrections->get($key);
-                        $none = ! $in && ! $out && ! $both && ! $fix;
+                        $onLeave = $leave[$employee->id][$date] ?? [];
+                        $none = ! $in && ! $out && ! $both && ! $fix && ! $onLeave;
 
                         // Nothing to say yet: the future, a shift whose window has not opened, or no employment.
                         $opens = $s->isScheduled() ? $s->checkInOpensAt() : $day;
@@ -104,12 +110,14 @@ class AttendanceProcessingService
                             'schedule' => $s, 'rules' => $rules, 'punches' => $in, 'outside' => $out, 'conflicting' => $both,
                             'correction' => $fix ? $this->merge($fix) : null,
                             'closed' => $now->gt($s->isScheduled() ? $s->checkOutClosesAt() : $day->endOfDay()),
-                            'dataComplete' => $completeThrough !== null && $date <= $completeThrough,
+                            // A night shift ends the next day, so that day's files must be loaded too.
+                            'dataComplete' => $completeThrough !== null && ($s->isScheduled() ? $s->checkOutClosesAt()->toDateString() : $date) <= $completeThrough,
+                            'leave' => $onLeave,
                             'holidays' => [$date => $s->holidayType, $day->addDay()->toDateString() => $days[$day->addDay()->toDateString()]->holidayType],
                             'duplicateSeconds' => $duplicateSeconds,
                         ]);
 
-                        $home = $this->homeOn($employee, $date, $transfers->get($employee->id, collect()));
+                        $home = $this->history->homeOn($employee, $date, $transfers->get($employee->id));
                         [$work, $unclear] = $this->workedIn($home, $s, $day, $temporary->get($employee->id, collect()));
                         $unclear && $calc['exceptions']['division_unresolved'] = ['warning', 'A temporary assignment covers only part of the shift; confirm the working division.'];
 
@@ -187,18 +195,6 @@ class AttendanceProcessingService
         return $out;
     }
 
-    /** The home assignment as it was on $date, reconstructed from transfers applied afterwards. */
-    private function homeOn(Employee $employee, string $date, Collection $transfers): array
-    {
-        $next = $transfers->first(fn ($t) => $t->effective_date->toDateString() > $date);
-
-        return [
-            'location_id' => $next ? $next->from_location_id : $employee->location_id,
-            'division_id' => ($next?->from_division_id) ?? $employee->division_id,
-            'department_id' => ($next?->from_department_id) ?? $employee->department_id,
-        ];
-    }
-
     /** @return array{0: array{0: ?int, 1: ?int}, 1: bool} [work division, work department], undeterminable */
     private function workedIn(array $home, ResolvedSchedule $s, CarbonImmutable $day, Collection $assignments): array
     {
@@ -240,7 +236,8 @@ class AttendanceProcessingService
     {
         return DB::transaction(function () use ($employeeId, $date, $values, $exceptions, $userId) {
             $record = Record::query()->where('employee_id', $employeeId)->whereDate('date', $date)->lockForUpdate()->first();
-            if ($record?->isVerified()) {
+            // Verified days and days inside a finalised payroll period are left alone.
+            if ($record?->isVerified() || app(PeriodLocks::class)->reason($employeeId, $date, $date)) {
                 return 'locked';
             }
             $state = ! $record ? 'created' : ($record->result_hash === $values['result_hash'] ? 'unchanged' : 'updated');
@@ -272,6 +269,7 @@ class AttendanceProcessingService
                 + ['exception_codes' => $record->exception_codes, 'snapshot' => $record->snapshot],
             'created_by' => $userId,
         ]);
+        event(new AttendanceRecordRevised($record, $event));
     }
 
     /** New problems open, vanished ones resolve themselves, human decisions stand while the facts are unchanged. */

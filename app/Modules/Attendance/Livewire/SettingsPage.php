@@ -36,7 +36,7 @@ class SettingsPage extends Component
 
         return view('modules.attendance.settings', [
             'canUpdate' => auth()->user()->can('attendance.settings.update'),
-            'breadcrumbs' => $this->breadcrumbs('Attendance Settings', 'hr-config'),
+            'breadcrumbs' => $this->breadcrumbs('Attendance Settings'),
         ])->title('Attendance Settings');
     }
 }

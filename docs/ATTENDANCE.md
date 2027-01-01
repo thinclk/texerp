@@ -91,7 +91,7 @@ Scoped figures per date; metrics overlap and an IN without an OUT does not mean 
 5. Import, process, review, then confirm data completeness.
 
 ## 12. Limitations
-* No direct device connection, scheduled processing or leave integration.
+* No direct device connection or scheduled processing.
 * Department/division calendars resolve from the employee's current assignment until a day is processed (see SCHEDULING.md §7).
 * Unpaid break deduction uses the scheduled duration, not break times.
 * Punched-out time of any reason is credited up to the paid break total.

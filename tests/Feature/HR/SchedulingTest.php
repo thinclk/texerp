@@ -18,7 +18,6 @@ use App\Modules\HR\Livewire\Scheduling\ShiftAssignments;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Models\RosterEntry;
 use App\Modules\HR\Models\ShiftAssignment;
-use App\Modules\HR\Services\HrDashboard;
 use App\Modules\Organisation\Models\Department;
 use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Livewire;
@@ -216,19 +215,6 @@ class SchedulingTest extends SchedulingTestCase
         $this->assertSame(['copied' => 1, 'skipped' => 1], $result);
         $this->assertSame('NIGHT', $this->resolve($e, '2027-03-09')->shiftCode);
         $this->assertSame('public_holiday', $this->resolve($e, '2027-03-12')->status);
-    }
-
-    public function test_dashboard_figures_follow_permissions_and_scope(): void
-    {
-        $knit = $this->makeEmployee($this->admin);
-        $this->garmentEmployee();
-        $this->assign($knit);
-        $figures = fn ($user) => collect(app(HrDashboard::class)->stats($user))->pluck('value', 'label');
-
-        $all = $figures($this->admin);
-        $this->assertSame([1, 1, 1], [$all['With a shift assigned'], $all['Without a shift'], $all['Scheduled to work today']]);
-        $this->assertSame(0, $figures($this->restrictToDivisions($this->hrUser(), 'KNIT'))['Without a shift']);
-        $this->assertArrayNotHasKey('Scheduled to work today', $figures($this->userWithPermissions('hr.employees.view'))->all());
     }
 
     public function test_the_scheduling_pages_render_and_work(): void

@@ -23,3 +23,6 @@ Dashboard components in `resources/views/components/workspace/`: `header`, `stat
 
 ### Charts (`x-workspace.chart`)
 `bars` (one series, horizontal, value labels), `columns` (1+ series, grouped or `stacked`, legend for 2+, hover text and a "View as table" fallback), `table`. Colours are tokens: `brand`; `context` (muted grey) for the comparison series such as "Scheduled"; `success` / `warning` / `danger` only for states. Do not pair `brand` with `accent` as two categories (too close in dark mode). One axis; `empty` text when there is nothing to draw.
+
+### 0.7.0 additions
+`donut` (parts of a whole, total in the centre, legend with values), `line` (trend with a table view) and `list` (label and value, status dot, link). Categorical colours `series-1`…`series-6` are theme tokens in `app.css`, validated for colour-blind separation; status colours (success, warning, danger) keep their meaning. `x-workspace.stat` takes a `hint`.

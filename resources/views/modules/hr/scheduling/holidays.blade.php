@@ -62,7 +62,7 @@
             <x-form.field label="Date" name="form.date" required><x-form.input name="form.date" type="date" wire:model="form.date" /></x-form.field>
             <x-form.field label="Description" name="form.description" required><x-form.input name="form.description" wire:model="form.description" /></x-form.field>
             <x-form.field label="Type" name="form.type" required><x-form.select name="form.type" wire:model="form.type">@foreach ($types as $v => $t)<option value="{{ $v }}">{{ $t }}</option>@endforeach</x-form.select></x-form.field>
-            <x-form.field label="Only for calendar (optional)" name="form.working_calendar_id"><x-form.select name="form.working_calendar_id" wire:model="form.working_calendar_id"><option value="">All calendars</option>@foreach ($calendars as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Only for calendar (optional)" name="form.working_calendar_id"><x-form.select create="working-calendars" name="form.working_calendar_id" wire:model="form.working_calendar_id"><option value="">All calendars</option>@foreach ($calendars as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Reason (needed for past dates)" name="form.reason"><x-form.input name="form.reason" wire:model="form.reason" /></x-form.field>
         </div>
         <x-slot:footer><x-ui.button wire:click="closeModal">Cancel</x-ui.button><x-ui.button variant="primary" wire:click="saveEntry" loading="saveEntry">Save</x-ui.button></x-slot:footer>

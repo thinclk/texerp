@@ -28,10 +28,10 @@ class SubWorkspaceTest extends HrTestCase
         $this->actingAs($this->superAdmin());
         $sidebar = $this->sidebar(route('core.home'));
 
-        foreach (['Human Resources', 'Employee Lifecycle', 'Shifts &amp; Attendance', 'HR Configuration'] as $label) {
+        foreach (['Human Resources', 'Employee Lifecycle', 'Shifts &amp; Attendance', 'Leave &amp; Overtime', 'Payroll', 'HR Configuration'] as $label) {
             $this->assertStringContainsString(">{$label}<", $sidebar);
         }
-        foreach (['Employees', 'Daily Attendance', 'Shift Types', 'Employee Grades', 'Payroll', 'Leave &amp; Overtime'] as $label) {
+        foreach (['Employees', 'Daily Attendance', 'Shift Types', 'Employee Grades', 'Salary Slips', 'Leave Management'] as $label) {
             $this->assertStringNotContainsString(">{$label}<", $sidebar);
         }
         $this->assertStringContainsString('aria-controls="nav-hr"', $sidebar);
@@ -39,20 +39,20 @@ class SubWorkspaceTest extends HrTestCase
 
     public function test_reserved_workspaces_are_not_routable_even_for_a_super_administrator(): void
     {
+        app(NavigationRegistry::class)->registerWorkspace(new Workspace('hr-later', 'Later', 'columns', parent: 'hr', available: false));
         $this->actingAs($this->superAdmin());
-        $this->get('/workspace/hr-leave')->assertNotFound();
-        $this->get('/workspace/hr-payroll')->assertNotFound();
+        $this->get('/workspace/hr-later')->assertNotFound();
     }
 
     public function test_every_area_has_its_own_dashboard_and_the_overview_lists_areas_not_masters(): void
     {
         $this->actingAs($this->superAdmin());
 
-        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Active employees by division')->assertSee(route('core.workspaces.show', 'hr-time'), false)
+        $this->get(route('hr.dashboard'))->assertOk()->assertSee('Workforce by division')->assertSee(route('core.workspaces.show', 'hr-time'), false)
             ->assertDontSee(route('hr.employment-types.index'), false)->assertDontSee(route('hr.employees.create'), false);
-        $this->get(route('core.workspaces.show', 'hr-lifecycle'))->assertOk()->assertSee('Departures, last 6 months')
+        $this->get(route('core.workspaces.show', 'hr-lifecycle'))->assertOk()->assertSee('Joining and departures, last 6 months')
             ->assertSee(route('hr.employees.index'), false)->assertDontSee(route('hr.roster.index'), false);
-        $this->get(route('core.workspaces.show', 'hr-time'))->assertOk()->assertSee('Scheduled versus present')
+        $this->get(route('core.workspaces.show', 'hr-time'))->assertOk()->assertSee('Requires attention')->assertDontSee('Scheduled versus present')
             ->assertSee(route('hr.roster.index'), false)->assertSee(route('attendance.records.index'), false)
             ->assertDontSee(route('hr.working-time-rules.index'), false);
         $this->get(route('core.workspaces.show', 'hr-config'))->assertOk()
@@ -71,7 +71,7 @@ class SubWorkspaceTest extends HrTestCase
             ['Shifts & Attendance', 'hr-time', route('attendance.records.index')],
             ['Shifts & Attendance', 'hr-time', route('hr.shift-types.index')],
             ['HR Configuration', 'hr-config', route('hr.working-time-rules.index')],
-            ['HR Configuration', 'hr-config', route('attendance.settings.index')],
+            ['Shifts & Attendance', 'hr-time', route('attendance.settings.index')],
         ] as [$label, $key, $url]) {
             $this->current($label, $this->sidebar($url));
             preg_match('/<nav aria-label="Breadcrumb".*?<\/nav>/s', $this->get($url)->getContent(), $m);
@@ -109,14 +109,16 @@ class SubWorkspaceTest extends HrTestCase
         $figures = fn (User $u) => $nav->landing($nav->workspace('hr-lifecycle', $u), $u);
 
         $all = $figures($admin);
-        $this->assertSame(1, collect($all['stats'])->firstWhere('label', 'Total employees')['value']);
+        $this->assertSame(1, collect($all['stats'])->firstWhere('label', 'Active employees')['value']);
 
         $elsewhere = $this->restrictToDivisions($this->hrUser(), 'GARMENT');
         $scoped = $figures($elsewhere);
-        $this->assertSame(0, collect($scoped['stats'])->firstWhere('label', 'Total employees')['value']);
+        $this->assertSame(0, collect($scoped['stats'])->firstWhere('label', 'Active employees')['value']);
         foreach ($scoped['charts'] as $chart) {
             $values = collect($chart['points'] ?? [])->flatMap(fn ($p) => $p['values']);
-            $this->assertSame([], $chart['items'] ?? $chart['rows'] ?? [], $chart['title']);
+            // A donut keeps its categories, all at zero.
+            $this->assertSame(0, collect($chart['items'] ?? [])->sum('value'), $chart['title']);
+            $this->assertSame([], $chart['rows'] ?? [], $chart['title']);
             $this->assertSame(0, $values->sum(), $chart['title']);
         }
 

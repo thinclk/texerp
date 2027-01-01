@@ -36,7 +36,7 @@
                         'Scheduled start' => $at($record->starts_at), 'Scheduled end' => $at($record->ends_at),
                         'First IN' => $at($record->first_in), 'Last OUT' => $at($record->last_out),
                         'Raw elapsed' => $hm($record->elapsed_minutes), 'Measured worked' => $hm($record->worked_minutes),
-                        'Recorded breaks' => $hm($record->break_minutes), 'Adjusted attendance' => $hm($record->adjusted_minutes),
+                        'Recorded breaks' => $hm($record->break_minutes), 'Adjusted attendance' => $hm($record->adjusted_minutes), 'Payable regular time' => $hm($record->payable_minutes), 'Payroll' => $record->payrollBlocker() ? 'Not ready: '.$record->payrollBlocker() : 'Ready',
                         'Scheduled paid breaks' => $hm($record->paid_break_minutes), 'Scheduled unpaid breaks' => $hm($record->unpaid_break_minutes),
                         'Arrival after start' => $record->late_minutes === null ? '—' : $record->late_minutes.' min (grace '.($record->snapshot['rules']['late_entry_grace_minutes'] ?? 0).')'.($record->is_late ? ' · late' : ''),
                         'Departure before end' => $record->early_minutes === null ? '—' : $record->early_minutes.' min (grace '.($record->snapshot['rules']['early_exit_grace_minutes'] ?? 0).')'.($record->is_early ? ' · early' : ''),

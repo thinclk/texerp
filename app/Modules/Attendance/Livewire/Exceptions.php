@@ -15,6 +15,8 @@ use Livewire\WithPagination;
 
 class Exceptions extends Component
 {
+    public bool $embedded = false;
+
     use AttendancePage, HasFilterBuilder, WithPagination;
 
     #[Url(as: 'q')]

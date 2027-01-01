@@ -1,8 +1,12 @@
 @php $at = fn ($d) => $d?->format('j M H:i') ?? '—'; $classes = App\Modules\Attendance\Models\Record::CLASSIFICATIONS; @endphp
 <div>
+    @if ($embedded)
+        <div class="mb-3 flex justify-end">@if ($canCreate)<x-ui.button variant="primary" icon="plus" wire:click="openNew">New correction</x-ui.button>@endif </div>
+    @else
     <x-ui.page-header title="Attendance Corrections" subtitle="Approved corrections are applied on top of the raw check-ins, which never change." :breadcrumbs="$breadcrumbs">
         <x-slot:actions>@if ($canCreate)<x-ui.button variant="primary" icon="plus" wire:click="openNew">New correction</x-ui.button>@endif </x-slot:actions>
     </x-ui.page-header>
+    @endif
     <x-ui.card :padding="false">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div class="w-full sm:w-64"><x-ui.search wire:model.live.debounce.300ms="search" placeholder="Search employees" /></div>
@@ -33,7 +37,7 @@
 
     <x-ui.modal :show="$creating" title="New correction request" max-width="max-w-lg">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Employee" name="form.employee_id" required class="sm:col-span-2"><x-form.select create="employees" name="form.employee_id" wire:model="form.employee_id"><option value="">Select…</option>@foreach ($employees as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Attendance date" name="form.date" required hint="For a night shift, the date it starts."><x-form.input name="form.date" type="date" wire:model="form.date" /></x-form.field>
             <x-form.field label="Correction type" name="form.type" required><x-form.select name="form.type" wire:model.live="form.type">@foreach (App\Modules\Attendance\Models\Correction::TYPES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</x-form.select></x-form.field>
             @if (($form['type'] ?? 'times') === 'times')

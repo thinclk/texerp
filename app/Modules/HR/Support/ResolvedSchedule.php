@@ -33,6 +33,8 @@ final class ResolvedSchedule
         /** @var array<string, mixed> */
         public readonly array $rules = [],
         public readonly ?int $rosterEntryId = null,
+        /** @var list<array{name: string, duration_minutes: int, is_paid: bool, start_time: ?string, end_time: ?string}> */
+        public readonly array $breaks = [],
     ) {}
 
     public function isScheduled(): bool

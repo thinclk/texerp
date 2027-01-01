@@ -4,8 +4,9 @@
     </x-workspace.header>
 
     @if ($stats)
-        <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($stats as $stat)<x-workspace.stat :label="$stat['label']" :value="$stat['value']" :route="$stat['route'] ?? null" />@endforeach
+        {{-- Six cards read better as two rows of three. --}}
+        <div @class(['mb-6 grid gap-3 sm:grid-cols-2', 'lg:grid-cols-3' => count($stats) % 3 === 0, 'lg:grid-cols-4' => count($stats) % 3 !== 0])>
+            @foreach ($stats as $stat)<x-workspace.stat :label="$stat['label']" :value="$stat['value']" :route="$stat['route'] ?? null" :hint="$stat['hint'] ?? null" />@endforeach
         </div>
     @endif
 

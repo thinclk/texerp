@@ -25,3 +25,9 @@ Browser verification is manual/scripted outside the suite (see PROGRESS.md); it 
 `tests/Feature/HR` (numbering, creation, confirmation, EPF, compensation, banking, transfers, temporary assignments, documents, access scope, masters/seeders, pages). Beyond PHPUnit: a real 8-process x 25-draw run of `NumberingService::next()` against `tex_erp_test` produced 200 unique, contiguous numbers; an authenticated Chrome (Playwright) run on synthetic data in `tex_erp_test` covered the employee list, record tabs, confirmation, EPF registration, HR configuration pages, mobile/tablet widths and light/dark themes.
 
 Attendance tests are in `tests/Feature/Attendance` (synthetic employees only). Note: a test that travels far into the future must reset the clock before a Livewire file upload, because Livewire prunes uploads older than a day by real file time.
+
+## Leave, Overtime, Payroll and Reports
+`tests/Feature/Leave`, `tests/Feature/Payroll` (`PayrollTestCase` holds the synthetic month; `PayrollTest` end to end with overtime, leave, advance and contributions; `PayrollScenariosTest` pay types, part periods, history, allocation), `tests/Feature/Reporting`, `tests/Unit/PayrollMathTest`. All rates are test values.
+
+## Concurrency and seeders (0.7.0)
+`PayrollConcurrencyTest` commits its data and starts two PHP processes (`tests/Support/finalise_payroll.php`), then rebuilds the test database. It needs `proc_open`. The full suite is slow on MySQL under Windows; run targeted files while iterating.

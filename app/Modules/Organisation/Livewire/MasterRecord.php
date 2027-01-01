@@ -72,7 +72,7 @@ class MasterRecord extends Component
     {
         $out = [];
         foreach ($this->definition()::fields() as $field) {
-            $out[$field['name']] = $field['type'] === 'checkbox' ? false : '';
+            $out[$field['name']] = $field['default'] ?? ($field['type'] === 'checkbox' ? false : '');
         }
 
         return $out;

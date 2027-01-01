@@ -1,5 +1,7 @@
 <div>
+    @unless ($embedded)
     <x-ui.page-header title="Attendance Processing" subtitle="Builds daily attendance from check-ins and the schedule. Running it again never duplicates records." :breadcrumbs="$breadcrumbs" />
+    @endunless
 
     <x-ui.card title="What to process" class="mb-4">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

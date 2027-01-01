@@ -75,3 +75,14 @@
 | D-070 | Sidebar allows one level of sub-workspaces (owner requirement; supersedes workspaces-only) | HR outgrew one landing page; lists and records still stay out of the sidebar. |
 | D-071 | A sub-workspace is visible through any permitted link; the parent permission gates only the overview | Users reach what they may use without a new grant. |
 | D-072 | Modules contribute dashboard figures through the registry | HR overview shows attendance without HR depending on Attendance. |
+| D-073 | No alter migrations before production; columns go into the create migration, and `tex_erp` is patched additively after a backup | Owner rule. |
+| D-074 | Reports are code-registered; no report tables | No requirement for stored definitions. |
+| D-075 | Finalised payroll locks its period through `PeriodLocks` | Other modules stay independent of Payroll. |
+| D-076 | The first decided leave policy applies to all dates | There is no earlier policy to preserve. |
+| D-077 | A missing payroll policy is a blocker, never a default | Salary must not be guessed. |
+
+## 0.7.0 (30 December 2026)
+- **No alter migrations, no exceptions** (owner): the upgrade migration written for the go-live brief was removed. Columns go into the create migrations; existing databases are patched by a one-off script after a backup.
+- "Not applicable" for contributions or tax is a recorded decision; an empty setting blocks payroll.
+- Undecided overtime and manual items block finalisation, because finalising locks the period and they could never be paid afterwards.
+- On dashboards "present" means attendance evidence; absence is shown only when processing confirmed it.

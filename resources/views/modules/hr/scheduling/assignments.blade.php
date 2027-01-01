@@ -36,8 +36,8 @@
 
     <x-ui.modal :show="$creating" title="New shift assignment" max-width="max-w-2xl">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-form.field label="Shift" name="form.shift_type_id" required><x-form.select name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
-            <x-form.field label="Working calendar (optional)" name="form.working_calendar_id"><x-form.select name="form.working_calendar_id" wire:model="form.working_calendar_id"><option value="">Inherit</option>@foreach ($calendars as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Shift" name="form.shift_type_id" required><x-form.select create="shift-types" name="form.shift_type_id" wire:model="form.shift_type_id"><option value="">Select…</option>@foreach ($shifts as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
+            <x-form.field label="Working calendar (optional)" name="form.working_calendar_id"><x-form.select create="working-calendars" name="form.working_calendar_id" wire:model="form.working_calendar_id"><option value="">Inherit</option>@foreach ($calendars as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</x-form.select></x-form.field>
             <x-form.field label="Effective from" name="form.effective_from" required><x-form.input name="form.effective_from" type="date" wire:model="form.effective_from" /></x-form.field>
             <x-form.field label="Effective to (empty = ongoing)" name="form.effective_to"><x-form.input name="form.effective_to" type="date" wire:model="form.effective_to" /></x-form.field>
             <x-form.field label="Notes (optional)" name="form.notes" class="sm:col-span-2"><x-form.input name="form.notes" wire:model="form.notes" /></x-form.field>

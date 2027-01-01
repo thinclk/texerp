@@ -1,5 +1,8 @@
 # Progress
 
+## 0.7.0 — HR go-live readiness (30 December 2026): awaiting approval
+Leave (01.10), Overtime (01.11), Payroll (01.12) and central Reports are built; this pass completed the dashboards, administrator security and payroll blockers. **Not ready for live payroll**: see docs/HR_GO_LIVE_READINESS.md, which also lists the test evidence. The sections below are history; where they differ, the readiness document is current (notably the `tex_erp` employee counts).
+
 Last updated: 2026-12-25. Test status: 409 automated tests on MySQL `tex_erp_test`, Pint clean, production build OK. The owner has not yet formally approved Phases 01.02–01.08.
 
 ## Phase 01.01 — Project initialisation: COMPLETE
@@ -34,7 +37,7 @@ Status on `tex_erp`: the eight `2026_12_24_2000xx`–`2007xx` HR migrations were
 - Owner: complete the manual follow-ups listed in the 01.07a completion report (EPF numbers, one salary, one NIC, photographs, an unmatched user link, pay-basis check for the part-time employee).
 - Owner: grant the `hr.*` permissions to roles, create the real employee grades, set the real numbering counters (HR → Numbering Series) and then enter employees (docs/HR.md §11).
 - Owner: ensure `php artisan schedule:run` runs every minute in production so future-dated transfers apply.
-- Owner: remove the `TEX_ADMIN_PASSWORD` line's value from `.env` (it is still set; it is no longer used because a Super Administrator exists).
+- Owner: remove the `TEX_ADMIN_PASSWORD` line from `.env`; nothing reads it.
 - Owner: sign in as the administrator and walk through the new screens (checklist in the Phase 01.05 report).
 - Owner approval of Phases 01.02–01.07 before any further module (Attendance, Leave, Payroll …) begins.
 

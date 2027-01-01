@@ -3,6 +3,7 @@
 namespace App\Modules\Attendance\Services;
 
 use App\Modules\HR\Support\ResolvedSchedule;
+use App\Modules\HR\Support\ShiftMath;
 use Carbon\CarbonImmutable;
 
 /**
@@ -21,7 +22,8 @@ class AttendanceCalculator
      *   outside: list<array{id: int, at: CarbonImmutable, type: string}>,
      *   conflicting: list<array{id: int, at: CarbonImmutable, type: string}>,
      *   correction: ?array{in: ?CarbonImmutable, out: ?CarbonImmutable, classification: ?string},
-     *   closed: bool, dataComplete: bool, holidays: array<string, ?string>, duplicateSeconds: int
+     *   closed: bool, dataComplete: bool, holidays: array<string, ?string>, duplicateSeconds: int,
+     *   leave?: list<array{portion: float, half: ?string, paid: float, type: string}>
      * }  $input
      * @return array{values: array<string, mixed>, exceptions: array<string, array{0: string, 1: string}>, snapshot: array<string, mixed>}
      */
@@ -64,6 +66,7 @@ class AttendanceCalculator
         $firstIn = $lastOut = null;
         $intervals = [];
         $gaps = 0;
+        $gapList = [];
         $complete = false;
         $closed = $input['closed'];
 
@@ -76,6 +79,7 @@ class AttendanceCalculator
             $missingIn = $roles[0][0] !== 'in';
             $missingOut = end($roles)[0] !== 'out';
             for ($i = 1; $i < count($intervals); $i++) {
+                $gapList[] = [$intervals[$i - 1][1], $intervals[$i][0]];
                 $gaps += $this->minutes($intervals[$i - 1][1], $intervals[$i][0]);
             }
 
@@ -119,15 +123,26 @@ class AttendanceCalculator
 
         $paid = $scheduled ? (int) $s->paidBreakMinutes : 0;
         $unpaid = $scheduled ? (int) $s->unpaidBreakMinutes : 0;
-        $adjusted = null;
+        $adjusted = $payable = null;
         if ($worked !== null) {
-            // Breaks already left out by IN/OUT intervals are never subtracted a second time.
-            $excluded = $hoursMethod === 'matched_intervals' && ! $corrected ? $gaps : 0;
-            $adjusted = $worked + min(max(0, $excluded - $unpaid), $paid)
-                - (($rules['deduct_unpaid_breaks'] ?? false) ? max(0, $unpaid - $excluded) : 0);
-            $adjusted = max(0, $adjusted);
+            $fromIntervals = $hoursMethod === 'matched_intervals' && ! $corrected;
+            [$credit, $covered, $unexplained] = $fromIntervals ? $this->breakTime($s, $gapList, $input['punches']) : [0, 0, 0];
+            // Unpaid breaks are only taken off when the rule opts in, and never for time the punches already left out.
+            $deduct = ($rules['deduct_unpaid_breaks'] ?? false) ? max(0, $unpaid - $covered) : 0;
+            $adjusted = max(0, $worked + $credit - $deduct);
+            $unexplained > 0 && $flag('unclassified_gap', 'warning', "{$unexplained} minutes away from work do not match a configured break and are not counted.");
+            // Regular payable time is the part inside the scheduled shift; anything outside is only candidate overtime.
+            $payable = 0;
+            if ($s->status === 'working') {
+                $inside = 0;
+                foreach ($intervals as [$a, $b]) {
+                    $a = $a->max($s->startsAt);
+                    $b = $b->min($s->endsAt);
+                    $inside += $b->gt($a) ? $this->minutes($a, $b) : 0;
+                }
+                $payable = max(0, min((int) $s->grossMinutes - $unpaid, $inside + $credit - $deduct));
+            }
         }
-
         // Lateness and early exit are measured deviations; nothing here is deductible money or time.
         $late = $early = null;
         $isLate = $isEarly = false;
@@ -147,6 +162,20 @@ class AttendanceCalculator
 
         // Classification
         $has = $input['punches'] !== [] || $corrected;
+        $leave = $input['leave'] ?? [];
+        $leaveDays = min(1.0, (float) array_sum(array_column($leave, 'portion')));
+        $paidLeave = min($leaveDays, (float) array_sum(array_map(fn ($l) => $l['portion'] * $l['paid'], $leave)));
+        $leaveClass = $paidLeave > 0 ? 'paid_leave' : 'unpaid_leave';
+        $unworkedHalf = false;
+        foreach ($leave as $part) { // the half of the day that is on leave is not late or early
+            if ($part['half'] === 'first') {
+                $isLate = false;
+                unset($exceptions['late_entry']);
+            } elseif ($part['half'] === 'second') {
+                $isEarly = false;
+                unset($exceptions['early_exit']);
+            }
+        }
         $processing = 'processed';
         $off = in_array($s->status, self::OFF, true);
         $offClass = $s->status === 'rest_day' ? 'rest_day' : ($off ? $s->status : null);
@@ -155,6 +184,17 @@ class AttendanceCalculator
         if ($s->status === 'not_employed') {
             $class = 'not_employed';
             $has && $flag('unscheduled', 'warning', 'Check-ins outside the employment period.');
+        } elseif ($leaveDays >= 1) {
+            $class = $leaveClass;
+            $has && $flag('leave_conflict', 'critical', 'Check-ins exist on a day of approved full-day leave.');
+        } elseif ($leaveDays > 0 && ! $has && $closed && $input['dataComplete']) {
+            $class = 'half_day_leave';
+            $unworkedHalf = true;
+            $flag('half_leave_absent', 'warning', 'Half-day leave, but no check-ins for the other half.');
+        } elseif ($leaveDays > 0 && $has && $closed && $worked !== null) {
+            $class = 'half_day_leave';
+            $absentBelow = $rules['absent_below_minutes'] ?? null;
+            $unworkedHalf = $absentBelow !== null && $adjusted < intdiv((int) $absentBelow, 2);
         } elseif (! $has) {
             if ($input['outside'] || $input['conflicting']) {
                 [$class, $processing] = ['pending', 'pending'];
@@ -201,9 +241,18 @@ class AttendanceCalculator
             }
         }
         if ($correction && $correction['classification']) {
+            $leaveDays = $paidLeave = 0.0; // the reviewed classification decides the whole day
+            $unworkedHalf = false;
             [$class, $processing] = [$correction['classification'], 'processed'];
             unset($exceptions['no_punches'], $exceptions['missing_config'], $exceptions['missing_in'], $exceptions['missing_out']);
         }
+
+        // Day accounting. Work on holidays and unscheduled days is paid only through approved overtime.
+        [$workedDays, $absentDays] = match ($class) {
+            'present' => [1.0, 0.0], 'half_day' => [0.5, 0.5], 'absent' => [0.0, 1.0],
+            'half_day_leave' => $unworkedHalf ? [0.0, 0.5] : [0.5, 0.0],
+            default => [0.0, 0.0],
+        };
 
         $all = $corrected ? [$firstIn, $lastOut] : array_map(fn ($p) => $p['at'], $punches);
         $elapsed = count($all) > 1 ? $this->minutes($all[0], end($all)) : null;
@@ -212,7 +261,9 @@ class AttendanceCalculator
             'values' => [
                 'first_in' => $firstIn, 'last_out' => $lastOut, 'elapsed_minutes' => $elapsed, 'worked_minutes' => $worked,
                 'break_minutes' => $worked === null ? null : $gaps, 'paid_break_minutes' => $scheduled ? $paid : null,
-                'unpaid_break_minutes' => $scheduled ? $unpaid : null, 'adjusted_minutes' => $adjusted,
+                'unpaid_break_minutes' => $scheduled ? $unpaid : null, 'adjusted_minutes' => $adjusted, 'payable_minutes' => $payable,
+                'worked_days' => $workedDays, 'leave_days' => $processing === 'processed' ? $leaveDays : 0.0,
+                'paid_leave_days' => $processing === 'processed' ? $paidLeave : 0.0, 'absent_days' => $absentDays,
                 'late_minutes' => $late, 'early_minutes' => $early, 'is_late' => $isLate, 'is_early' => $isEarly,
                 ...$ot, 'classification' => $class, 'processing_status' => $processing,
             ],
@@ -221,8 +272,67 @@ class AttendanceCalculator
                 'punches' => array_map(fn ($p) => ['id' => $p['id'], 'at' => $p['at']->format('Y-m-d H:i:s'), 'type' => $p['type']], $input['punches']),
                 'segments' => array_map(fn ($g) => ['from' => $g['from']->format('Y-m-d H:i:s'), 'to' => $g['to']->format('Y-m-d H:i:s'), 'holiday_type' => $g['holiday_type']], $segments),
                 'punch_method' => $punchMethod, 'hours_method' => $hoursMethod, 'corrected' => $corrected,
+                'classified_by_correction' => (bool) ($correction['classification'] ?? null),
+                'leave' => array_column($leave, 'type'),
             ],
         ];
+    }
+
+    /**
+     * How the time between worked intervals relates to the shift's breaks. A gap counts as a PAID break only when
+     * it falls in that break's configured time, or when it was punched as a break. Other gaps stay uncounted.
+     *
+     * @param  list<array{0: CarbonImmutable, 1: CarbonImmutable}>  $gaps
+     * @param  list<array{id: int, at: CarbonImmutable, type: string}>  $punches
+     * @return array{0: int, 1: int, 2: int} paid-break minutes to credit, unpaid-break minutes already left out, unexplained minutes
+     */
+    private function breakTime(ResolvedSchedule $s, array $gaps, array $punches): array
+    {
+        $marked = [];
+        foreach ($punches as $p) {
+            $marked[$p['type']][] = $p['at']->getTimestamp();
+        }
+        $breaks = array_map(function (array $b) use ($s) {
+            $window = null;
+            if ($s->isScheduled() && $b['start_time'] && $b['end_time']) {
+                $from = $s->startsAt->addMinutes(ShiftMath::offset($s->startsAt->format('H:i'), $b['start_time']));
+                $window = [$from, $from->addMinutes((int) $b['duration_minutes'])];
+            }
+
+            return ['paid' => (bool) $b['is_paid'], 'left' => (int) $b['duration_minutes'], 'window' => $window];
+        }, $s->breaks);
+
+        $credit = $covered = $unexplained = 0;
+        foreach ($gaps as [$from, $to]) {
+            $rest = $this->minutes($from, $to);
+            foreach ($breaks as &$b) {
+                if ($b['window'] === null) {
+                    continue;
+                }
+                $a = $from->max($b['window'][0]);
+                $z = $to->min($b['window'][1]);
+                $take = $z->gt($a) ? min($b['left'], $rest, $this->minutes($a, $z)) : 0;
+                $b['left'] -= $take;
+                $rest -= $take;
+                $b['paid'] ? $credit += $take : $covered += $take;
+            }
+            unset($b);
+            $punchedBreak = in_array($from->getTimestamp(), $marked['break_out'] ?? [], true) && in_array($to->getTimestamp(), $marked['break_in'] ?? [], true);
+            foreach ($breaks as &$b) {
+                // Breaks without fixed times: punched breaks use the paid allowance first; unpaid ones absorb any gap.
+                if ($b['window'] !== null || $rest <= 0 || ($b['paid'] && ! $punchedBreak)) {
+                    continue;
+                }
+                $take = min($b['left'], $rest);
+                $b['left'] -= $take;
+                $rest -= $take;
+                $b['paid'] ? $credit += $take : $covered += $take;
+            }
+            unset($b);
+            $unexplained += $rest;
+        }
+
+        return [$credit, $covered, $unexplained];
     }
 
     /** null = the configured thresholds do not decide this duration. */

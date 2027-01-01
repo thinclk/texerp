@@ -15,7 +15,7 @@
 
 return [
 
-    'version' => '0.6.1',
+    'version' => '0.7.0',
 
     'company' => [
         'name' => env('TEX_COMPANY_NAME', 'Bluetex Private Limited'),

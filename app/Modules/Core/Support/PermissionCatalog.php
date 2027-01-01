@@ -84,6 +84,7 @@ final class PermissionCatalog
                 'transfers' => ['label' => 'Employee transfers', 'abilities' => ['view' => 'View', 'create' => 'Create', 'cancel' => 'Cancel pending']],
                 'assignments' => ['label' => 'Temporary assignments', 'abilities' => ['view' => 'View', 'create' => 'Create', 'cancel' => 'Cancel']],
                 'history' => ['label' => 'Employee history', 'abilities' => ['view' => 'View', 'update' => 'Edit background records']],
+                'reports' => ['label' => 'HR reports', 'abilities' => ['export' => 'Export CSV']],
                 'masters' => ['label' => 'HR master configuration', 'abilities' => self::MASTER],
                 'settings' => ['label' => 'HR settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
                 'numbering' => ['label' => 'Numbering series', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
@@ -107,6 +108,37 @@ final class PermissionCatalog
                 'verification' => ['label' => 'Attendance verification', 'abilities' => ['verify' => 'Verify', 'unlock' => 'Reopen verified', 'override' => 'Verify despite critical exceptions']],
                 'reports' => ['label' => 'Attendance reports', 'abilities' => ['view' => 'View', 'export' => 'Export CSV']],
                 'settings' => ['label' => 'Attendance settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+            ],
+        ],
+        'leave' => [
+            'label' => 'Leave',
+            'resources' => [
+                'requests' => ['label' => 'Leave requests', 'abilities' => ['view' => 'View', 'create' => 'Create for employees', 'submit' => 'Submit / withdraw', 'approve' => 'Approve / reject', 'cancel' => 'Cancel approved leave']],
+                'self' => ['label' => 'Own leave', 'abilities' => ['use' => 'Request and follow own leave']],
+                'balances' => ['label' => 'Leave balances', 'abilities' => ['view' => 'View', 'manage' => 'Allocate, adjust and close years']],
+                'types' => ['label' => 'Leave types', 'abilities' => self::MASTER],
+                'settings' => ['label' => 'Leave settings', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'reports' => ['label' => 'Leave reports', 'abilities' => ['export' => 'Export CSV']],
+            ],
+        ],
+        'overtime' => [
+            'label' => 'Overtime',
+            'resources' => [
+                'claims' => ['label' => 'Overtime claims', 'abilities' => ['view' => 'View', 'detect' => 'Detect from attendance', 'review' => 'Review / adjust', 'submit' => 'Submit', 'approve' => 'Approve / reject', 'cancel' => 'Cancel']],
+                'rules' => ['label' => 'Overtime rules', 'abilities' => self::MASTER],
+                'reports' => ['label' => 'Overtime reports', 'abilities' => ['export' => 'Export CSV']],
+            ],
+        ],
+        'payroll' => [
+            'label' => 'Payroll',
+            'resources' => [
+                'runs' => ['label' => 'Payroll processing', 'abilities' => ['view' => 'View', 'generate' => 'Generate drafts', 'adjust' => 'Adjust cost allocation', 'finalise' => 'Finalise', 'reverse' => 'Reverse', 'pay' => 'Record payment']],
+                'slips' => ['label' => 'Salary slips', 'abilities' => ['view' => 'View']],
+                'structures' => ['label' => 'Salary structures', 'abilities' => ['view' => 'View', 'update' => 'Edit / assign']],
+                'inputs' => ['label' => 'Manual payroll items', 'abilities' => ['view' => 'View', 'manage' => 'Enter', 'approve' => 'Approve']],
+                'loans' => ['label' => 'Advances and loans', 'abilities' => ['view' => 'View', 'manage' => 'Issue and adjust']],
+                'settings' => ['label' => 'Payroll configuration', 'abilities' => ['view' => 'View', 'update' => 'Edit']],
+                'reports' => ['label' => 'Payroll reports', 'abilities' => ['export' => 'Export CSV']],
             ],
         ],
     ];

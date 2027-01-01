@@ -8,10 +8,22 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::create('hr_salary_structures', function (Blueprint $table) {
+            $table->id();
+            $table->string('code', 40)->unique();
+            $table->string('name', 150)->unique();
+            $table->text('description')->nullable();
+            $table->date('effective_from');
+            $table->date('effective_to')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
         Schema::create('hr_compensation_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('employee_id')->constrained('hr_employees')->restrictOnDelete();
             $table->foreignId('salary_calculation_type_id')->constrained('hr_salary_calculation_types')->restrictOnDelete();
+            $table->foreignId('salary_structure_id')->nullable()->constrained('hr_salary_structures')->restrictOnDelete();
             $table->char('currency_code', 3);
             // Basic salary, or the base rate for daily / hourly / piece-rate workers. (Old ERP "CTC" = basic salary.)
             $table->decimal('base_rate', 18, 4)->default(0);
@@ -54,5 +66,6 @@ return new class extends Migration
         Schema::dropIfExists('hr_employee_banking');
         Schema::dropIfExists('hr_compensation_components');
         Schema::dropIfExists('hr_compensation_assignments');
+        Schema::dropIfExists('hr_salary_structures');
     }
 };

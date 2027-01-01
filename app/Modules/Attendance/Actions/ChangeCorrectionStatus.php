@@ -10,6 +10,7 @@ use App\Modules\Attendance\Services\AttendanceSettings;
 use App\Modules\Core\Exceptions\DomainException;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\HR\Services\EmployeeAccess;
+use App\Support\PeriodLocks;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -25,6 +26,7 @@ class ChangeCorrectionStatus
         private readonly EmployeeAccess $access,
         private readonly AttendanceSettings $settings,
         private readonly AttendanceProcessingService $service,
+        private readonly PeriodLocks $locks,
     ) {}
 
     public function submit(User $actor, Correction $correction): void
@@ -53,6 +55,7 @@ class ChangeCorrectionStatus
             if ($own && ! $this->settings->allowsSelfApproval()) {
                 throw new DomainException('You cannot approve your own correction.');
             }
+            $this->locks->ensureOpen($c->employee_id, $c->date->toDateString(), $c->date->toDateString());
             $record = Record::query()->where('employee_id', $c->employee_id)->whereDate('date', $c->date)->lockForUpdate()->first();
             if ($record?->isVerified()) {
                 throw new DomainException('That attendance is verified. Reopen it before approving a correction.');

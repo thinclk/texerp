@@ -22,7 +22,8 @@ class SaveSalaryComponent extends SaveHrMaster
     protected function rules(?OrgModel $existing, Company $company): array
     {
         return parent::rules($existing, $company) + [
-            'classification' => ['required', Rule::in([SalaryComponent::EARNING, SalaryComponent::DEDUCTION])],
+            'classification' => ['required', Rule::in([SalaryComponent::EARNING, SalaryComponent::DEDUCTION, SalaryComponent::EMPLOYER, SalaryComponent::INFORMATION])],
+            'prorate' => ['sometimes', 'boolean'],
         ];
     }
 }

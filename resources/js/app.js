@@ -9,6 +9,7 @@ import { Alpine, Livewire } from '../../vendor/livewire/livewire/dist/livewire.e
 
 import './theme';
 import './ui';
+import './create-link';
 
 Livewire.start();
 

@@ -36,7 +36,7 @@ Commands: `composer setup`, `composer dev`, `php artisan test`, `npm run build`,
 - Blade components: anonymous under `resources/views/components` (`<x-ui.button>`); use semantic colour tokens (`bg-surface`, `text-muted`, `border-line`, `text-brand`), no raw palette colours. Module views in `resources/views/modules/<module>`.
 - Livewire components are thin: bind state, call Actions.
 - Every change gets tests (PHPUnit, `tests/Feature`, `tests/Unit`). Tests must not require built assets or production data.
-- Migrations: one concern each, never edit a migration already run on a shared database, always include `down()`.
+- Migrations: **no alter migrations** (owner rule, pre-production, no exceptions, even when a task asks for an upgrade path): add new columns to the existing create migration of the table, and bring `tex_erp` up to date by a one-off script after a backup (never `migrate:fresh`). Always include `down()`.
 - No secrets in git. `.env` is untracked; `.env.example` has placeholders only.
 
 ## Process
@@ -47,7 +47,7 @@ Commands: `composer setup`, `composer dev`, `php artisan test`, `npm run build`,
 ## Core / access conventions (added Phase 01.02–01.04)
 - Permissions are declared in `App\Modules\Core\Support\PermissionCatalog` (`module.resource.ability`) only when the feature exists; roles are data. New modules add their permissions there, nav items via `NavigationRegistry`, and audit events via `AuditLogger`.
 - Actions take the acting `User` first and authorise via `Gate::forUser($actor)`. Invariants that must hold even for Super Administrators (they bypass Policies) are enforced inside Actions.
-- Tests run on MySQL `tex_erp_test` (never `tex_erp`). Seeders: `docs/SEEDERS.md`. Never edit migrations already run on a shared DB.
+- Tests run on MySQL `tex_erp_test` (never `tex_erp`). Seeders: `docs/SEEDERS.md`.
 
 ## Frontend independence and API readiness
 Backend must stay reusable by a future React/Next.js or mobile frontend: no business logic in Blade/Livewire/controllers; Actions authorise themselves (Policies + Spatie); validation in reusable rule classes/Form Requests; audit inside Actions; never rely on UI visibility for security; keep identities Sanctum-compatible; future API under `/api/v1` with API Resources that never expose sensitive fields (and with CORS, CSRF/cookie, token revocation, rate limiting when introduced). Do not build API endpoints until a phase calls for them.
@@ -58,7 +58,7 @@ Backend must stay reusable by a future React/Next.js or mobile frontend: no busi
 - Never keep plaintext secrets in public/locked Livewire properties (they are serialised to the browser). Use a protected property for a single response. Add new secret field names to `dontFlash` and `tex.audit.redact`.
 - Never log or audit a raw login identifier; use the fingerprint. Never trust `email` unless `email_verified_at` is set.
 - Actions validate with the shared rule classes and authorise themselves; the UI is never the only enforcement. Locking reads (`lockForUpdate`) for invariants such as the last Super Administrator.
-- Schema changes are new incremental migrations only. No `migrate:fresh/reset` on `tex_erp`; destructive test runs only on `tex_erp_test`.
+- New tables get their own create migration; columns go into the existing create migration (see above). No `migrate:fresh/reset` on `tex_erp`; destructive test runs only on `tex_erp_test`.
 
 ## Record page (detail view) convention — applies to EVERY module
 Modelled on the ERPNext form; the Users page (`modules/core/users/show.blade.php`) is the reference implementation.
@@ -104,3 +104,9 @@ Details in `docs/ATTENDANCE.md`.
 - Every source of events goes through `PunchIngestor` with `RawPunch` values. Device identifiers come only from explicit mappings.
 - Payroll/Overtime/Leave consume **verified** records (`review_status = verified`); candidate overtime minutes are not approved overtime.
 - Attendance queries use `Record::visibleTo()` / the models' `visibleTo()`; unmatched events need `attendance.checkins.unmatched` and an unrestricted scope.
+
+## Leave, Overtime, Payroll (0.7.0) — rules for later modules
+Details in `docs/LEAVE_OVERTIME.md`, `docs/PAYROLL.md`, `docs/HR_GO_LIVE_READINESS.md`.
+- A missing policy is a payroll **blocker**, never a silent omission; "not applicable" must be an explicit saved decision. Never invent rates, entitlements or formulas.
+- Finalised slips are immutable snapshots; `PeriodLocks` closes the period for attendance, leave and overtime. Lock employees before the first ordinary read in payroll transactions.
+- Dashboard figures: provided by each module through `NavigationRegistry::provide()`, permission- and scope-checked; absence only when confirmed, draft amounts labelled draft.

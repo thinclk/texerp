@@ -13,12 +13,8 @@ use Illuminate\Support\Facades\Validator;
 use RuntimeException;
 
 /**
- * Creates the FIRST Super Administrator with fixed initial credentials.
- *
- *  - does nothing if a Super Administrator already exists (safe to re-run);
- *  - never resets an existing password and never promotes an existing account;
- *  - the initial password is public (it is in the repository), so it must be
- *    changed at first sign-in.
+ * Creates the first Super Administrator: admin / Welcome1, to be changed at first sign-in.
+ * Does nothing if a Super Administrator already exists, and never resets or promotes an account.
  */
 class SuperAdminSeeder extends Seeder
 {
@@ -37,14 +33,12 @@ class SuperAdminSeeder extends Seeder
             ?? throw new RuntimeException("The \"{$roleName}\" role is missing. Run the RoleSeeder first (php artisan db:seed).");
 
         if (User::query()->role($roleName)->exists()) {
-            $this->info('A Super Administrator already exists; nothing to do.');
+            $this->command?->info('A Super Administrator already exists; nothing to do.');
 
             return;
         }
 
         $input = ['name' => self::NAME, 'username' => self::USERNAME, 'email' => self::EMAIL];
-
-        // The password is deliberately not checked against PasswordRules.
         $validator = Validator::make($input, [
             'name' => UserRules::name(),
             'username' => UserRules::username(),
@@ -73,11 +67,6 @@ class SuperAdminSeeder extends Seeder
             ], null);
         });
 
-        $this->info('Initial Super Administrator "'.$input['username'].'" created. Change its password at first sign-in.');
-    }
-
-    private function info(string $message): void
-    {
-        $this->command?->info($message);
+        $this->command?->info('Initial Super Administrator "'.$input['username'].'" created. The password must be changed at first sign-in.');
     }
 }

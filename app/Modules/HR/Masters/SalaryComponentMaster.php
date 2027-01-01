@@ -8,7 +8,7 @@ use App\Modules\Organisation\Models\OrgModel;
 
 class SalaryComponentMaster extends HrMaster
 {
-    private const CLASSES = [SalaryComponent::EARNING => 'Earning', SalaryComponent::DEDUCTION => 'Deduction'];
+    private const CLASSES = [SalaryComponent::EARNING => 'Earning', SalaryComponent::DEDUCTION => 'Deduction', SalaryComponent::EMPLOYER => 'Employer contribution', SalaryComponent::INFORMATION => 'Information only'];
 
     public static function key(): string
     {
@@ -48,7 +48,8 @@ class SalaryComponentMaster extends HrMaster
     public static function fields(): array
     {
         $fields = parent::fields();
-        array_splice($fields, 2, 0, [['name' => 'classification', 'label' => 'Earning or deduction', 'type' => 'select', 'required' => true]]);
+        array_splice($fields, 2, 0, [['name' => 'classification', 'label' => 'Type', 'type' => 'select', 'required' => true]]);
+        $fields[] = ['name' => 'prorate', 'label' => 'Reduce a fixed amount for part periods', 'type' => 'checkbox', 'default' => true];
 
         return $fields;
     }

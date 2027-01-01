@@ -94,3 +94,6 @@ All tables are InnoDB, utf8mb4. `*` = required.
 
 ## Device identifiers and attendance (01.09)
 Identifiers entered on the employee are general ones; device-specific mappings are managed on each attendance device. See docs/ATTENDANCE.md §2.
+
+## Dependent modules
+Leave and Overtime: docs/LEAVE_OVERTIME.md. Payroll: docs/PAYROLL.md. Reports: docs/REPORTS.md. Payroll reads Compensation from this module.

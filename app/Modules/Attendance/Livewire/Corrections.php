@@ -18,6 +18,8 @@ use Livewire\WithPagination;
 
 class Corrections extends Component
 {
+    public bool $embedded = false;
+
     use AttendancePage, HasFilterBuilder, WithPagination;
 
     #[Url(as: 'q')]
