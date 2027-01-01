@@ -35,6 +35,12 @@ COPY docker/entrypoint.sh /usr/local/bin/tex-entrypoint
 RUN chmod +x /usr/local/bin/tex-entrypoint
 
 WORKDIR /var/www/html
+
+# Production defaults; variables set in Coolify or `docker run -e` override them.
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr
+
 COPY --chown=www-data:www-data . .
 COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
