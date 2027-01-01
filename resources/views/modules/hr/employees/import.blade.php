@@ -1,12 +1,13 @@
 <div class="space-y-4">
     <x-ui.page-header title="Import employees" :breadcrumbs="\App\Modules\Core\Navigation\Breadcrumbs::for('hr-lifecycle', ['Employees' => route('hr.employees.index'), 'Import' => null])">
         <x-slot:actions>
-            <x-ui.button icon="clipboard" wire:click="template">Download template</x-ui.button>
+            <x-ui.button icon="clipboard" wire:click="template('xlsx')">Excel template</x-ui.button>
+            <x-ui.button icon="clipboard" wire:click="template('csv')">CSV template</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
 
     <x-ui.card title="Upload">
-        <p class="mb-3 text-sm text-muted">Fill the template in Excel and upload it as .xlsx or CSV. The file is checked first; nothing is saved until you press Import. Salary and bank details are not part of this import.</p>
+        <p class="mb-3 text-sm text-muted">Download the Excel or CSV template, fill it in and upload it as .xlsx or CSV. The file is checked first; nothing is saved until you press Import. Salary and bank details are not part of this import.</p>
         <input type="file" wire:model="file" accept=".xlsx,.csv" class="text-sm" aria-label="Employee file">
         <x-form.error name="file" />
         <p class="mt-2 text-sm text-muted" wire:loading wire:target="file, import">Working…</p>

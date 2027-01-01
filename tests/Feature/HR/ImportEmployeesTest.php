@@ -6,6 +6,7 @@ use App\Modules\HR\Actions\ImportEmployees;
 use App\Modules\HR\Livewire\Employees\Import;
 use App\Modules\HR\Models\Employee;
 use App\Support\SpreadsheetReader;
+use App\Support\SpreadsheetWriter;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
@@ -41,8 +42,9 @@ class ImportEmployeesTest extends HrTestCase
 
     public function test_the_import_needs_permission_and_the_page_renders(): void
     {
-        $this->actingAs($this->hrUser())->get(route('hr.employees.import'))->assertOk()->assertSee('Download template');
-        Livewire::test(Import::class)->call('template')->assertFileDownloaded('employee-import-template.csv');
+        $this->actingAs($this->hrUser())->get(route('hr.employees.import'))->assertOk()->assertSee('Excel template')->assertSee('CSV template');
+        Livewire::test(Import::class)->call('template', 'csv')->assertFileDownloaded('employee-import-template.csv');
+        Livewire::test(Import::class)->call('template', 'xlsx')->assertFileDownloaded('employee-import-template.xlsx');
 
         $this->expectException(AuthorizationException::class);
         app(ImportEmployees::class)->execute($this->hrUser('hr.employees.enter-existing'), [1 => self::HEAD, 2 => $this->row('A', '111V')]);
@@ -57,6 +59,16 @@ class ImportEmployeesTest extends HrTestCase
         $this->assertSame(0, Employee::count());
         $page->call('import')->assertSee('Imported 1 employee');
         $this->assertSame(1, Employee::count());
+    }
+
+    public function test_the_excel_template_reads_back_as_the_headings(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        $headings = array_keys(ImportEmployees::COLUMNS);
+        file_put_contents($path, SpreadsheetWriter::xlsxTemplate($headings));
+
+        $this->assertSame([1 => $headings], SpreadsheetReader::rows($path, 'xlsx'));
+        unlink($path);
     }
 
     public function test_an_xlsx_sheet_is_read_with_gaps_and_shared_strings(): void

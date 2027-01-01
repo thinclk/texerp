@@ -5,6 +5,7 @@ namespace App\Modules\HR\Livewire\Employees;
 use App\Modules\HR\Actions\ImportEmployees;
 use App\Modules\HR\Services\EmployeeAccess;
 use App\Support\SpreadsheetReader;
+use App\Support\SpreadsheetWriter;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -59,11 +60,15 @@ class Import extends Component
         return $action->execute(auth()->user(), SpreadsheetReader::rows($this->file->getRealPath(), $this->file->getClientOriginalExtension()), $checkOnly);
     }
 
-    public function template(): StreamedResponse
+    public function template(string $format = 'xlsx'): StreamedResponse
     {
         $this->access();
+        $headings = array_keys(ImportEmployees::COLUMNS);
+        [$format, $type, $contents] = $format === 'csv'
+            ? ['csv', 'text/csv', implode(',', $headings)."\r\n"]
+            : ['xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', SpreadsheetWriter::xlsxTemplate($headings)];
 
-        return response()->streamDownload(fn () => print (implode(',', array_keys(ImportEmployees::COLUMNS))."\r\n"), 'employee-import-template.csv', ['Content-Type' => 'text/csv']);
+        return response()->streamDownload(fn () => print ($contents), "employee-import-template.{$format}", ['Content-Type' => $type]);
     }
 
     public function render(): View
