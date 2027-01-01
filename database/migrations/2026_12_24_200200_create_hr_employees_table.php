@@ -28,6 +28,7 @@ return new class extends Migration
             $table->string('passport_number', 30)->nullable();
             $table->string('nationality', 100)->nullable();
             $table->string('marital_status', 20)->nullable();
+            $table->string('religion', 30)->nullable();
             $table->string('blood_group', 5)->nullable();
 
             // Contact

@@ -39,7 +39,7 @@ class CreateEmployee
     private const FIELDS = [
         'salutation', 'first_name', 'middle_name', 'last_name', 'preferred_name', 'company_email', 'employee_number',
         'contract_start_date', 'contract_end_date', 'gender', 'date_of_birth', 'nic_number', 'passport_number', 'nationality',
-        'marital_status', 'blood_group', 'mobile', 'alternative_phone', 'personal_email', 'current_address', 'permanent_address',
+        'marital_status', 'religion', 'blood_group', 'mobile', 'alternative_phone', 'personal_email', 'current_address', 'permanent_address',
         'location_id', 'division_id', 'section_id', 'department_id', 'designation_id', 'grade_id', 'employment_type_id',
         'reporting_manager_id', 'date_of_joining',
     ];

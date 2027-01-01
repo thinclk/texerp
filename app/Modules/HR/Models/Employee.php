@@ -32,7 +32,7 @@ class Employee extends Model
     protected $guarded = ['id'];
 
     /** Personal fields: kept out of serialisation; shown only with hr.personal.view. */
-    protected $hidden = ['date_of_birth', 'nic_number', 'passport_number', 'nationality', 'marital_status', 'blood_group', 'mobile', 'alternative_phone',
+    protected $hidden = ['date_of_birth', 'nic_number', 'passport_number', 'nationality', 'marital_status', 'religion', 'blood_group', 'mobile', 'alternative_phone',
         'personal_email', 'current_address', 'permanent_address', 'photo_path'];
 
     protected function casts(): array

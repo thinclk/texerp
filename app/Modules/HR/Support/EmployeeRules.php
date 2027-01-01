@@ -11,13 +11,15 @@ final class EmployeeRules
 
     public const MARITAL = ['single' => 'Single', 'married' => 'Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed', 'separated' => 'Separated'];
 
+    public const RELIGIONS = ['buddhism' => 'Buddhism', 'hinduism' => 'Hinduism', 'islam' => 'Islam', 'roman_catholic' => 'Roman Catholic', 'christianity' => 'Christianity', 'other' => 'Other'];
+
     public const BLOOD = ['A+' => 'A+', 'A-' => 'A-', 'B+' => 'B+', 'B-' => 'B-', 'AB+' => 'AB+', 'AB-' => 'AB-', 'O+' => 'O+', 'O-' => 'O-'];
 
     public const SALUTATIONS = ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr', 'Rev'];
 
     /** Fields that need hr.personal.update. */
     public const PERSONAL = [
-        'gender', 'date_of_birth', 'nic_number', 'passport_number', 'nationality', 'marital_status', 'blood_group',
+        'gender', 'date_of_birth', 'nic_number', 'passport_number', 'nationality', 'marital_status', 'religion', 'blood_group',
         'mobile', 'alternative_phone', 'personal_email', 'current_address', 'permanent_address', 'emergency_contacts',
     ];
 
@@ -66,6 +68,7 @@ final class EmployeeRules
             'passport_number' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
             'nationality' => ['nullable', 'string', 'max:100'],
             'marital_status' => ['nullable', Rule::in(array_keys(self::MARITAL))],
+            'religion' => ['nullable', Rule::in(array_keys(self::RELIGIONS))],
             'blood_group' => ['nullable', Rule::in(array_keys(self::BLOOD))],
             'mobile' => self::PHONE,
             'alternative_phone' => self::PHONE,

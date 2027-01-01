@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.7.0 — HR go-live readiness
+- Employee record: optional religion (personal data). `tex_erp` column added by one-off script.
+- Employee import from .xlsx or CSV (Employees > ⋯ > Import from Excel): checked first, all or nothing, through the same rules as manual entry. No salary or bank details.
 - Schema: columns live in the create migrations; there is no upgrade (alter) migration. A database created from older migrations must be patched by a one-off script after a backup.
 - `SuperAdminSeeder` creates `admin` with the fixed password `Welcome1` (owner decision); first sign-in forces a change. Existing accounts are not touched.
 - Dashboards: HR overview, Employee Lifecycle, Shifts & Attendance, Leave & Overtime and Payroll revised; setup readiness on HR Configuration; donut, line and list blocks.
