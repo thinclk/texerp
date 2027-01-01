@@ -6,6 +6,7 @@ use App\Modules\HR\Http\Controllers\HrDashboardController;
 use App\Modules\HR\Livewire\Assignments;
 use App\Modules\HR\Livewire\Confirmations;
 use App\Modules\HR\Livewire\Documents;
+use App\Modules\HR\Livewire\Employees\Import as EmployeeImport;
 use App\Modules\HR\Livewire\Employees\Index as EmployeeIndex;
 use App\Modules\HR\Livewire\Employees\Show as EmployeeShow;
 use App\Modules\HR\Livewire\NumberingSeriesPage;
@@ -25,6 +26,7 @@ Route::middleware(['auth', 'active', 'session.current', 'password.changed', 'loc
 
         Route::get('/employees', EmployeeIndex::class)->middleware('can:hr.employees.view')->name('hr.employees.index');
         Route::get('/employees/create', EmployeeShow::class)->middleware('can:hr.employees.create')->name('hr.employees.create');
+        Route::get('/employees/import', EmployeeImport::class)->middleware('can:hr.employees.enter-existing')->name('hr.employees.import');
         Route::get('/employees/{employee}', EmployeeShow::class)->whereNumber('employee')->middleware('can:hr.employees.view')->name('hr.employees.show');
         Route::get('/employees/{employee}/photo', EmployeePhotoController::class)->whereNumber('employee')->middleware('can:hr.personal.view')->name('hr.employees.photo');
 

@@ -108,7 +108,7 @@ class Show extends Component
         return [
             'mode' => 'new_hire', 'employment_category' => 'temporary', 'status' => 'active', 'employee_code' => '', 'employee_number' => '',
             'salutation' => '', 'first_name' => '', 'middle_name' => '', 'last_name' => '', 'preferred_name' => '', 'company_email' => '',
-            'gender' => '', 'date_of_birth' => '', 'nic_number' => '', 'nationality' => 'Sri Lankan', 'marital_status' => '', 'blood_group' => '',
+            'gender' => '', 'date_of_birth' => '', 'nic_number' => '', 'nationality' => 'Sri Lankan', 'marital_status' => '', 'religion' => '', 'blood_group' => '',
             'mobile' => '', 'alternative_phone' => '', 'personal_email' => '', 'current_address' => '', 'permanent_address' => '',
             'location_id' => '', 'division_id' => '', 'section_id' => '', 'department_id' => '', 'designation_id' => '', 'grade_id' => '',
             'employment_type_id' => '', 'reporting_manager_id' => '', 'date_of_joining' => today()->toDateString(), 'contract_start_date' => '', 'contract_end_date' => '',
@@ -133,7 +133,7 @@ class Show extends Component
         if ($this->can('hr.personal.view')) {
             $form += [
                 'gender' => $s($e->gender), 'date_of_birth' => $d($e->date_of_birth), 'nic_number' => $s($e->nic_number),
-                'nationality' => $s($e->nationality), 'marital_status' => $s($e->marital_status), 'blood_group' => $s($e->blood_group), 'mobile' => $s($e->mobile),
+                'nationality' => $s($e->nationality), 'marital_status' => $s($e->marital_status), 'religion' => $s($e->religion), 'blood_group' => $s($e->blood_group), 'mobile' => $s($e->mobile),
                 'alternative_phone' => $s($e->alternative_phone), 'personal_email' => $s($e->personal_email), 'current_address' => $s($e->current_address),
                 'permanent_address' => $s($e->permanent_address),
                 'emergency_contacts' => $e->emergencyContacts()->get(['name', 'relationship', 'phone', 'alternative_phone'])->map(fn ($c) => array_map($s, $c->only(['name', 'relationship', 'phone', 'alternative_phone'])))->all(),
@@ -442,7 +442,7 @@ class Show extends Component
             'directReports' => $employee ? Employee::query()->visibleTo($user)->where('reporting_manager_id', $employee->id)->count() : 0,
             'options' => [
                 'salutations' => array_combine(EmployeeRules::SALUTATIONS, EmployeeRules::SALUTATIONS),
-                'genders' => EmployeeRules::GENDERS, 'marital' => EmployeeRules::MARITAL, 'blood' => EmployeeRules::BLOOD,
+                'genders' => EmployeeRules::GENDERS, 'marital' => EmployeeRules::MARITAL, 'religions' => EmployeeRules::RELIGIONS, 'blood' => EmployeeRules::BLOOD,
                 'categories' => collect(EmploymentCategory::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
                 'statuses' => collect(EmploymentStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
                 'types' => PickLists::employmentTypes($int('employment_type_id')),

@@ -29,6 +29,7 @@
     {{ $slot }}
 
     <x-ui.toasts />
+    <x-ui.leave-dialog />
     @livewireScriptConfig
 </body>
 </html>

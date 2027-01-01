@@ -97,3 +97,6 @@ Identifiers entered on the employee are general ones; device-specific mappings a
 
 ## Dependent modules
 Leave and Overtime: docs/LEAVE_OVERTIME.md. Payroll: docs/PAYROLL.md. Reports: docs/REPORTS.md. Payroll reads Compensation from this module.
+
+## Importing employees
+Employees > ⋯ > Import from Excel (needs `hr.employees.create` and `hr.employees.enter-existing`; personal, code and EPF columns need their own permissions). Download the template, fill it in Excel and upload .xlsx (first sheet) or CSV. Rows are entered as existing employees through `CreateEmployee`; one error saves nothing. Divisions, departments and other lists are matched by code or name and must exist first. A reporting manager, salary and bank details are not imported. At most 1,000 rows. Keep NIC, phone and code columns formatted as Text in Excel so leading zeros survive.

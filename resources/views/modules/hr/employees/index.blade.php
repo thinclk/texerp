@@ -13,6 +13,7 @@
             <x-ui.dropdown width="w-56">
                 <x-slot:trigger><x-ui.button icon="dots" aria-label="More options" title="More options"><span class="sr-only">More options</span></x-ui.button></x-slot:trigger>
                 <x-ui.dropdown-item icon="refresh" wire:click="$refresh">Refresh list</x-ui.dropdown-item>
+                @can('hr.employees.enter-existing')<x-ui.dropdown-item icon="plus" :href="route('hr.employees.import')">Import from Excel</x-ui.dropdown-item>@endcan
                 <div class="border-t border-line px-3 py-2">
                     <p class="mb-1 text-xs font-semibold text-muted">Columns</p>
                     @foreach ($columnsAll as $key => $label)

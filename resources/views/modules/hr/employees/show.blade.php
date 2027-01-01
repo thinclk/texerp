@@ -129,6 +129,7 @@
                         @include('modules.hr._f', ['label' => 'NIC number (optional)', 'path' => 'form.nic_number', 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Nationality (optional)', 'path' => 'form.nationality', 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Marital status (optional)', 'path' => 'form.marital_status', 'type' => 'select', 'options' => $options['marital'], 'disabled' => $pd])
+                        @include('modules.hr._f', ['label' => 'Religion (optional)', 'path' => 'form.religion', 'type' => 'select', 'options' => $options['religions'], 'disabled' => $pd])
                         @include('modules.hr._f', ['label' => 'Blood group (optional)', 'path' => 'form.blood_group', 'type' => 'select', 'options' => $options['blood'], 'disabled' => $pd])
                     </div>
                 </x-ui.card>
