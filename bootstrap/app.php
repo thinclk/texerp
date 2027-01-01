@@ -12,10 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // TLS ends at the reverse proxy (Coolify/Traefik), which is the only route to the container.
-        // Without this, URLs are generated as http and every user shares the proxy's IP address.
-        $middleware->trustProxies(at: '*');
-
+        // TLS ends at the reverse proxy (Coolify), which is the only way in to the container. Without this,
+        // Laravel sees plain HTTP and builds http:// URLs that the browser blocks. X-Forwarded-Host is not trusted.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
         $middleware->redirectGuestsTo(fn () => route('core.auth.login'));
         $middleware->redirectUsersTo(fn () => route('core.home'));
     })
